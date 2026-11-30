@@ -9,7 +9,7 @@ export const organization = {
   email: 'contactomatelabs@gmail.com',
   telephone: '+5493417443288',
   contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: 'contactomatelabs@gmail.com', telephone: '+5493417443288', availableLanguage: ['es', 'en'] },
-  sameAs: ['https://www.linkedin.com/company/matelabsar/', 'https://www.instagram.com/matelabs.ok/'],
+  sameAs: ['https://www.linkedin.com/company/matelabsar/', 'https://www.facebook.com/matelabs.ok'],
   address: { '@type': 'PostalAddress', addressLocality: 'Rosario', addressRegion: 'Santa Fe', addressCountry: 'AR' },
 };
 

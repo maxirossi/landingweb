@@ -1,200 +1,232 @@
 ---
+// Hero a pantalla completa inspirado en metalab.com: de fondo, tres videos del equipo
+// trabajando que se encadenan en bucle con fundido. Tarjeta de contacto a la derecha.
+import { marquee, marqueeIcons } from '../../config/home';
+import BrandIcon from '../BrandIcon.astro';
+import { portfolio } from '../../config/portfolio';
+import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
-import { servicios } from '../../config/nav';
-// Órbita: servicios (páginas internas) y productos (enlaces externos).
-const items = [
-  ...servicios.map((i) => ({ label: i.label, href: i.href, icon: i.icon!, external: false, key: i.key })),
-  { label: 'Mateturnos', href: 'https://mateturnos.site/', icon: 'calendar' as const, external: true, key: 'mmProj1' },
-  { label: 'Apps Rosario', href: 'https://desarrolloappsrosario.com/', icon: 'phone' as const, external: true, key: 'mmProj2' },
-];
+// Pastillas: los 4 productos principales; el resto está en la sección de productos.
+const shots = portfolio.slice(0, 4).map((p) => ({ id: p.id, name: p.name }));
+// Cada video tiene versión vertical liviana (540×720, ~0,9 MB) para celular.
+const videos = ['equipo', 'diseno', 'oficina'].map((n) => `/videos/hero-${n}`);
+const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
-<section class="hero-section relative overflow-hidden">
-  <!-- Background glows — positioned to wrap around the robot -->
-  <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full" style="background: radial-gradient(ellipse, rgba(20,184,166,0.12) 0%, rgba(20,184,166,0.04) 40%, transparent 70%);"></div>
-    <div class="absolute top-[20%] right-[5%] w-[500px] h-[500px] rounded-full" style="background: radial-gradient(circle, rgba(0,255,200,0.1) 0%, transparent 50%);"></div>
-    <div class="absolute top-[40%] right-[15%] w-[400px] h-[400px] rounded-full" style="background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 50%);"></div>
-    <div class="absolute -bottom-10 -left-20 w-[400px] h-[300px] rounded-full" style="background: radial-gradient(ellipse, rgba(34,211,238,0.06) 0%, transparent 60%);"></div>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true">
+    {videos.map((v, i) => (
+      <video class:list={['hero__vid', i === 0 && 'is-on']} data-hero-vid data-base={v} muted playsinline preload="none" disablepictureinpicture></video>
+    ))}
+    <div class="hero__veil"></div>
   </div>
 
-  <!-- Animated orbs -->
-  <div class="bg-orb w-[400px] h-[400px] -top-40 -left-40 bg-brand/[0.08]" style="animation-delay: 0s;"></div>
-  <div class="bg-orb w-[350px] h-[350px] top-20 -right-32 bg-accent/[0.07]" style="animation-delay: 3s;"></div>
-  <div class="bg-orb w-[250px] h-[250px] bottom-0 left-1/3 bg-cyan-400/[0.05]" style="animation-delay: 6s;"></div>
+  <div class="hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow" data-i18n="heroBadge">Estudio de tecnología · Rosario, AR</p>
+      <h1 id="hero-title" class="hero__title">
+        <span data-i18n="heroTitleA">Ideas que se convierten en</span>
+        <span class="sr-only" data-i18n="heroTitleB">tecnología.</span>
+        <em class="hero__rot" aria-hidden="true" data-rotate
+          data-words-es="tecnología.|tu tienda.|tu agenda.|tu app.|IA que atiende."
+          data-words-en="technology.|your store.|your calendar.|your app.|AI that answers."><span data-rotate-word>tecnología.</span></em>
+      </h1>
+      <p class="hero__lead" data-i18n="heroSubtitle">Creamos software a medida, productos digitales propios y soluciones con inteligencia artificial para negocios que quieren avanzar.</p>
 
-  <div class="container-safe relative z-10">
-    <div class="hero-grid">
-      <!-- Left: Content -->
-      <div class="hero-content">
-        <!-- Badge -->
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold mb-6" style="background: linear-gradient(135deg, rgba(20,184,166,0.1), rgba(139,92,246,0.08)); border-color: rgba(20,184,166,0.2); color: #2dd4bf;">
-          <span class="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
-          <span data-i18n="heroBadge">Estudio de software · Rosario, Argentina</span>
-        </div>
-
-        <h1 class="font-semibold leading-[1.08] text-4xl sm:text-5xl lg:text-6xl text-white">
-          <span data-i18n="heroTitleA">Diseñamos y construimos</span>
-          <span class="text-transparent bg-clip-text" style="background-image: linear-gradient(90deg, #14b8a6, #22d3ee, #8b5cf6);" data-i18n="heroTitleB">productos digitales.</span>
-        </h1>
-
-        <p class="mt-6 text-lg sm:text-xl text-slate-400 max-w-xl leading-relaxed" data-i18n="heroSubtitle">
-          Desarrollamos software a medida, plataformas web, aplicaciones móviles y soluciones con IA. Conocé nuestros productos y contanos qué querés construir.
-        </p>
-
-        <!-- CTAs -->
-        <div class="mt-8 flex flex-col sm:flex-row items-start gap-4">
-          <a href="#portfolio" class="btn btn-primary btn-lg group">
-            <span data-i18n="heroCta1">Ver portfolio</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 ml-2 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-            </svg>
-          </a>
-          <a href="#contacto" class="btn btn-secondary btn-lg group">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2 transition-transform duration-200 group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
-            </svg>
-            <span data-i18n="heroCta2">Hablemos de tu proyecto</span>
-          </a>
-        </div>
-        <p class="mt-6 text-sm text-slate-500" data-i18n="heroBrands">Productos de MateLabs: eyMate · MateTurnos · QuericoRosario · OctoMateLabs.</p>
-      </div>
-
-      <!-- Right: mascota con anillos y órbita de servicios y productos -->
-      <div class="hero-visual">
-        <div class="orbit-stage">
-          <div class="orbit-glow" aria-hidden="true"></div>
-          <div class="orbit-dash" aria-hidden="true"></div>
-          <div class="orbit-ring" aria-hidden="true"></div>
-          <div class="orbit-ring orbit-ring--2" aria-hidden="true"></div>
-          <img src="/images/mascota.webp" alt="Mascota de MateLabs: un pulpo robot con un mate" width="512" height="512" class="orbit-mascot" loading="eager" fetchpriority="high" />
-          <nav class="orbit" aria-label="Servicios y productos de MateLabs">
-            {items.map((it, i) => (
-              <a class="orbit__item" href={it.href} style={`--a:${(360 / items.length) * i - 90}deg`} title={it.label} aria-label={it.label + (it.external ? ' (se abre en una pestaña nueva)' : '')} {...(it.external ? { target: '_blank', rel: 'noopener' } : {})}>
-                <span class="orbit__icon"><Icon name={it.icon} class="orbit__svg" /></span>
-              </a>
-            ))}
-          </nav>
-        </div>
-      </div>
+      <p class="hero__pills-label" id="hero-pills-label" data-i18n="heroPillsLabel">Lo que construimos</p>
+      <ul class="hero__pills" aria-labelledby="hero-pills-label">
+        {shots.map((s) => <li><a href={`#${s.id}`}>{s.name}</a></li>)}
+        <li><a href="#portfolio" class="is-all"><span data-i18n="heroCta2">Explorar productos</span> <span aria-hidden="true">↓</span></a></li>
+      </ul>
     </div>
+
+    <aside class="hero-ct" aria-labelledby="hero-ct-title">
+      <div class="hero-ct__head">
+        <img src="/images/mascota.webp" alt="Pulpo robot de MateLabs, la mascota oficial, con un mate" width="412" height="412" loading="eager" decoding="async" class="hero-ct__mascot" />
+        <div>
+          <h2 id="hero-ct-title" class="hero-ct__title" data-i18n="heroCtTitle">Empezá tu proyecto</h2>
+          <p class="hero-ct__sub" data-i18n="heroCtSub">Contanos la idea y te respondemos con los próximos pasos.</p>
+        </div>
+      </div>
+
+      <form id="hero-form" class="hero-ct__form" data-contact-form="hero" novalidate>
+        <label for="hero-name"><span data-i18n="contactName">Nombre</span>
+          <input type="text" id="hero-name" name="name" required autocomplete="name" placeholder="Tu nombre" data-i18n-placeholder="contactNamePlaceholder" />
+        </label>
+        <label for="hero-email"><span data-i18n="contactEmail">Email</span>
+          <input type="email" id="hero-email" name="email" required autocomplete="email" placeholder="tu@email.com" data-i18n-placeholder="contactEmailPlaceholder" />
+        </label>
+        <label for="hero-message"><span data-i18n="contactMessage">Contanos tu idea</span>
+          <textarea id="hero-message" name="message" required rows="3" placeholder="¿Qué necesitás resolver?" data-i18n-placeholder="contactMessagePlaceholder"></textarea>
+        </label>
+        <button type="submit" id="hero-submit" class="btn btn-primary btn-lg"><span data-i18n="contactSend">Enviar mensaje</span> <span aria-hidden="true">↗</span></button>
+        <p id="hero-status" data-ct-status class="hidden" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="hero-ct__or"><span data-i18n="heroCtOr">o directo</span></p>
+      <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-lg hero-ct__wa"><Icon name="whatsapp" class="w-5 h-5" /><span data-i18n="ctaWa">Escribir por WhatsApp</span></a>
+      <p class="hero-ct__phone">{WHATSAPP_DISPLAY}</p>
+    </aside>
   </div>
 </section>
 
+<div class="caps">
+  <div class="caps__track">
+    {[0, 1].map((copy) => (
+      <ul class="caps__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {marquee.map((c, i) => <li><span class="caps__it">{(marqueeIcons[i] ?? []).map((b) => <BrandIcon name={b} color class="caps__bi" />)}<span data-i18n={`mq${i}`}>{c.es}</span></span></li>)}
+      </ul>
+    ))}
+  </div>
+</div>
+
 <style>
-  .hero-section { display: flex; align-items: center; padding-top: 5.5rem; padding-bottom: 2.5rem; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 2rem; }
-  .hero-content { max-width: 580px; }
-  .hero-visual { display: flex; justify-content: center; align-items: center; position: relative; }
-  /* ── Órbita: mascota + anillos + íconos de servicios y productos ── */
-  .orbit-stage {
-    --size: min(420px, 86vw);
-    --r: calc(var(--size) * 0.46);
-    position: relative;
-    width: var(--size);
-    aspect-ratio: 1;
+  .hero { position: relative; isolation: isolate; min-height: min(100svh, 980px); display: flex; align-items: center;
+    padding: calc(4.5rem + clamp(32px, 5vw, 64px)) 0 clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); overflow: hidden; background: var(--bg); }
+  .hero__bg { position: absolute; inset: 0; z-index: -1; }
+  /* Videos de fondo: uno visible a la vez, fundido de 1,2 s al pasar al siguiente. */
+  .hero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: saturate(.85); }
+  .hero__vid.is-on { opacity: 1; }
+  .hero__veil { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, #0b1016f2 0%, #0b1016c4 42%, #0b101699 66%, #0b1016cc 100%), linear-gradient(0deg, #0b1016 0, transparent 24%),
+      radial-gradient(60% 70% at 75% 40%, #79e4d61a, transparent 70%); }
+
+  .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; width: min(1180px, 100% - 56px); margin-inline: auto; }
+  .hero__title { margin: 1.3rem 0; max-width: 760px; font-size: clamp(44px, 6.4vw, 94px); line-height: 1; letter-spacing: -.065em; font-weight: 670; color: var(--text); text-wrap: balance; }
+  .hero__title em { font-style: normal; color: var(--accent); }
+  /* Palabra que rota con efecto de máquina de escribir (idea tomada de tiendanube.com). */
+  .hero__rot { display: block; white-space: nowrap; }
+  .hero__rot::after { content: ''; display: inline-block; width: .06em; height: .82em; margin-left: .06em; vertical-align: -.06em; background: currentColor; animation: hero-caret 1s step-end infinite; }
+  @keyframes hero-caret { 50% { opacity: 0; } }
+  .hero__lead { max-width: 540px; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: #c3ccd4; }
+
+  .hero__pills-label { margin: 2.2rem 0 .8rem; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hero__pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .hero__pills a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px;
+    background: #ffffff14; border: 1px solid #ffffff24; color: var(--text); font-size: 14px; font-weight: 550;
+    transition: background-color .2s, border-color .2s, color .2s; }
+  .hero__pills a:hover, .hero__pills a:focus-visible { background: var(--accent); border-color: var(--accent); color: #0b1016; }
+  .hero__pills a.is-all { background: transparent; border-color: #ffffff38; }
+  .hero__pills a.is-all:hover, .hero__pills a.is-all:focus-visible { background: #ffffff1a; color: var(--text); border-color: #ffffff5c; }
+
+  .hero-ct { padding: 22px; border: 1px solid #ffffff1f; border-radius: 14px; background: #0f171feb; box-shadow: 0 24px 60px #0008; }
+  .hero-ct__head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .hero-ct__mascot { width: 72px; height: 72px; flex: none; margin: -6px -4px -6px -6px; object-fit: contain; filter: drop-shadow(0 6px 14px #0009) drop-shadow(0 0 12px #79e4d633); }
+  .hero-ct__title { font-size: 20px; font-weight: 680; letter-spacing: -.02em; color: var(--text); }
+  .hero-ct__sub { margin-top: 3px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .hero-ct__form { display: grid; gap: 11px; }
+  .hero-ct__form label { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: #d5dde3; }
+  .hero-ct__form input, .hero-ct__form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #3f4d5b; border-radius: 7px;
+    background: #0b1016; color: var(--text); font: inherit; font-size: 15px; font-weight: 400; }
+  .hero-ct__form textarea { min-height: 84px; resize: vertical; }
+  .hero-ct__form ::placeholder { color: #8593a0; }
+  .hero-ct__form :is(input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .hero-ct__form [aria-invalid="true"] { border-color: #f97066; }
+  .hero-ct__form .btn { width: 100%; }
+  .hero-ct__form .btn[disabled] { opacity: .7; cursor: progress; }
+  .hero-ct__or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; font-size: 12px; color: var(--muted); }
+  .hero-ct__or::before, .hero-ct__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .hero-ct__wa { width: 100%; }
+  .hero-ct__phone { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+  /* Cinta infinita: dos copias iguales que se desplazan la mitad del ancho. */
+  .caps { overflow: hidden; border-bottom: 1px solid var(--line); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .caps__track { display: flex; width: max-content; animation: caps-run 45s linear infinite; }
+  .caps:hover .caps__track { animation-play-state: paused; }
+  .caps__list { display: flex; flex: none; gap: 0; margin: 0; padding: 22px 0; list-style: none; }
+  .caps__list li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(15px, 1.4vw, 19px); font-weight: 600; letter-spacing: -.02em; color: #c3ccd4; }
+  .caps__it { display: inline-flex; align-items: center; gap: 8px; }
+  :global(.caps__bi) { width: 18px; height: 18px; flex: none; }
+  .caps__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  @keyframes caps-run { to { transform: translateX(-50%); } }
+
+  @media (max-width: 980px) {
+    .hero { min-height: 0; }
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero-ct { max-width: 560px; }
+    /* En celular el hero es alto (título + formulario): el video ocupa solo la parte de
+       arriba, detrás del título, y se funde con el fondo antes del formulario. Así no se
+       estira ni se ve pixelado. */
+    .hero__bg { bottom: auto; height: min(100%, max(560px, 78svh)); -webkit-mask: linear-gradient(180deg, #000 70%, transparent); mask: linear-gradient(180deg, #000 70%, transparent); }
+    .hero__veil { background: linear-gradient(180deg, #0b1016b8 0%, #0b101680 35%, #0b1016a6 70%, #0b1016 100%); }
   }
-  .orbit-glow { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(46,230,230,0.3), rgba(20,184,166,0.06) 62%, transparent 74%); }
-  .orbit-dash { position: absolute; inset: 2%; border-radius: 50%; border: 1px dashed rgba(46,230,230,0.25); }
-  .orbit-ring {
-    position: absolute; inset: 16%; border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0 55%, rgba(46,230,230,0.15) 70%, #2ee6e6 92%, #e9ffff 100%);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-    filter: drop-shadow(0 0 8px #2ee6e6);
+  @media (max-width: 560px) {
+    .hero__grid { width: min(1180px, 100% - 32px); }
+    .hero-ct { padding: 18px; }
   }
-  .orbit-ring--2 { inset: 11%; opacity: 0.45; }
-  .orbit-mascot {
-    position: absolute; inset: 21%; width: 58%; height: 58%; border-radius: 50%;
-    box-shadow: 0 0 0 2px rgba(46,230,230,0.35), 0 30px 60px rgba(0,0,0,0.6), 0 0 60px rgba(46,230,230,0.25);
+  @media (prefers-reduced-motion: reduce) {
+    .hero__vid { transition: none; }
+    .hero__rot::after { display: none; }
+    .caps__track { animation: none; }
+    .caps__track { width: auto; }
+    .caps__list { flex-wrap: wrap; justify-content: center; padding-inline: 20px; }
+    .caps__list[aria-hidden] { display: none; }
   }
-  .orbit { position: absolute; inset: 0; }
-  .orbit__item {
-    position: absolute; left: 50%; top: 50%; width: 3.5rem; height: 3.5rem; margin: -1.75rem;
-    display: grid; place-items: center; border-radius: 1rem; text-decoration: none; color: #2dd4bf;
-    background: rgba(8,14,28,0.9); border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 18px rgba(20,184,166,0.15);
-    transform: rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a)));
-    transition: box-shadow 0.2s, border-color 0.2s, color 0.2s;
-  }
-  .orbit__item:hover, .orbit__item:focus-visible { color: #5eead4; border-color: rgba(46,230,230,0.5); box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 26px rgba(46,230,230,0.4); }
-  .orbit__item:focus-visible { outline: 2px solid #14b8a6; outline-offset: 3px; }
-  .orbit__icon { display: grid; place-items: center; }
-  .orbit__icon :global(svg) { width: 1.75rem; height: 1.75rem; }
-  @media (max-width: 768px) {
-    .orbit-stage { --r: calc(var(--size) * 0.45); }
-    .orbit__item { width: 3rem; height: 3rem; margin: -1.5rem; }
-    .orbit__icon :global(svg) { width: 1.5rem; height: 1.5rem; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .orbit-glow { animation: orbPulse 3.6s ease-in-out infinite; }
-    .orbit-dash { animation: orbSpin 40s linear infinite; }
-    .orbit-ring { animation: orbSpin 1.6s linear infinite; }
-    .orbit-ring--2 { animation-duration: 2.8s; animation-direction: reverse; }
-    .orbit-mascot { animation: orbFloat 4s ease-in-out infinite; }
-    .orbit__item { animation: orbAround 60s linear infinite; }
-    .orbit:hover .orbit__item, .orbit:focus-within .orbit__item { animation-play-state: paused; }
-    @keyframes orbAround {
-      from { transform: rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a))); }
-      to { transform: rotate(calc(var(--a) + 360deg)) translate(var(--r)) rotate(calc(-1 * var(--a) - 360deg)); }
-    }
-    @keyframes orbSpin { to { transform: rotate(360deg); } }
-    @keyframes orbPulse { 50% { opacity: 0.6; transform: scale(1.06); } }
-    @keyframes orbFloat { 50% { transform: translateY(-8px); } }
-  }
-
-  /* ── Animations (motion-gated) ── */
-  @media (prefers-reduced-motion: no-preference) {
-    /* Hero entrance — content fades up, robot fades in with scale */
-    .hero-content {
-      opacity: 0;
-      animation: heroContentIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
-    }
-
-    .hero-visual {
-      opacity: 0;
-      animation: heroVisualIn 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
-    }
-
-    @keyframes heroContentIn {
-      from { opacity: 0; transform: translateY(30px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes heroVisualIn {
-      from { opacity: 0; transform: scale(0.92); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-  }
-
-  /* Responsive: mobile stacks vertically, robot on top centered */
-  @media (max-width: 768px) {
-    .hero-section { padding-top: 5rem; padding-bottom: 2rem; }
-
-    .hero-grid {
-      grid-template-columns: 1fr;
-      text-align: center;
-    }
-
-    .hero-visual {
-      order: -1;
-      margin-bottom: 1rem;
-    }
-
-    .hero-content {
-      max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .hero-content .flex {
-      justify-content: center;
-      align-items: center;
-    }
-
-    .hero-content p {
-      max-width: 100%;
-    }
-  }
-
 </style>
+
+<script>
+  // Título: la última palabra se borra y se escribe la siguiente, en el idioma activo.
+  // Con reduced-motion queda fija en la primera palabra.
+  const rot = document.querySelector<HTMLElement>('[data-rotate]');
+  const rotWord = rot?.querySelector<HTMLElement>('[data-rotate-word]');
+  if (rot && rotWord && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = () => (rot.dataset[document.documentElement.lang === 'en' ? 'wordsEn' : 'wordsEs'] || '').split('|');
+    let i = 0, lang = document.documentElement.lang;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      rotWord.textContent = words()[0];
+      for (;;) {
+        await wait(2400);
+        if (document.hidden) continue;
+        const cur = rotWord.textContent || '';
+        for (let n = cur.length; n >= 0; n--) { rotWord.textContent = cur.slice(0, n); await wait(38); }
+        if (lang !== document.documentElement.lang) { lang = document.documentElement.lang; i = -1; }
+        const list = words();
+        i = (i + 1) % list.length;
+        for (let n = 1; n <= list[i].length; n++) { rotWord.textContent = list[i].slice(0, n); await wait(70); }
+      }
+    })();
+  } else if (rot && rotWord) {
+    const fix = () => { rotWord.textContent = (rot.dataset[document.documentElement.lang === 'en' ? 'wordsEn' : 'wordsEs'] || '').split('|')[0]; };
+    fix(); new MutationObserver(fix).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
+  // Fondo: los tres videos se reproducen uno tras otro en bucle, con fundido entre ellos.
+  // Cada uno se descarga recién cuando hace falta; se pausa fuera de pantalla o con la
+  // pestaña oculta. Con reduced-motion o ahorro de datos queda la primera imagen fija.
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const vids = [...(hero?.querySelectorAll<HTMLVideoElement>('[data-hero-vid]') ?? [])];
+  if (hero && vids.length) {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    // Celular (pantalla angosta y vertical): versión recortada en vertical, más nítida y liviana.
+    const sfx = matchMedia('(max-width: 980px) and (orientation: portrait)').matches ? '-m' : '';
+    vids.forEach((v) => { v.poster = `${v.dataset.base}${sfx}.webp`; });
+    let cur = 0, visible = true;
+    const load = (v: HTMLVideoElement) => { if (!v.getAttribute('src')) { v.src = `${v.dataset.base}${sfx}.mp4`; v.preload = 'auto'; } };
+    const play = (v: HTMLVideoElement) => { v.muted = true; v.play().catch(() => {}); };
+    const next = () => {
+      const from = vids[cur];
+      cur = (cur + 1) % vids.length;
+      const to = vids[cur];
+      load(to); to.currentTime = 0; play(to);
+      to.classList.add('is-on'); from.classList.remove('is-on');
+      setTimeout(() => { if (!from.classList.contains('is-on')) from.pause(); }, 1300);
+    };
+    vids.forEach((v, i) => {
+      v.addEventListener('timeupdate', () => {
+        if (i !== cur || !v.duration) return;
+        // Precarga el siguiente a mitad de camino y arranca el fundido 1,2 s antes del final.
+        if (v.currentTime > v.duration / 2) load(vids[(i + 1) % vids.length]);
+        if (v.duration - v.currentTime < 1.2 && !v.dataset.leaving) { v.dataset.leaving = '1'; next(); }
+      });
+      v.addEventListener('playing', () => { delete v.dataset.leaving; });
+    });
+    if (!still) {
+      load(vids[0]);
+      const resume = () => { if (visible && !document.hidden) play(vids[cur]); else vids[cur].pause(); };
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(hero);
+      document.addEventListener('visibilitychange', resume);
+      resume();
+    }
+  }
+</script>

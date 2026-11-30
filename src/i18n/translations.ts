@@ -1,12 +1,18 @@
 import { portfolioTranslations } from '../config/portfolio';
+import { homeTranslations } from '../config/home';
+import { redesign } from './redesign';
 export const translations: Record<string, Record<string, string>> = {
   es: {
     ...portfolioTranslations('es'),
+    ...homeTranslations('es'),
+    heroCtaWa: 'Presupuesto por WhatsApp', pfEyebrowLive: 'EN PRODUCCIÓN · ENTRÁ Y PROBALOS',
+    ndEyebrow: 'EMPEZÁ POR ACÁ', ndTitle: '¿Qué necesitás resolver?', ndSubtitle: 'Elegí la opción que más se parece a tu caso y te llevamos al producto o servicio indicado.',
+    fqTitle: 'Preguntas frecuentes', ctaTitle: '¿Lo charlamos?', ctaText: 'Contanos qué querés construir. Te respondemos por WhatsApp con los próximos pasos.', ctaWa: 'Escribir por WhatsApp', ctaForm: 'Usar el formulario',
     navPortfolio: 'Portfolio',
     heroTitleA: 'Diseñamos y construimos', heroTitleB: 'productos digitales.',
     heroBrands: 'Productos de MateLabs: eyMate · MateTurnos · QuericoRosario · OctoMateLabs.',
-    pfEyebrow: 'PORTFOLIO', pfTitle: 'Proyectos creados por MateLabs',
-    pfSubtitle: 'Sitios web, turnos online, una app móvil, mapas, inteligencia artificial y sitios para clientes. Explorá lo que construimos y conocé cada proyecto.',
+    pfEyebrow: 'PORTFOLIO', pfTitle: 'Productos creados por MateLabs',
+    pfSubtitle: 'Sitios web, turnos online, una app móvil, mapas e inteligencia artificial. Explorá lo que construimos y conocé cada producto.',
     pfNewTab: '(se abre en una pestaña nueva)',
     // Meta
     metaTitle: 'MateLabs — Software a medida, productos digitales e inteligencia artificial',
@@ -107,15 +113,20 @@ export const translations: Record<string, Record<string, string>> = {
     footerDesc: 'Software a medida, productos digitales e inteligencia artificial aplicada a negocios reales.',
     footerNav: 'Navegación',
     footerRights: 'Todos los derechos reservados.',
+    ...redesign.es,
   },
 
   en: {
     ...portfolioTranslations('en'),
+    ...homeTranslations('en'),
+    heroCtaWa: 'Get a quote on WhatsApp', pfEyebrowLive: 'LIVE IN PRODUCTION · TRY THEM',
+    ndEyebrow: 'START HERE', ndTitle: 'What do you need to solve?', ndSubtitle: 'Pick the option closest to your case and we will point you to the right product or service.',
+    fqTitle: 'Frequently asked questions', ctaTitle: "Let's talk?", ctaText: 'Tell us what you want to build. We reply on WhatsApp with next steps.', ctaWa: 'Message on WhatsApp', ctaForm: 'Use the form',
     navPortfolio: 'Portfolio',
     heroTitleA: 'We design and build', heroTitleB: 'digital products.',
     heroBrands: 'Products by MateLabs: eyMate · MateTurnos · QuericoRosario · OctoMateLabs.',
-    pfEyebrow: 'PORTFOLIO', pfTitle: 'Projects built by MateLabs',
-    pfSubtitle: 'Websites, online bookings, a mobile app, maps, artificial intelligence and client websites. Explore our work and discover each project.',
+    pfEyebrow: 'PORTFOLIO', pfTitle: 'Products built by MateLabs',
+    pfSubtitle: 'Websites, online bookings, a mobile app, maps and artificial intelligence. Explore our work and discover each product.',
     pfNewTab: '(opens in a new tab)',
     // Meta
     metaTitle: 'MateLabs — Custom software, digital products & artificial intelligence',
@@ -216,5 +227,6 @@ export const translations: Record<string, Record<string, string>> = {
     footerDesc: 'Custom software, digital products and artificial intelligence applied to real businesses.',
     footerNav: 'Navigation',
     footerRights: 'All rights reserved.',
+    ...redesign.en,
   }
 };
