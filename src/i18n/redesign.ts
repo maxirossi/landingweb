@@ -1,6 +1,10 @@
 // Textos del rediseño 2026. Se aplican al final de cada idioma y pisan claves anteriores.
 export const redesign: Record<'es' | 'en', Record<string, string>> = {
   es: {
+    proofTitleA: '4 productos propios', proofTitleB: 'funcionando todos los días',
+    proofSub: 'Los diseñamos, los construimos y los mantenemos nosotros. Con esa misma experiencia hacemos el tuyo.',
+    proofCta1: 'Empezar un proyecto', proofCta2: 'Hablá con nosotros',
+    svcExample: 'Ejemplo real:', flowSheets: 'Planillas', flowPay: 'Pagos', flowAlerts: 'Avisos',
     skipLink: 'Ir al contenido', navPortfolio: 'Productos', navTalk: 'Hablemos', navContact: 'Contacto', navProcess: 'Cómo trabajamos',
     heroBadge: 'Estudio de tecnología · Rosario, AR', heroTitleA: 'Ideas que se convierten en', heroTitleB: 'tecnología.',
     heroSubtitle: 'Creamos software a medida, productos digitales propios y soluciones con inteligencia artificial para negocios que quieren avanzar.',
@@ -32,6 +36,10 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
     footerProjects: 'Productos', footerCompany: 'Empresa', footerServices: 'Servicios',
   },
   en: {
+    proofTitleA: '4 products of our own', proofTitleB: 'running every single day',
+    proofSub: 'We design, build and maintain them ourselves. We bring that same experience to yours.',
+    proofCta1: 'Start a project', proofCta2: 'Talk to us',
+    svcExample: 'Real example:', flowSheets: 'Sheets', flowPay: 'Payments', flowAlerts: 'Alerts',
     skipLink: 'Skip to content', navPortfolio: 'Products', navTalk: "Let's talk", navContact: 'Contact', navProcess: 'How we work',
     heroBadge: 'Technology studio · Rosario, Argentina', heroTitleA: 'Ideas that become', heroTitleB: 'technology.',
     heroSubtitle: 'We build custom software, our own digital products and AI solutions for businesses that want to move forward.',

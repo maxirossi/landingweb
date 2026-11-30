@@ -1,5 +1,10 @@
 ---
+// Portfolio como vitrina interactiva (idea de tiendanube.com, «Elevá tu tienda…»):
+// lista de productos a la izquierda que avanza sola con una barra de progreso y,
+// a la derecha, la captura real del producto activo, al ras y sin marco.
+// En celular cada producto se abre como acordeón con su captura adentro.
 import { portfolio } from '../../config/portfolio';
+const srcset = (img: string, w: number) => `${img.replace('.webp', '-800.webp')} 800w, ${img} ${w}w`;
 ---
 <section id="portfolio" class="section on-light" aria-labelledby="pf-title">
   <div class="container-safe">
@@ -11,48 +16,155 @@ import { portfolio } from '../../config/portfolio';
       <p data-i18n="pfSubtitle">Productos propios en producción: entrá y probalos. Cada plataforma resuelve un problema concreto, con su identidad y su experiencia.</p>
     </div>
 
-    <div class="pf-grid">
-      {portfolio.map((p, i) => {
-        const n = i + 1;
-        return (
-          <article id={p.id} class="pf">
-            {p.id === 'mateturnos' && <><span id="mateturnos-web" class="pf-anchor"></span><span id="mateturnos-app" class="pf-anchor"></span></>}
-            <a href={p.href} target="_blank" rel="noopener noreferrer" class="pf__media" tabindex="-1" aria-hidden="true">
-              <img src={p.img} srcset={`${p.img.replace('.webp', '-800.webp')} 800w, ${p.img} ${p.imgW}w`} sizes="(max-width: 760px) 92vw, 580px" alt="" width={p.imgW} height={p.imgH} loading="lazy" decoding="async" class="pf__img" />
-            </a>
-            <div class="pf__info">
-              <span class="pf__cat" data-i18n={`pf${n}Cat`}>{p.cat.es}</span>
-              <h3 class="pf__name">{p.name}</h3>
-              <p class="pf__desc" data-i18n={`pf${n}Desc`}>{p.desc.es}</p>
-              <div class="pf__links">
-                <a href={p.href} target="_blank" rel="noopener noreferrer" class="pf__cta"><span data-i18n={`pf${n}Cta`}>{p.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
-                {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="pf__app"><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span> <span aria-hidden="true">↗</span></a>}
+    <div class="sh" data-showcase>
+      <ol class="sh__list">
+        {portfolio.map((p, i) => {
+          const n = i + 1;
+          return (
+            <li id={p.id} class:list={['sh__item', i === 0 && 'is-active']} data-sh-item={i}>
+              {p.id === 'mateturnos' && <><span id="mateturnos-web" class="pf-anchor"></span><span id="mateturnos-app" class="pf-anchor"></span></>}
+              <h3 class="sh__head">
+                <button type="button" class="sh__btn" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`sh-panel-${i}`} id={`sh-btn-${i}`}>
+                  <span class="sh__name">{p.name}</span>
+                  <span class="sh__cat" data-i18n={`pf${n}Cat`}>{p.cat.es}</span>
+                </button>
+              </h3>
+              <div class="sh__panel" id={`sh-panel-${i}`} role="region" aria-labelledby={`sh-btn-${i}`}>
+                <div class="sh__inner">
+                  <p class="sh__desc" data-i18n={`pf${n}Desc`}>{p.desc.es}</p>
+                  <div class="sh__links">
+                    <a href={p.href} target="_blank" rel="noopener noreferrer" class="pf__cta"><span data-i18n={`pf${n}Cta`}>{p.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
+                    {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="pf__app"><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span> <span aria-hidden="true">↗</span></a>}
+                  </div>
+                  <a href={p.href} target="_blank" rel="noopener noreferrer" class="pf__media sh__inline" tabindex="-1" aria-hidden="true">
+                    <img src={p.img} srcset={srcset(p.img, p.imgW)} sizes="92vw" alt="" width={p.imgW} height={p.imgH} loading="lazy" decoding="async" class="pf__img" />
+                  </a>
+                </div>
               </div>
-            </div>
-          </article>
-        );
-      })}
+              <span class="sh__bar" aria-hidden="true"><span></span></span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div class="sh__stage" aria-hidden="true">
+        {portfolio.map((p, i) => (
+          <a href={p.href} target="_blank" rel="noopener noreferrer" tabindex="-1" class:list={['pf__media', 'sh__shot', i === 0 && 'is-active']} data-sh-shot={i}>
+            <img src={p.img} srcset={srcset(p.img, p.imgW)} sizes="(max-width: 1200px) 58vw, 700px" alt="" width={p.imgW} height={p.imgH} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" class="pf__img" />
+          </a>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .pf { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #d5dcd9; border-radius: 12px; background: #fff; transition: transform .2s, box-shadow .2s; }
-  .pf:hover { transform: translateY(-3px); box-shadow: 0 14px 25px #182c2214; }
-  .pf-anchor { position: absolute; top: -5rem; }
-  .pf__media { display: block; overflow: hidden; border-bottom: 1px solid #e3e8e6; background: #eef1ef; }
-  .pf__img { display: block; width: 100%; height: auto; }
-  .pf__info { display: flex; flex-direction: column; flex: 1; padding: clamp(21px, 2.2vw, 26px); }
-  .pf__cat { font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: #5d6a72; }
-  .pf__name { margin: .5rem 0; font-size: clamp(24px, 2.2vw, 29px); font-weight: 700; letter-spacing: -.05em; color: var(--ink); }
-  .pf__desc { max-width: 440px; color: var(--ink-muted); }
-  .pf__links { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; margin-top: auto; padding-top: 1.4rem; }
+  .sh { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .sh__list { margin: 0; padding: 0; list-style: none; }
+  .sh__item { position: relative; border-bottom: 1px solid #d5dcd9; }
+  .pf-anchor { position: absolute; top: -6rem; }
+  .sh__btn { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 0; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; }
+  .sh__name { font-size: clamp(22px, 2vw, 27px); font-weight: 700; letter-spacing: -.045em; color: #6f7d85; transition: color .2s; }
+  .sh__cat { font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: #66747b; }
+  .sh__btn:hover .sh__name, .is-active .sh__name { color: var(--ink); }
+  .is-active .sh__cat { color: #165c57; }
+  .sh__btn:focus-visible { outline: 2px solid #176b65; outline-offset: 4px; border-radius: 4px; }
+
+  /* Acordeón: la fila se abre animando de 0fr a 1fr. */
+  .sh__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .is-active .sh__panel { grid-template-rows: 1fr; }
+  .sh__inner { overflow: hidden; min-height: 0; }
+  .sh__item:not(.is-active) .sh__inner { visibility: hidden; transition: visibility 0s .35s; }
+  .sh__desc { max-width: 440px; color: var(--ink-muted); }
+  .sh__links { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 14px 0 22px; }
   .pf__cta { font-weight: 700; font-size: 14px; color: #165c57; border-bottom: 1px solid #165c57; }
   .pf__cta:hover { color: #0d3f3b; }
   .pf__app { font-size: 13px; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
   .pf__app:hover { color: var(--ink); }
-  .pf a:focus-visible { outline: 2px solid #176b65; outline-offset: 3px; }
-  @media (max-width: 760px) { .pf-grid { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .pf, .pf:hover { transition: none; transform: none; } }
+  .sh a:focus-visible { outline: 2px solid #176b65; outline-offset: 3px; }
+
+  /* Barra de progreso del producto activo (avance automático). */
+  .sh__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; }
+  .sh__bar span { display: block; height: 100%; width: 100%; background: #176b65; transform: scaleX(0); transform-origin: left; }
+  .is-active .sh__bar span { transform: scaleX(1); }
+  .sh.is-auto .is-active .sh__bar span { animation: sh-progress var(--sh-ms, 7000ms) linear forwards; }
+  .sh.is-paused .is-active .sh__bar span { animation-play-state: paused; }
+  @keyframes sh-progress { from { transform: scaleX(0); } }
+
+  .sh__stage { position: relative; display: grid; border-radius: 16px; overflow: hidden; background: #eef1ef; box-shadow: 0 30px 60px -24px #182c2240, 0 0 0 1px #d5dcd9; }
+  .sh__shot { grid-area: 1 / 1; display: block; opacity: 0; transform: scale(1.015); transition: opacity .45s ease, transform .8s ease; }
+  .sh__shot.is-active { opacity: 1; transform: none; z-index: 1; }
+  .pf__img { display: block; width: 100%; height: auto; }
+  .sh__inline { display: none; }
+
+  @media (max-width: 900px) {
+    .sh { grid-template-columns: 1fr; }
+    .sh__stage { display: none; }
+    .sh__inline { display: block; margin-bottom: 22px; border-radius: 12px; overflow: hidden; border: 1px solid #d5dcd9; background: #eef1ef; }
+    .sh__links { padding-bottom: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sh__panel, .sh__shot { transition: none; }
+    .sh.is-auto .is-active .sh__bar span { animation: none; }
+  }
 </style>
+
+<script>
+  // Vitrina: un producto activo a la vez. En PC avanza solo cada 7 s mientras está en
+  // pantalla y nadie la está usando; se pausa al apuntar o enfocar. Los enlaces del hero
+  // (#eymate, #mateturnos…) abren directamente el producto que corresponde.
+  const root = document.querySelector<HTMLElement>('[data-showcase]');
+  if (root) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-sh-item]')];
+    const shots = [...root.querySelectorAll<HTMLElement>('[data-sh-shot]')];
+    const MS = 7000;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wide = matchMedia('(min-width: 901px)');
+    let active = 0, timer = 0, inView = false, hold = false, stopped = still;
+
+    const setOpen = (k: number, on: boolean) => {
+      items[k].classList.toggle('is-active', on);
+      items[k].querySelector('.sh__btn')!.setAttribute('aria-expanded', String(on));
+    };
+    const select = (i: number) => {
+      active = (i + items.length) % items.length;
+      items.forEach((_, k) => setOpen(k, k === active));
+      shots.forEach((s, k) => s.classList.toggle('is-active', k === active));
+      // Reinicia la animación de la barra.
+      const bar = items[active].querySelector<HTMLElement>('.sh__bar span');
+      if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      const auto = !stopped && wide.matches && inView && !hold && !document.hidden;
+      root.classList.toggle('is-auto', !stopped && wide.matches);
+      root.classList.toggle('is-paused', !auto);
+      if (auto) timer = window.setTimeout(() => select(active + 1), MS);
+    };
+    root.style.setProperty('--sh-ms', `${MS}ms`);
+
+    items.forEach((it, k) => it.querySelector('.sh__btn')!.addEventListener('click', () => {
+      // Un clic corta el avance automático. En celular, tocar el abierto lo cierra (acordeón).
+      stopped = true;
+      if (!wide.matches && k === active && it.classList.contains('is-active')) { setOpen(k, false); schedule(); return; }
+      select(k);
+    }));
+    root.addEventListener('pointerenter', () => { hold = true; schedule(); });
+    root.addEventListener('pointerleave', () => { hold = false; schedule(); });
+    root.addEventListener('focusin', () => { hold = true; schedule(); });
+    root.addEventListener('focusout', () => { hold = false; schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    wide.addEventListener('change', () => { if (wide.matches && !items[active].classList.contains('is-active')) select(active); else schedule(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; schedule(); }, { threshold: .35 }).observe(root);
+
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      if (!id) return;
+      const k = items.findIndex((it) => it.id === id || it.querySelector(`#${CSS.escape(id)}`));
+      if (k >= 0) { stopped = true; select(k); }
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+</script>

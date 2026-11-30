@@ -1,10 +1,16 @@
 ---
-// Servicios: cada bloque con resultado tangible, enlace al detalle y CTA.
-const services = [
-  { num: '01 / DEV', href: '/servicios/desarrollo-de-software-a-medida/', k: 1, title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.' },
-  { num: '02 / WEB', href: '/servicios/plataformas-web-y-saas/', k: 2, title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.' },
-  { num: '03 / AI', href: '/servicios/integracion-de-inteligencia-artificial/', k: 3, title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.' },
+// Servicios como tarjetas grandes que se apilan al bajar (idea de tiendanube.com:
+// Pago Nube / Chat Nube / Marketing Nube). Cada una con resultado tangible, enlace al
+// detalle y un ejemplo real nuestro a la derecha. La cuarta lleva a Apps Rosario.
+type Svc = { num: string; k: string; href: string; external?: boolean; title: string; desc: string; result?: string; cta: string; ctaKey: string;
+  visual: 'flow' | 'shot' | 'phone'; img?: string; example?: string; tone: string };
+const services: Svc[] = [
+  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'flow', tone: 't-a' },
+  { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/eymate-800.webp', example: 'eyMate', tone: 't-b' },
+  { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/octomatelabs-800.webp', example: 'OctoMateLabs', tone: 't-c' },
+  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d' },
 ];
+const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
 ---
 <section id="servicios" class="section" aria-labelledby="svc-title">
   <div class="container-safe">
@@ -16,40 +22,84 @@ const services = [
       <p data-i18n="servicesSubtitle">Desde una primera idea hasta un sistema en producción, con tecnología pensada alrededor de lo que necesitás.</p>
     </div>
 
-    <div class="svc-grid">
-      {services.map((s) => (
-        <article class="svc">
-          <span class="num">{s.num}</span>
-          <h3 class="svc__title" data-i18n={`svc${s.k}Title`}>{s.title}</h3>
-          <p class="svc__desc" data-i18n={`svc${s.k}Desc`}>{s.desc}</p>
-          <p class="svc__result"><span class="svc__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={`svc${s.k}Result`}>{s.result}</span></p>
-          <a href={s.href} class="link-arrow svc__link"><span data-i18n="svcMore">Ver el servicio</span> <span aria-hidden="true">↗</span></a>
-        </article>
-      ))}
-    </div>
+    <ol class="stack">
+      {services.map((s, i) => (
+        <li class={`sv ${s.tone}`} style={`--i:${i}`}>
+          <article class="sv__card">
+            <div class="sv__copy">
+              <span class="num">{s.num}</span>
+              <h3 class="sv__title" data-i18n={tKey(s, 'Title')}>{s.title}</h3>
+              <p class="sv__desc" data-i18n={tKey(s, 'Desc')}>{s.desc}</p>
+              {s.result && <p class="sv__result"><span class="sv__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={tKey(s, 'Result')}>{s.result}</span></p>}
+              <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span> <span aria-hidden="true">↗</span></a>
+            </div>
 
-    <div class="svc-apps">
-      <p><strong data-i18n="svcAppsTitle">¿Necesitás una app móvil?</strong> <span data-i18n="svcAppsText">El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.</span></p>
-      <a href="https://desarrolloappsrosario.com/" target="_blank" rel="noopener noreferrer" class="link-arrow"><span data-i18n="svcAppsCta">Ir a Apps Rosario</span> <span aria-hidden="true">↗</span></a>
-    </div>
+            <div class="sv__visual" aria-hidden="true">
+              {s.visual === 'flow' && (
+                <svg viewBox="0 0 360 240" class="sv__flow">
+                  <g class="sv__edges" fill="none" stroke-width="1.5">
+                    <path d="M92 60 C150 60 150 120 180 120" /><path d="M92 120 L180 120" /><path d="M92 180 C150 180 150 120 180 120" />
+                    <path d="M252 120 C290 120 290 70 300 70" /><path d="M252 120 C290 120 290 170 300 170" />
+                  </g>
+                  <g class="sv__nodes">
+                    <rect x="12" y="44" width="80" height="32" rx="8" /><text x="52" y="64" data-i18n="flowSheets">Planillas</text>
+                    <rect x="12" y="104" width="80" height="32" rx="8" /><text x="52" y="124">WhatsApp</text>
+                    <rect x="12" y="164" width="80" height="32" rx="8" /><text x="52" y="184" data-i18n="flowPay">Pagos</text>
+                    <rect x="180" y="96" width="72" height="48" rx="10" class="is-core" /><text x="216" y="124" class="is-core">API</text>
+                    <rect x="300" y="54" width="52" height="32" rx="8" /><text x="326" y="74">Panel</text>
+                    <rect x="300" y="154" width="52" height="32" rx="8" /><text x="326" y="174" data-i18n="flowAlerts">Avisos</text>
+                  </g>
+                  <circle r="3.5" class="sv__dot"><animateMotion dur="3.2s" repeatCount="indefinite" path="M92 60 C150 60 150 120 180 120 L252 120 C290 120 290 70 300 70" /></circle>
+                  <circle r="3.5" class="sv__dot"><animateMotion dur="3.2s" begin="1.1s" repeatCount="indefinite" path="M92 180 C150 180 150 120 180 120 L252 120 C290 120 290 170 300 170" /></circle>
+                </svg>
+              )}
+              {s.visual === 'shot' && <img src={s.img} alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot" />}
+              {s.visual === 'phone' && <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone" />}
+              {s.example && <span class="sv__example"><span data-i18n="svcExample">Ejemplo real:</span> {s.example}</span>}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
 <style>
-  .svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
-  .svc { display: flex; flex-direction: column; gap: 14px; padding: 30px 27px; border-right: 1px solid var(--line); }
-  .svc:first-child { padding-left: 0; }
-  .svc:last-child { border-right: 0; padding-right: 0; }
-  .svc__title { font-size: 24px; line-height: 1.25; letter-spacing: -.03em; font-weight: 650; color: var(--text); }
-  .svc__desc { color: var(--muted); }
-  .svc__result { font-size: 14px; color: #d5dde2; }
-  .svc__result-k { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-  .svc__link { margin-top: auto; padding-top: .5rem; font-size: 13px; }
-  .svc-apps { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 1.75rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 14px; }
-  .svc-apps strong { color: var(--text); }
+  .stack { display: grid; gap: clamp(16px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
+  .sv { position: sticky; top: calc(5.5rem + var(--i) * 14px); }
+  .sv__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; min-height: clamp(360px, 34vw, 440px);
+    padding: clamp(26px, 4vw, 52px); border-radius: clamp(20px, 2.4vw, 28px); border: 1px solid #ffffff14; overflow: hidden; box-shadow: 0 -18px 40px -24px #000c; }
+  .t-a .sv__card { background: linear-gradient(110deg, #0c141b 0%, #12262c 55%, #174a48 100%); }
+  .t-b .sv__card { background: linear-gradient(110deg, #0d2b2b 0%, #135650 60%, #1d7d72 100%); }
+  .t-c .sv__card { background: linear-gradient(110deg, #10161f 0%, #1a2440 60%, #2a3570 100%); }
+  .t-d .sv__card { background: linear-gradient(110deg, #0f1d1a 0%, #134236 60%, #1d6a4d 100%); }
+
+  .sv__copy { display: flex; flex-direction: column; gap: 14px; }
+  .sv__title { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; letter-spacing: -.045em; font-weight: 680; color: var(--text); text-wrap: balance; }
+  .sv__desc { max-width: 440px; font-size: clamp(15px, 1.25vw, 17px); color: #c7d1d8; }
+  .sv__result { max-width: 440px; font-size: 14px; color: #dfe7ea; }
+  .sv__result-k { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .sv__link { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: 6px; padding: 0 18px; border-radius: 999px;
+    border: 1px solid #ffffff4d; font-size: 14px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s; }
+  .sv__link:hover { background: #ffffff14; border-color: #ffffff80; }
+  .sv__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .sv__visual { position: relative; display: grid; place-items: center; min-height: 240px; }
+  .sv__shot { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(-1.5deg); }
+  .sv__phone { width: clamp(130px, 13vw, 170px); height: auto; border-radius: 22px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(4deg); }
+  .sv__example { position: absolute; left: 0; bottom: -6px; padding: 5px 10px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
+  .sv__flow { width: 100%; max-width: 440px; height: auto; }
+  .sv__edges path { stroke: #79e4d666; }
+  .sv__nodes rect { fill: #0b1016b3; stroke: #79e4d659; }
+  .sv__nodes rect.is-core { fill: #79e4d6; stroke: #79e4d6; }
+  .sv__nodes text { fill: #dbe4e8; font: 600 11px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+  .sv__nodes text.is-core { fill: #06211f; font-size: 14px; font-weight: 750; }
+  .sv__dot { fill: #b9f3ea; }
+
   @media (max-width: 850px) {
-    .svc-grid { grid-template-columns: 1fr; }
-    .svc, .svc:first-child, .svc:last-child { padding: 23px 0; border-right: 0; border-bottom: 1px solid var(--line); }
-    .svc:last-child { border-bottom: 0; }
+    .sv { position: static; }
+    .sv__card { grid-template-columns: 1fr; min-height: 0; }
+    .sv__visual { min-height: 0; padding-bottom: 14px; }
   }
+  @media (prefers-reduced-motion: reduce) { .sv__dot { display: none; } }
 </style>

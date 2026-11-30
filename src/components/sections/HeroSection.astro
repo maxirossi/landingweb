@@ -23,7 +23,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       <p class="eyebrow" data-i18n="heroBadge">Estudio de tecnología · Rosario, AR</p>
       <h1 id="hero-title" class="hero__title">
         <span data-i18n="heroTitleA">Ideas que se convierten en</span>
-        <em data-i18n="heroTitleB">tecnología.</em>
+        <span class="sr-only" data-i18n="heroTitleB">tecnología.</span>
+        <em class="hero__rot" aria-hidden="true" data-rotate
+          data-words-es="tecnología.|tu tienda.|tu agenda.|tu app.|IA que atiende."
+          data-words-en="technology.|your store.|your calendar.|your app.|AI that answers."><span data-rotate-word>tecnología.</span></em>
       </h1>
       <p class="hero__lead" data-i18n="heroSubtitle">Creamos software a medida, productos digitales propios y soluciones con inteligencia artificial para negocios que quieren avanzar.</p>
 
@@ -84,6 +87,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; width: min(1180px, 100% - 56px); margin-inline: auto; }
   .hero__title { margin: 1.3rem 0; max-width: 760px; font-size: clamp(44px, 6.4vw, 94px); line-height: 1; letter-spacing: -.065em; font-weight: 670; color: var(--text); text-wrap: balance; }
   .hero__title em { font-style: normal; color: var(--accent); }
+  /* Palabra que rota con efecto de máquina de escribir (idea tomada de tiendanube.com). */
+  .hero__rot { display: block; white-space: nowrap; }
+  .hero__rot::after { content: ''; display: inline-block; width: .06em; height: .82em; margin-left: .06em; vertical-align: -.06em; background: currentColor; animation: hero-caret 1s step-end infinite; }
+  @keyframes hero-caret { 50% { opacity: 0; } }
   .hero__lead { max-width: 540px; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: #c3ccd4; }
 
   .hero__pills-label { margin: 2.2rem 0 .8rem; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -133,10 +140,37 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__shot { transition: opacity .2s; transform: none; }
+    .hero__rot::after { display: none; }
   }
 </style>
 
 <script>
+  // Título: la última palabra se borra y se escribe la siguiente, en el idioma activo.
+  // Con reduced-motion queda fija en la primera palabra.
+  const rot = document.querySelector<HTMLElement>('[data-rotate]');
+  const rotWord = rot?.querySelector<HTMLElement>('[data-rotate-word]');
+  if (rot && rotWord && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = () => (rot.dataset[document.documentElement.lang === 'en' ? 'wordsEn' : 'wordsEs'] || '').split('|');
+    let i = 0, lang = document.documentElement.lang;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      rotWord.textContent = words()[0];
+      for (;;) {
+        await wait(2400);
+        if (document.hidden) continue;
+        const cur = rotWord.textContent || '';
+        for (let n = cur.length; n >= 0; n--) { rotWord.textContent = cur.slice(0, n); await wait(38); }
+        if (lang !== document.documentElement.lang) { lang = document.documentElement.lang; i = -1; }
+        const list = words();
+        i = (i + 1) % list.length;
+        for (let n = 1; n <= list[i].length; n++) { rotWord.textContent = list[i].slice(0, n); await wait(70); }
+      }
+    })();
+  } else if (rot && rotWord) {
+    const fix = () => { rotWord.textContent = (rot.dataset[document.documentElement.lang === 'en' ? 'wordsEn' : 'wordsEs'] || '').split('|')[0]; };
+    fix(); new MutationObserver(fix).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
   // Fondo: dos cintas de líneas turquesa que ondulan despacio (canvas 2D, sin librerías).
   // Se pausa fuera de pantalla o con la pestaña oculta; con reduced-motion queda quieto.
   const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');

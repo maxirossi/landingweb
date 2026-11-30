@@ -44,8 +44,11 @@ const topics = [
 </section>
 
 <style>
-  .contact { background: var(--mint); padding-block: clamp(55px, 7vw, 80px); }
-  .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(27px, 6vw, 70px); }
+  /* Cierre como tarjeta redondeada sobre fondo oscuro (idea del bloque final de tiendanube.com). */
+  .contact { background: var(--bg); padding: clamp(16px, 2.4vw, 28px) clamp(12px, 2vw, 24px); }
+  .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(27px, 6vw, 70px); width: 100%; max-width: none;
+    padding: clamp(36px, 6vw, 80px) max(clamp(20px, 5vw, 64px), calc((100% - 1180px) / 2)); border-radius: clamp(20px, 2.6vw, 32px);
+    background: radial-gradient(90% 120% at 100% 0%, #c6f1e9 0%, #e6f2ed 55%, #eef5f1 100%); }
   .ct-lead { margin-top: 18px; max-width: 440px; color: #4d6264; }
   .ct-direct { display: grid; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
   .ct-direct li:first-child { margin-bottom: 6px; }

@@ -120,13 +120,14 @@ test('menús del header (escritorio): se despliegan al pasar el mouse en todas l
 
 test('portfolio y caso: capturas al ras, enteras y sin marco', async ({ page }) => {
   await page.goto('/');
-  const res = await page.$$eval('.pf__media, .cs__media', (els) => els.map((m) => {
+  // Vitrina: en PC se ve la captura activa del escenario; en celular, la del producto abierto.
+  const res = await page.$$eval('.pf__media, .cs__media', (els) => els.filter((m) => m.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((m) => {
     const img = m.querySelector('img')!;
     const r = m.getBoundingClientRect(), i = img.getBoundingClientRect();
     return { frame: !!m.querySelector('.pf__frame, .cs__frame, .pf__bar, .cs__bar'), flush: Math.abs(i.width - r.width) <= 2 && Math.abs(i.left - r.left) <= 1,
       whole: Math.abs(i.height - i.width * 1000 / 1600) <= 2 && i.bottom <= r.bottom + 1 && i.top >= r.top - 1 };
   }));
-  expect(res).toHaveLength(5);
+  expect(res).toHaveLength(2);
   for (const x of res) expect(x).toEqual({ frame: false, flush: true, whole: true });
 });
 
@@ -224,4 +225,24 @@ test('el enlace para saltar al contenido lleva a main', async ({ page }) => {
   await expect(skip).toBeFocused();
   await expect(skip).toHaveAttribute('href', '#main');
   await expect(page.locator('main#main')).toHaveCount(1);
+});
+
+test('vitrina de productos: un producto abierto a la vez y los enlaces del hero abren el suyo', async ({ page }) => {
+  await page.goto('/#portfolio');
+  const items = page.locator('[data-sh-item]');
+  await expect(items).toHaveCount(4);
+  await expect(page.locator('#eymate')).toHaveClass(/is-active/);
+  await page.locator('#octomatelabs .sh__btn').click();
+  await expect(page.locator('#octomatelabs .sh__btn')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#eymate .sh__btn')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('[data-sh-item].is-active')).toHaveCount(1);
+  await page.goto('/#quericorosario');
+  await expect(page.locator('#quericorosario')).toHaveClass(/is-active/);
+});
+
+test('franja de productos y servicios apilados están en la home', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#proof-title')).toBeVisible();
+  await expect(page.locator('#servicios .sv')).toHaveCount(4);
+  await expect(page.locator('#servicios a[href="https://desarrolloappsrosario.com/"]')).toHaveAttribute('rel', /noopener/);
 });
