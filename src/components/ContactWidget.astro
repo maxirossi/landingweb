@@ -1,4 +1,5 @@
 ---
+import BrandIcon from './BrandIcon.astro';
 import Icon from './Icon.astro';
 import { WHATSAPP_URL } from '../config/contact';
 ---
@@ -24,7 +25,7 @@ import { WHATSAPP_URL } from '../config/contact';
     <!-- Step 1: Options -->
     <div id="widget-options" class="px-5 py-4 flex flex-col gap-2">
       <a class="widget-opt widget-opt--wa" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" class="w-4 h-4 shrink-0 text-green-400" />
+        <BrandIcon name="whatsapp" color class="w-4 h-4 shrink-0" />
         <span data-i18n="widgetWa">Escribinos por WhatsApp</span>
       </a>
       <button class="widget-opt" data-widget-opt="1">

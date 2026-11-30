@@ -1,4 +1,5 @@
 ---
+import BrandIcon from '../BrandIcon.astro';
 import { CONTACT_EMAIL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
 const topics = [
@@ -16,8 +17,8 @@ const topics = [
       <p class="ct-lead" data-i18n="contactSubtitle">Contanos tu idea, aunque todavía no tengas todos los detalles definidos. Te respondemos con los próximos pasos.</p>
       <ul class="ct-direct">
         <li><a href={`${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`} target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-lg"><Icon name="whatsapp" class="w-5 h-5" /><span data-i18n="ctaWa">Escribir por WhatsApp</span></a></li>
-        <li class="ct-line"><Icon name="whatsapp" class="w-4 h-4" /><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{WHATSAPP_DISPLAY}</a></li>
-        <li class="ct-line"><Icon name="mail" class="w-4 h-4" /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+        <li class="ct-line"><BrandIcon name="whatsapp" color class="w-4 h-4" /><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{WHATSAPP_DISPLAY}</a></li>
+        <li class="ct-line"><BrandIcon name="gmail" color class="w-4 h-4" /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
       </ul>
     </div>
 
@@ -54,6 +55,7 @@ const topics = [
   .ct-direct { display: grid; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
   .ct-direct li:first-child { margin-bottom: 6px; }
   .ct-line { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 650; }
+  .ct-line a { display: inline-flex; align-items: center; min-height: 32px; }
   .ct-line a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ct-form { display: grid; gap: 14px; align-content: start; }
   .ct-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: #d5dde3; }

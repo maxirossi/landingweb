@@ -10,6 +10,7 @@
 import { portfolio, internals } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
 import { caseStudy as cs } from '../../config/home';
+import BrandIcon from '../BrandIcon.astro';
 const P = '/images/portfolio/';
 const t = (id: string, src: string, phone = false) => ({ id, src: `${P}${src}`, phone });
 const cols = [
@@ -54,7 +55,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
                   <p class="proof__desc" data-i18n={`pf${n}Desc`}>{p.desc.es}</p>
                   <div class="proof__links">
                     <a href={p.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n={`pf${n}Cta`}>{p.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
-                    {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="proof__app"><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span> <span aria-hidden="true">↗</span></a>}
+                    {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="proof__app"><BrandIcon name="googleplay" color class="proof__bi" /><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span> <span aria-hidden="true">↗</span></a>}
                   </div>
                 </div>
               </div>
@@ -70,7 +71,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
             <button type="button" class="proof__item" data-proof-p="persianasrosario" aria-expanded="false" aria-controls="proof-panel-cs" id="proof-btn-cs">
               <span class="proof__pulse" aria-hidden="true"></span>
               <span class="proof__name">{cs.name}</span>
-              <span class="proof__cat" data-i18n="proofCsCat">Sitio web + Google Ads</span>
+              <span class="proof__cat"><BrandIcon name="googleads" color class="proof__bi" /><span data-i18n="proofCsCat">Sitio web + Google Ads</span></span>
               <span class="proof__plus" aria-hidden="true"></span>
             </button>
           </h3>
@@ -182,6 +183,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 6px 16px 26px; }
   .proof__go { font-size: 14px; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--accent); }
   .proof__go:hover { color: #a1f2e8; }
+  :global(.proof__bi) { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; }
   .proof__app { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .proof__app:hover { color: var(--text); }
   .proof__links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }

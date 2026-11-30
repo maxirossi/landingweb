@@ -17,6 +17,7 @@
     "tailwindcss": "^3.4.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0"
+    "@playwright/test": "^1.65.0",
+    "simple-icons": "^16.39.0"
   }
 }

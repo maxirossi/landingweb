@@ -20,11 +20,13 @@ export const capabilities: L[] = [
 
 // Cinta que se desliza debajo del hero (idea de la fila de logos de utility.agency).
 // Sin logos de clientes que no tenemos: lo que hacemos, en palabras.
+// Algunos ítems llevan el logo oficial de la plataforma (BrandIcon).
+export const marqueeIcons: Record<number, ('android' | 'apple' | 'whatsapp' | 'mercadopago' | 'google')[]> = { 3: ['android', 'apple'], 6: ['mercadopago'] };
 export const marquee: L[] = [
   t('Software a medida', 'Custom software'),
   t('Sitios web', 'Websites'),
   t('Plataformas SaaS', 'SaaS platforms'),
-  t('Apps para Android', 'Android apps'),
+  t('Apps para Android e iOS', 'Android and iOS apps'),
   t('Inteligencia artificial', 'Artificial intelligence'),
   t('Integraciones y APIs', 'Integrations and APIs'),
   t('Pagos online', 'Online payments'),

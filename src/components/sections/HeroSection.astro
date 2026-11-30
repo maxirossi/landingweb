@@ -1,7 +1,8 @@
 ---
 // Hero a pantalla completa inspirado en metalab.com: de fondo, tres videos del equipo
 // trabajando que se encadenan en bucle con fundido. Tarjeta de contacto a la derecha.
-import { marquee } from '../../config/home';
+import { marquee, marqueeIcons } from '../../config/home';
+import BrandIcon from '../BrandIcon.astro';
 import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
@@ -72,7 +73,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   <div class="caps__track">
     {[0, 1].map((copy) => (
       <ul class="caps__list" aria-hidden={copy === 1 ? 'true' : undefined}>
-        {marquee.map((c, i) => <li data-i18n={`mq${i}`}>{c.es}</li>)}
+        {marquee.map((c, i) => <li><span class="caps__it">{(marqueeIcons[i] ?? []).map((b) => <BrandIcon name={b} color class="caps__bi" />)}<span data-i18n={`mq${i}`}>{c.es}</span></span></li>)}
       </ul>
     ))}
   </div>
@@ -133,6 +134,8 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .caps:hover .caps__track { animation-play-state: paused; }
   .caps__list { display: flex; flex: none; gap: 0; margin: 0; padding: 22px 0; list-style: none; }
   .caps__list li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(15px, 1.4vw, 19px); font-weight: 600; letter-spacing: -.02em; color: #c3ccd4; }
+  .caps__it { display: inline-flex; align-items: center; gap: 8px; }
+  :global(.caps__bi) { width: 18px; height: 18px; flex: none; }
   .caps__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   @keyframes caps-run { to { transform: translateX(-50%); } }
 

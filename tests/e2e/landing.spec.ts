@@ -37,6 +37,7 @@ test('enlaces externos abren en pestaña nueva con rel noopener y apuntan a los 
   await expect(page.locator('a[href^="mailto:contactomatelabs@gmail.com"]').first()).toBeAttached();
   await expect(page.locator('a[href^="https://wa.me/5493417443288"]').first()).toBeAttached();
   await expect(page.locator('a[href*="matelabs.com.ar"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="instagram.com"]')).toHaveCount(0);
 });
 
 test('selector de idioma ES/EN', async ({ page }) => {
