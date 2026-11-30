@@ -29,6 +29,9 @@
   .eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .on-light .eyebrow { color: var(--teal-dark); }
   .display { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.06; letter-spacing: -.045em; font-weight: 650; }
+  /* Títulos en dos tonos (idea de utility.agency): la segunda parte va más apagada. */
+  .display .dim { color: #8593a0; font-weight: 500; }
+  .on-light .display .dim { color: #6f7d85; }
   .sectionhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 2.25rem; margin-bottom: 2.5rem; }
   .sectionhead > p { max-width: 380px; color: var(--muted); }
   .on-light .sectionhead > p { color: var(--ink-muted); }

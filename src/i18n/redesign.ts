@@ -1,6 +1,13 @@
 // Textos del rediseño 2026. Se aplican al final de cada idioma y pisan claves anteriores.
 export const redesign: Record<'es' | 'en', Record<string, string>> = {
   es: {
+    svc1Tag0: 'Sistemas internos', svc1Tag1: 'APIs', svc1Tag2: 'Integraciones', svc1Tag3: 'Paneles de gestión', svc1Tag4: 'Procesos automáticos',
+    svc2Tag0: 'Diseño de producto', svc2Tag1: 'Frontend web', svc2Tag2: 'Backend', svc2Tag3: 'Cuentas y permisos', svc2Tag4: 'Cobros',
+    svc3Tag0: 'Asistentes', svc3Tag1: 'Agentes', svc3Tag2: 'IA con tus datos', svc3Tag3: 'Atención por WhatsApp', svc3Tag4: 'Automatización',
+    svcAppsTag0: 'Android', svcAppsTag1: 'iOS', svcAppsTag2: 'Web', svcAppsTag3: 'Notificaciones', svcAppsTag4: 'Publicación en tiendas',
+    pfTitleA: 'Construimos lo que', pfTitleB: 'imaginamos.', servicesTitleA: 'Ingeniería al servicio', servicesTitleB: 'de tu negocio.',
+    processTitleA: 'De la idea', processTitleB: 'a producción.', fqTitleA: 'Lo que nos preguntan', fqTitleB: 'antes de empezar.', contactKicker: 'Hablemos —',
+    backToTop: 'Volver arriba',
     proofTitleA: '4 productos propios', proofTitleB: 'funcionando todos los días',
     proofSub: 'Los diseñamos, los construimos y los mantenemos nosotros. Con esa misma experiencia hacemos el tuyo.',
     proofCta1: 'Empezar un proyecto', proofCta2: 'Hablá con nosotros',
@@ -36,6 +43,13 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
     footerProjects: 'Productos', footerCompany: 'Empresa', footerServices: 'Servicios',
   },
   en: {
+    svc1Tag0: 'Internal systems', svc1Tag1: 'APIs', svc1Tag2: 'Integrations', svc1Tag3: 'Admin panels', svc1Tag4: 'Automated processes',
+    svc2Tag0: 'Product design', svc2Tag1: 'Web frontend', svc2Tag2: 'Backend', svc2Tag3: 'Accounts and roles', svc2Tag4: 'Billing',
+    svc3Tag0: 'Assistants', svc3Tag1: 'Agents', svc3Tag2: 'AI on your data', svc3Tag3: 'WhatsApp support', svc3Tag4: 'Automation',
+    svcAppsTag0: 'Android', svcAppsTag1: 'iOS', svcAppsTag2: 'Web', svcAppsTag3: 'Notifications', svcAppsTag4: 'App store publishing',
+    pfTitleA: 'We build what', pfTitleB: 'we imagine.', servicesTitleA: 'Engineering that serves', servicesTitleB: 'your business.',
+    processTitleA: 'From idea', processTitleB: 'to production.', fqTitleA: 'What people ask us', fqTitleB: 'before starting.', contactKicker: "Let's talk —",
+    backToTop: 'Back to top',
     proofTitleA: '4 products of our own', proofTitleB: 'running every single day',
     proofSub: 'We design, build and maintain them ourselves. We bring that same experience to yours.',
     proofCta1: 'Start a project', proofCta2: 'Talk to us',

@@ -3,12 +3,12 @@
 // Pago Nube / Chat Nube / Marketing Nube). Cada una con resultado tangible, enlace al
 // detalle y un ejemplo real nuestro a la derecha. La cuarta lleva a Apps Rosario.
 type Svc = { num: string; k: string; href: string; external?: boolean; title: string; desc: string; result?: string; cta: string; ctaKey: string;
-  visual: 'flow' | 'shot' | 'phone'; img?: string; example?: string; tone: string };
+  visual: 'flow' | 'shot' | 'phone'; img?: string; example?: string; tone: string; tags: string[] };
 const services: Svc[] = [
-  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'flow', tone: 't-a' },
-  { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/eymate-800.webp', example: 'eyMate', tone: 't-b' },
-  { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/octomatelabs-800.webp', example: 'OctoMateLabs', tone: 't-c' },
-  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d' },
+  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'flow', tone: 't-a', tags: ['Sistemas internos', 'APIs', 'Integraciones', 'Paneles de gestión', 'Procesos automáticos'] },
+  { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/eymate-800.webp', example: 'eyMate', tone: 't-b', tags: ['Diseño de producto', 'Frontend web', 'Backend', 'Cuentas y permisos', 'Cobros'] },
+  { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/octomatelabs-800.webp', example: 'OctoMateLabs', tone: 't-c', tags: ['Asistentes', 'Agentes', 'IA con tus datos', 'Atención por WhatsApp', 'Automatización'] },
+  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d', tags: ['Android', 'iOS', 'Web', 'Notificaciones', 'Publicación en tiendas'] },
 ];
 const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
 ---
@@ -17,7 +17,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
     <div class="sectionhead">
       <div>
         <p class="eyebrow" data-i18n="servicesEyebrow">02 / Lo que hacemos</p>
-        <h2 id="svc-title" class="display mt-3.5" data-i18n="servicesTitle">Ingeniería al servicio de tu negocio.</h2>
+        <h2 id="svc-title" class="display mt-3.5" ><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
       </div>
       <p data-i18n="servicesSubtitle">Desde una primera idea hasta un sistema en producción, con tecnología pensada alrededor de lo que necesitás.</p>
     </div>
@@ -30,6 +30,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
               <span class="num">{s.num}</span>
               <h3 class="sv__title" data-i18n={tKey(s, 'Title')}>{s.title}</h3>
               <p class="sv__desc" data-i18n={tKey(s, 'Desc')}>{s.desc}</p>
+              <ul class="sv__tags">{s.tags.map((tg, j) => <li data-i18n={`${s.k}Tag${j}`}>{tg}</li>)}</ul>
               {s.result && <p class="sv__result"><span class="sv__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={tKey(s, 'Result')}>{s.result}</span></p>}
               <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span> <span aria-hidden="true">↗</span></a>
             </div>
@@ -77,6 +78,8 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
   .sv__copy { display: flex; flex-direction: column; gap: 14px; }
   .sv__title { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; letter-spacing: -.045em; font-weight: 680; color: var(--text); text-wrap: balance; }
   .sv__desc { max-width: 440px; font-size: clamp(15px, 1.25vw, 17px); color: #c7d1d8; }
+  .sv__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+  .sv__tags li { padding: 4px 11px; border-radius: 999px; border: 1px solid #ffffff26; background: #ffffff0d; font-size: 12.5px; color: #dbe4e8; }
   .sv__result { max-width: 440px; font-size: 14px; color: #dfe7ea; }
   .sv__result-k { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .sv__link { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: 6px; padding: 0 18px; border-radius: 999px;

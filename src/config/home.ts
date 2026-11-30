@@ -18,6 +18,21 @@ export const capabilities: L[] = [
   t('Hecho en Rosario', 'Made in Rosario'),
 ];
 
+// Cinta que se desliza debajo del hero (idea de la fila de logos de utility.agency).
+// Sin logos de clientes que no tenemos: lo que hacemos, en palabras.
+export const marquee: L[] = [
+  t('Software a medida', 'Custom software'),
+  t('Sitios web', 'Websites'),
+  t('Plataformas SaaS', 'SaaS platforms'),
+  t('Apps para Android', 'Android apps'),
+  t('Inteligencia artificial', 'Artificial intelligence'),
+  t('Integraciones y APIs', 'Integrations and APIs'),
+  t('Pagos online', 'Online payments'),
+  t('Automatización', 'Automation'),
+  t('Mapas interactivos', 'Interactive maps'),
+  t('Hecho en Rosario', 'Made in Rosario'),
+];
+
 export interface Need { icon: 'globe' | 'calendar' | 'pin' | 'phone' | 'sparkle' | 'code'; title: L; desc: L; product: string; href: string; external: boolean; cta: L }
 export const needs: Need[] = [
   { icon: 'globe', title: t('Tengo un negocio y quiero mi sitio', 'I run a business and need a website'), desc: t('Creá tu sitio con ayuda de IA y publicalo con tu dominio. Si preferís, lo armamos nosotros.', 'Build your site with AI and publish it on your own domain. Or let us build it for you.'), product: 'eyMate', href: 'https://eymate.site/', external: true, cta: t('Probar eyMate', 'Try eyMate') },
@@ -55,6 +70,7 @@ export const faqs: { q: L; a: L }[] = [
 export function homeTranslations(lang: 'es' | 'en'): Record<string, string> {
   const o: Record<string, string> = {};
   capabilities.forEach((c, i) => { o[`cap${i}`] = c[lang]; });
+  marquee.forEach((c, i) => { o[`mq${i}`] = c[lang]; });
   needs.forEach((n, i) => { o[`ndT${i}`] = n.title[lang]; o[`ndD${i}`] = n.desc[lang]; o[`ndC${i}`] = n.cta[lang]; });
   o.csTag = caseStudy.tag[lang]; o.csTitle = caseStudy.title[lang]; o.csCta = caseStudy.cta[lang];
   caseStudy.steps.forEach((s, i) => { o[`csK${i}`] = s.k[lang]; o[`csV${i}`] = s.v[lang]; });

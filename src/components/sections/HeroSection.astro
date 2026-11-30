@@ -2,7 +2,7 @@
 // Hero a pantalla completa inspirado en metalab.com: fondo animado (canvas liviano,
 // sin video ni librerías) que pasa a la captura real de cada producto al apuntar
 // sus «pastillas», y tarjeta de contacto a la derecha.
-import { capabilities } from '../../config/home';
+import { marquee } from '../../config/home';
 import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
@@ -68,9 +68,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 </section>
 
 <div class="caps">
-  <ul class="container-safe caps__list" aria-label="Capacidades">
-    {capabilities.map((c, i) => <li class:list={[i === 0 && 'is-strong']} data-i18n={`cap${i}`}>{c.es}</li>)}
-  </ul>
+  <div class="caps__track">
+    {[0, 1].map((copy) => (
+      <ul class="caps__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {marquee.map((c, i) => <li data-i18n={`mq${i}`}>{c.es}</li>)}
+      </ul>
+    ))}
+  </div>
 </div>
 
 <style>
@@ -122,10 +126,14 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero-ct__wa { width: 100%; }
   .hero-ct__phone { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
 
-  .caps { border-bottom: 1px solid var(--line); }
-  .caps__list { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 18px; padding-block: 21px; list-style: none; margin-block: 0; font-size: 13px; color: var(--muted); }
-  .caps__list li::before { content: '+'; margin-right: 10px; color: var(--accent); }
-  .caps__list .is-strong { color: var(--text); font-weight: 600; }
+  /* Cinta infinita: dos copias iguales que se desplazan la mitad del ancho. */
+  .caps { overflow: hidden; border-bottom: 1px solid var(--line); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .caps__track { display: flex; width: max-content; animation: caps-run 45s linear infinite; }
+  .caps:hover .caps__track { animation-play-state: paused; }
+  .caps__list { display: flex; flex: none; gap: 0; margin: 0; padding: 22px 0; list-style: none; }
+  .caps__list li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(15px, 1.4vw, 19px); font-weight: 600; letter-spacing: -.02em; color: #c3ccd4; }
+  .caps__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  @keyframes caps-run { to { transform: translateX(-50%); } }
 
   @media (max-width: 980px) {
     .hero { min-height: 0; }
@@ -136,11 +144,14 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   @media (max-width: 560px) {
     .hero__grid { width: min(1180px, 100% - 32px); }
     .hero-ct { padding: 18px; }
-    .caps__list { display: grid; grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__shot { transition: opacity .2s; transform: none; }
     .hero__rot::after { display: none; }
+    .caps__track { animation: none; }
+    .caps__track { width: auto; }
+    .caps__list { flex-wrap: wrap; justify-content: center; padding-inline: 20px; }
+    .caps__list[aria-hidden] { display: none; }
   }
 </style>
 

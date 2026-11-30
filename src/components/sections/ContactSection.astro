@@ -12,7 +12,7 @@ const topics = [
   <div class="container-safe ct-grid">
     <div>
       <p class="eyebrow" data-i18n="contactEyebrow">07 / Conversemos</p>
-      <h2 id="ct-title" class="display mt-3.5" data-i18n="contactTitle">¿Qué vamos a construir juntos?</h2>
+      <h2 id="ct-title" class="display mt-3.5"><span class="dim ct-kicker" data-i18n="contactKicker">Hablemos —</span> <span data-i18n="contactTitle">¿Qué vamos a construir juntos?</span></h2>
       <p class="ct-lead" data-i18n="contactSubtitle">Contanos tu idea, aunque todavía no tengas todos los detalles definidos. Te respondemos con los próximos pasos.</p>
       <ul class="ct-direct">
         <li><a href={`${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`} target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-lg"><Icon name="whatsapp" class="w-5 h-5" /><span data-i18n="ctaWa">Escribir por WhatsApp</span></a></li>
@@ -49,6 +49,7 @@ const topics = [
   .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(27px, 6vw, 70px); width: 100%; max-width: none;
     padding: clamp(36px, 6vw, 80px) max(clamp(20px, 5vw, 64px), calc((100% - 1180px) / 2)); border-radius: clamp(20px, 2.6vw, 32px);
     background: radial-gradient(90% 120% at 100% 0%, #c6f1e9 0%, #e6f2ed 55%, #eef5f1 100%); }
+  .ct-kicker { display: block; font-weight: 500; }
   .ct-lead { margin-top: 18px; max-width: 440px; color: #4d6264; }
   .ct-direct { display: grid; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
   .ct-direct li:first-child { margin-bottom: 6px; }

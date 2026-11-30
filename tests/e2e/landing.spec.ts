@@ -246,3 +246,15 @@ test('franja de productos y servicios apilados están en la home', async ({ page
   await expect(page.locator('#servicios .sv')).toHaveCount(4);
   await expect(page.locator('#servicios a[href="https://desarrolloappsrosario.com/"]')).toHaveAttribute('rel', /noopener/);
 });
+
+test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.caps__list').first().locator('li')).toHaveCount(10);
+  await expect(page.locator('.caps__list[aria-hidden="true"]')).toHaveCount(1);
+  await expect(page.locator('#pf-title .dim')).toHaveText('imaginamos.');
+  await expect(page.locator('#servicios .sv__tags').first().locator('li')).toHaveCount(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.ft-top').scrollIntoViewIfNeeded();
+  await page.locator('.ft-top').click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+});
