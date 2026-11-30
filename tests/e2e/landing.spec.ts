@@ -118,16 +118,12 @@ test('menús del header (escritorio): se despliegan al pasar el mouse en todas l
   await expect(page.locator('#mega-servicios')).toBeHidden();
 });
 
-test('caso de cliente: captura al ras, entera y sin marco', async ({ page }) => {
-  await page.goto('/');
-  const res = await page.$$eval('.cs__media', (els) => els.filter((m) => m.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((m) => {
-    const img = m.querySelector('img')!;
-    const r = m.getBoundingClientRect(), i = img.getBoundingClientRect();
-    return { frame: !!m.querySelector('.pf__frame, .cs__frame, .pf__bar, .cs__bar'), flush: Math.abs(i.width - r.width) <= 2 && Math.abs(i.left - r.left) <= 1,
-      whole: Math.abs(i.height - i.width * 1000 / 1600) <= 2 && i.bottom <= r.bottom + 1 && i.top >= r.top - 1 };
-  }));
-  expect(res).toHaveLength(1);
-  for (const x of res) expect(x).toEqual({ frame: false, flush: true, whole: true });
+test('caso de cliente: va en la lista de productos, en su grupo, y #caso lo abre', async ({ page }) => {
+  await page.goto('/#caso');
+  await expect(page.locator('#caso')).toHaveClass(/is-open/);
+  await expect(page.locator('#caso .proof__go')).toHaveAttribute('href', 'https://persianasrosario.com/');
+  await expect(page.locator('#caso .proof__steps dd')).toHaveCount(3);
+  await expect(page.locator('[data-proof-num]')).toHaveAttribute('data-n', '8');
 });
 
 test.describe('formulario de contacto (API simulada)', () => {
@@ -228,7 +224,7 @@ test('el enlace para saltar al contenido lleva a main', async ({ page }) => {
 test('productos: la lista se abre de a uno, marca la pared y los enlaces del hero abren el suyo', async ({ page }) => {
   await page.goto('/#portfolio');
   const items = page.locator('[data-proof-item]');
-  await expect(items).toHaveCount(8);
+  await expect(items).toHaveCount(9); // 8 productos + el sitio de cliente
   await expect(page.locator('[data-proof-num]')).toHaveAttribute('data-n', '8');
   await expect(page.locator('.proof__inside li')).toHaveCount(2);
   await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(0);

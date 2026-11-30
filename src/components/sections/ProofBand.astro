@@ -4,16 +4,18 @@
 // al aparecer y la lista de productos (cada uno con su punto «en línea»); a la derecha una
 // pared 3D inclinada de capturas reales que sube y baja sin fin. Al apuntar un producto de
 // la lista, la pared resalta sus capturas; al tocarlo se abre con su descripción y enlaces
-// y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde. Borde con brillo que gira y luz que sigue al
-// cursor. Sin cifras inventadas: el número sale de portfolio.ts (productos con sitio público).
+// y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde.
+// Debajo, en su propio grupo, el sitio de cliente (Persianas Rosario, #caso): no suma al número.
+// Borde con brillo que gira y luz que sigue al cursor. Sin cifras inventadas: el número sale de portfolio.ts (productos con sitio público).
 import { portfolio, internals } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
+import { caseStudy as cs } from '../../config/home';
 const P = '/images/portfolio/';
 const t = (id: string, src: string, phone = false) => ({ id, src: `${P}${src}`, phone });
 const cols = [
-  [t('eymate', 'eymate-800.webp'), t('matepay', 'matepay-800.webp'), t('quericorosario', 'quericorosario-800.webp'), t('matesbot', 'matesbot-800.webp'), t('', 'persianasrosario-800.webp')],
+  [t('eymate', 'eymate-800.webp'), t('matepay', 'matepay-800.webp'), t('quericorosario', 'quericorosario-800.webp'), t('matesbot', 'matesbot-800.webp'), t('persianasrosario', 'persianasrosario-800.webp')],
   [t('mateturnos', 'mateturnos-app.webp', true), t('matehelp', 'matehelp-800.webp'), t('octomatelabs', 'octomatelabs-800.webp'), t('matepresupuestos', 'matepresupuestos-800.webp')],
-  [t('matepresupuestos', 'matepresupuestos-800.webp'), t('mateturnos', 'mateturnos-web-800.webp'), t('matesbot', 'matesbot-800.webp'), t('eymate', 'eymate-800.webp'), t('matehelp', 'matehelp-800.webp')],
+  [t('matepresupuestos', 'matepresupuestos-800.webp'), t('mateturnos', 'mateturnos-web-800.webp'), t('matesbot', 'matesbot-800.webp'), t('eymate', 'eymate-800.webp'), t('matehelp', 'matehelp-800.webp'), t('persianasrosario', 'persianasrosario-800.webp')],
 ];
 const N = portfolio.length;
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
@@ -59,6 +61,33 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
             </li>
           );
         })}
+      </ul>
+
+      <p class="proof__group" data-i18n="proofClients">Y para clientes</p>
+      <ul class="proof__list is-clients">
+        <li id="caso" class="proof__li is-client" data-proof-item="persianasrosario">
+          <h3 class="proof__h">
+            <button type="button" class="proof__item" data-proof-p="persianasrosario" aria-expanded="false" aria-controls="proof-panel-cs" id="proof-btn-cs">
+              <span class="proof__pulse" aria-hidden="true"></span>
+              <span class="proof__name">{cs.name}</span>
+              <span class="proof__cat" data-i18n="proofCsCat">Sitio web + Google Ads</span>
+              <span class="proof__plus" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="proof__panel" id="proof-panel-cs" role="region" aria-labelledby="proof-btn-cs">
+            <div class="proof__inner">
+              <p class="proof__desc proof__cs-title" data-i18n="csTitle">{cs.title.es}</p>
+              <dl class="proof__steps">
+                {cs.steps.map((s, i) => (
+                  <div><dt data-i18n={`csK${i}`}>{s.k.es}</dt><dd data-i18n={`csV${i}`}>{s.v.es}</dd></div>
+                ))}
+              </dl>
+              <div class="proof__links">
+                <a href={cs.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n="csCta">{cs.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
+              </div>
+            </div>
+          </div>
+        </li>
       </ul>
 
       <div class="proof__inside">
@@ -165,6 +194,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__pulse { animation-delay: calc(var(--d) * .4s); }
   .proof__pulse::after { animation-delay: calc(var(--d) * .5s); }
 
+  .proof__group { margin: 20px 0 6px; font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  /* El sitio de cliente lleva punto turquesa (no es producto propio en producción). */
+  .is-client .proof__pulse { background: var(--accent); }
+  .proof__cs-title { color: var(--text); font-weight: 650; }
+  .proof__steps { display: grid; gap: 10px; margin: 10px 0 0; padding: 0 6px 0 26px; }
+  .proof__steps dt { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .proof__steps dd { margin: 2px 0 0; max-width: 470px; font-size: 14px; line-height: 1.55; color: #c3ccd4; }
   .proof__inside { margin-top: 18px; padding: 14px 16px; border: 1px dashed #ffffff24; border-radius: 12px; background: #ffffff05; }
   .proof__inside p { font-size: 12px; font-weight: 650; letter-spacing: .04em; color: var(--muted); }
   .proof__inside ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
