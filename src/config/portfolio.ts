@@ -1,6 +1,6 @@
 // Fuente única del portfolio: la usan la sección #portfolio, el footer y el header.
-// Rediseño 2026: 4 productos propios en grilla 2×2; la app Android de MateTurnos
-// va como CTA separado dentro de la tarjeta de MateTurnos (misma plataforma).
+// 8 productos propios con sitio público, más los servicios internos que los conectan.
+// La app Android de MateTurnos va como enlace aparte dentro de MateTurnos.
 // Capturas reales de las home públicas (sin datos privados).
 
 type L = { es: string; en: string };
@@ -14,7 +14,7 @@ export interface PortfolioItem {
   img: string;
   imgW: number;
   imgH: number;
-  tone: 'sage' | 'mint' | 'sand' | 'night';
+  tone: 'sage' | 'mint' | 'sand' | 'night' | 'violet' | 'teal' | 'blue' | 'green';
   cat: L;
   desc: L;
   cta: L;
@@ -52,6 +52,40 @@ export const portfolio: PortfolioItem[] = [
     cta: t('Conocer OctoMateLabs', 'Explore OctoMateLabs'),
     alt: t('Página de inicio de OctoMateLabs con una conversación de ejemplo y selector de modelos', 'OctoMateLabs home page with a sample conversation and model selector'),
   },
+  {
+    id: 'matepay', name: 'MatePay', href: 'https://pay.matelabs.site/', host: 'pay.matelabs.site', img: '/images/portfolio/matepay.webp', imgW: 1600, imgH: 1000, tone: 'violet',
+    cat: t('Cobros y suscripciones', 'Payments and subscriptions'),
+    desc: t('Configurá planes y cobros recurrentes: MatePay genera cada pago, manda el link y los recordatorios por vos.', 'Set up plans and recurring payments: MatePay creates each charge and sends the payment link and reminders for you.'),
+    cta: t('Conocer MatePay', 'Explore MatePay'),
+    alt: t('Página de inicio de MatePay: «Gestioná tus cobros recurrentes sin perseguir pagos todos los meses»', 'MatePay home page: «Gestioná tus cobros recurrentes sin perseguir pagos todos los meses»'),
+  },
+  {
+    id: 'matehelp', name: 'MateHelp', href: 'https://help.matelabs.site/', host: 'help.matelabs.site', img: '/images/portfolio/matehelp.webp', imgW: 1600, imgH: 1000, tone: 'teal',
+    cat: t('Soporte integrado', 'In-product support'),
+    desc: t('Tus usuarios piden ayuda desde tu propio producto y tu equipo recibe cada consulta con el contexto, en una bandeja compartida.', 'Your users ask for help from inside your product and your team gets every request with its context, in a shared inbox.'),
+    cta: t('Conocer MateHelp', 'Explore MateHelp'),
+    alt: t('Página de inicio de MateHelp: «Soporte dentro de tu producto, sin perder el contexto»', 'MateHelp home page: «Soporte dentro de tu producto, sin perder el contexto»'),
+  },
+  {
+    id: 'matepresupuestos', name: 'MatePresupuestos', href: 'https://presupuestos.matelabs.site/', host: 'presupuestos.matelabs.site', img: '/images/portfolio/matepresupuestos.webp', imgW: 1600, imgH: 1000, tone: 'blue',
+    cat: t('Presupuestos', 'Quotes'),
+    desc: t('Armá presupuestos con tu marca, mandalos por email, WhatsApp o enlace y enterate cuando el cliente los acepta.', 'Build branded quotes, send them by email, WhatsApp or link, and know when the client accepts.'),
+    cta: t('Conocer MatePresupuestos', 'Explore MatePresupuestos'),
+    alt: t('Página de inicio de MatePresupuestos: «Presupuestos claros, enviados y seguidos sin perder el control»', 'MatePresupuestos home page: «Presupuestos claros, enviados y seguidos sin perder el control»'),
+  },
+  {
+    id: 'matesbot', name: 'MatesBot', href: 'https://matesbot.site/', host: 'matesbot.site', img: '/images/portfolio/matesbot.webp', imgW: 1600, imgH: 1000, tone: 'green',
+    cat: t('Chatbots para tu sitio', 'Website chatbots'),
+    desc: t('Creá un chatbot en minutos, sin programar, que guía a tus visitas con flujos simples y las convierte en contactos.', 'Create a chatbot in minutes, no code needed, that guides visitors with simple flows and turns them into leads.'),
+    cta: t('Conocer MatesBot', 'Explore MatesBot'),
+    alt: t('Página de inicio de MatesBot: «Automatiza conversaciones y convertí visitas en leads»', 'MatesBot home page: «Automatiza conversaciones y convertí visitas en leads»'),
+  },
+];
+
+// Servicios internos: no tienen sitio público, los usan los productos por dentro.
+export const internals: { name: string; desc: L }[] = [
+  { name: 'MateMessaging', desc: t('Envía los emails y mensajes de todos los productos desde un solo lugar.', 'Sends the emails and messages of every product from one place.') },
+  { name: 'MatePay Gateway', desc: t('Por acá cobran MateTurnos y los demás productos, con Mercado Pago.', 'MateTurnos and the other products take payments through it, with Mercado Pago.') },
 ];
 
 // Claves de traducción para el sistema i18n existente (data-i18n).
@@ -62,5 +96,6 @@ export function portfolioTranslations(lang: 'es' | 'en'): Record<string, string>
     out[`pf${n}Cat`] = p.cat[lang]; out[`pf${n}Desc`] = p.desc[lang]; out[`pf${n}Cta`] = p.cta[lang];
     if (p.app) out[`pf${n}App`] = p.app.cta[lang];
   });
+  internals.forEach((x, i) => { out[`pfIn${i}Desc`] = x.desc[lang]; });
   return out;
 }

@@ -1,20 +1,21 @@
 ---
 // Sección de productos (#portfolio). Reemplaza a la vieja vitrina para no repetir la lista.
-// Franja «4 productos propios»: a la izquierda la afirmación con un «4» gigante que cuenta
+// Franja «N productos propios»: a la izquierda la afirmación con el número gigante que cuenta
 // al aparecer y la lista de productos (cada uno con su punto «en línea»); a la derecha una
 // pared 3D inclinada de capturas reales que sube y baja sin fin. Al apuntar un producto de
 // la lista, la pared resalta sus capturas; al tocarlo se abre con su descripción y enlaces
 // y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde. Borde con brillo que gira y luz que sigue al
-// cursor. Sin cifras inventadas: los 4 productos están en producción.
-import { portfolio } from '../../config/portfolio';
+// cursor. Sin cifras inventadas: el número sale de portfolio.ts (productos con sitio público).
+import { portfolio, internals } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
 const P = '/images/portfolio/';
 const t = (id: string, src: string, phone = false) => ({ id, src: `${P}${src}`, phone });
 const cols = [
-  [t('eymate', 'eymate-800.webp'), t('quericorosario', 'quericorosario-800.webp'), t('', 'persianasrosario-800.webp'), t('octomatelabs', 'octomatelabs-800.webp')],
-  [t('mateturnos', 'mateturnos-app.webp', true), t('octomatelabs', 'octomatelabs-800.webp'), t('mateturnos', 'mateturnos-web-800.webp')],
-  [t('quericorosario', 'quericorosario-800.webp'), t('mateturnos', 'mateturnos-web-800.webp'), t('eymate', 'eymate-800.webp'), t('', 'persianasrosario-800.webp')],
+  [t('eymate', 'eymate-800.webp'), t('matepay', 'matepay-800.webp'), t('quericorosario', 'quericorosario-800.webp'), t('matesbot', 'matesbot-800.webp'), t('', 'persianasrosario-800.webp')],
+  [t('mateturnos', 'mateturnos-app.webp', true), t('matehelp', 'matehelp-800.webp'), t('octomatelabs', 'octomatelabs-800.webp'), t('matepresupuestos', 'matepresupuestos-800.webp')],
+  [t('matepresupuestos', 'matepresupuestos-800.webp'), t('mateturnos', 'mateturnos-web-800.webp'), t('matesbot', 'matesbot-800.webp'), t('eymate', 'eymate-800.webp'), t('matehelp', 'matehelp-800.webp')],
 ];
+const N = portfolio.length;
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
 <section id="portfolio" class="proof" aria-labelledby="proof-title">
@@ -27,7 +28,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
         <p class="proof__live"><span class="proof__dot"></span><span data-i18n="proofLive">En producción ahora mismo</span></p>
       </div>
       <h2 id="proof-title" class="proof__title">
-        <span class="proof__num" data-proof-num>4</span>
+        <span class="proof__num" data-proof-num data-n={N}>{N}</span>
         <span class="proof__words"><span data-i18n="proofTitleA">productos propios</span> <em data-i18n="proofTitleB">funcionando todos los días</em></span>
       </h2>
       <p class="proof__sub" data-i18n="proofSub">Los diseñamos, los construimos y los mantenemos nosotros. Con esa misma experiencia hacemos el tuyo.</p>
@@ -59,6 +60,11 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
           );
         })}
       </ul>
+
+      <div class="proof__inside">
+        <p data-i18n="proofInside">Y por dentro, servicios propios que los conectan:</p>
+        <ul>{internals.map((x, i) => <li><strong>{x.name}</strong> — <span data-i18n={`pfIn${i}Desc`}>{x.desc.es}</span></li>)}</ul>
+      </div>
 
       <div class="proof__ctas">
         <a href="#contacto" class="proof__btn is-solid"><span data-i18n="proofCta1">Empezar un proyecto</span> <span aria-hidden="true">↗</span></a>
@@ -129,7 +135,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__li { position: relative; border-bottom: 1px solid var(--line); scroll-margin-top: 7rem; }
   .proof__anchor { position: absolute; top: -7rem; }
   .proof__h { margin: 0; font: inherit; }
-  .proof__item { position: relative; isolation: isolate; display: grid; width: 100%; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 12px 6px;
+  .proof__item { position: relative; isolation: isolate; display: grid; width: 100%; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 9px 6px;
     overflow: hidden; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .proof__plus { position: relative; width: 14px; height: 14px; flex: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
   .proof__plus::before, .proof__plus::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 2px; background: var(--accent); }
@@ -159,6 +165,12 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__pulse { animation-delay: calc(var(--d) * .4s); }
   .proof__pulse::after { animation-delay: calc(var(--d) * .5s); }
 
+  .proof__inside { margin-top: 18px; padding: 14px 16px; border: 1px dashed #ffffff24; border-radius: 12px; background: #ffffff05; }
+  .proof__inside p { font-size: 12px; font-weight: 650; letter-spacing: .04em; color: var(--muted); }
+  .proof__inside ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .proof__inside li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.5; color: #aab6c1; }
+  .proof__inside li::before { content: ''; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); opacity: .7; }
+  .proof__inside strong { color: var(--text); font-weight: 650; }
   .proof__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
   .proof__btn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #ffffff38; overflow: hidden;
     font-size: 15px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s, transform .2s, box-shadow .2s; }
@@ -240,7 +252,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
         if (!e.isIntersecting) return;
         io.disconnect();
         card.classList.remove('is-pre');
-        if (num) { let n = 0; num.textContent = '0'; const tick = () => { num.textContent = String(++n); if (n < 4) setTimeout(tick, 170); }; setTimeout(tick, 250); }
+        if (num) { const end = Number(num.dataset.n) || 0; let n = 0; num.textContent = '0'; const tick = () => { num.textContent = String(++n); if (n < end) setTimeout(tick, 1100 / end); }; setTimeout(tick, 250); }
       }, { threshold: .25 });
       io.observe(card);
     }

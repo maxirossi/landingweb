@@ -5,7 +5,8 @@ import { marquee } from '../../config/home';
 import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
-const shots = portfolio.map((p) => ({ id: p.id, name: p.name }));
+// Pastillas: los 4 productos principales; el resto está en la sección de productos.
+const shots = portfolio.slice(0, 4).map((p) => ({ id: p.id, name: p.name }));
 // Cada video tiene versión vertical liviana (540×720, ~0,9 MB) para celular.
 const videos = ['equipo', 'diseno', 'oficina'].map((n) => `/videos/hero-${n}`);
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;

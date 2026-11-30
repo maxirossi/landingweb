@@ -228,7 +228,9 @@ test('el enlace para saltar al contenido lleva a main', async ({ page }) => {
 test('productos: la lista se abre de a uno, marca la pared y los enlaces del hero abren el suyo', async ({ page }) => {
   await page.goto('/#portfolio');
   const items = page.locator('[data-proof-item]');
-  await expect(items).toHaveCount(4);
+  await expect(items).toHaveCount(8);
+  await expect(page.locator('[data-proof-num]')).toHaveAttribute('data-n', '8');
+  await expect(page.locator('.proof__inside li')).toHaveCount(2);
   await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(0);
   await page.locator('#octomatelabs .proof__item').click();
   await expect(page.locator('#octomatelabs .proof__item')).toHaveAttribute('aria-expanded', 'true');
