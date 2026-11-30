@@ -204,16 +204,15 @@ test.describe('hero con contacto a la derecha', () => {
     }
   });
 
-  test('al apuntar una pastilla aparece la captura del producto de fondo', async ({ page }) => {
-    test.skip(isMobile(page), 'hover de escritorio');
+  test('el fondo del hero son tres videos en bucle, sin capturas al apuntar las pastillas', async ({ page }) => {
     await page.goto('/');
-    const shot = page.locator('[data-shot="eymate"]');
-    await expect(shot).not.toHaveAttribute('src', /.+/);
-    await page.hover('[data-pill="eymate"]');
-    await expect(shot).toHaveClass(/is-on/);
-    await expect(shot).toHaveAttribute('src', /eymate-800\.webp/);
-    await page.mouse.move(5, 500);
-    await expect(shot).not.toHaveClass(/is-on/);
+    const vids = page.locator('[data-hero-vid]');
+    await expect(vids).toHaveCount(3);
+    await expect(page.locator('[data-shot]')).toHaveCount(0);
+    const want = isMobile(page) ? /hero-equipo-m\.mp4$/ : /hero-equipo\.mp4$/;
+    await expect(vids.first()).toHaveAttribute('src', want);
+    await expect(vids.nth(2)).not.toHaveAttribute('src', /.+/);
+    await expect.poll(() => vids.first().evaluate((v: HTMLVideoElement) => v.muted && v.currentTime > 0)).toBe(true);
   });
 });
 

@@ -1,22 +1,19 @@
 ---
 // Hero a pantalla completa inspirado en metalab.com: de fondo, tres videos del equipo
-// trabajando que se encadenan en bucle con fundido; al apuntar las «pastillas» de cada
-// producto se superpone su captura real. Tarjeta de contacto a la derecha.
+// trabajando que se encadenan en bucle con fundido. Tarjeta de contacto a la derecha.
 import { marquee } from '../../config/home';
 import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
-const shots = portfolio.map((p) => ({ id: p.id, name: p.name, img: p.img.replace('.webp', '-800.webp'), imgFull: p.img }));
-const videos = ['equipo', 'diseno', 'oficina'].map((n) => ({ src: `/videos/hero-${n}.mp4`, poster: `/videos/hero-${n}.webp` }));
+const shots = portfolio.map((p) => ({ id: p.id, name: p.name }));
+// Cada video tiene versión vertical liviana (540×720, ~0,9 MB) para celular.
+const videos = ['equipo', 'diseno', 'oficina'].map((n) => `/videos/hero-${n}`);
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__bg" aria-hidden="true">
     {videos.map((v, i) => (
-      <video class:list={['hero__vid', i === 0 && 'is-on']} data-hero-vid data-src={v.src} poster={v.poster} muted playsinline preload="none" disablepictureinpicture></video>
-    ))}
-    {shots.map((s) => (
-      <img class="hero__shot" data-shot={s.id} data-src={s.img} data-srcset={`${s.img} 800w, ${s.imgFull} 1600w`} sizes="100vw" alt="" width="1600" height="1000" decoding="async" />
+      <video class:list={['hero__vid', i === 0 && 'is-on']} data-hero-vid data-base={v} muted playsinline preload="none" disablepictureinpicture></video>
     ))}
     <div class="hero__veil"></div>
   </div>
@@ -35,7 +32,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 
       <p class="hero__pills-label" id="hero-pills-label" data-i18n="heroPillsLabel">Lo que construimos</p>
       <ul class="hero__pills" aria-labelledby="hero-pills-label">
-        {shots.map((s) => <li><a href={`#${s.id}`} data-pill={s.id}>{s.name}</a></li>)}
+        {shots.map((s) => <li><a href={`#${s.id}`}>{s.name}</a></li>)}
         <li><a href="#portfolio" class="is-all"><span data-i18n="heroCta2">Explorar productos</span> <span aria-hidden="true">↓</span></a></li>
       </ul>
     </div>
@@ -87,9 +84,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   /* Videos de fondo: uno visible a la vez, fundido de 1,2 s al pasar al siguiente. */
   .hero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: saturate(.85); }
   .hero__vid.is-on { opacity: 1; }
-  .hero__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
-    opacity: 0; transform: scale(1.04); transition: opacity .45s ease, transform 1.2s ease; filter: saturate(.8) blur(1.5px); }
-  .hero__shot.is-on { opacity: .34; transform: scale(1); }
   .hero__veil { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, #0b1016f2 0%, #0b1016c4 42%, #0b101699 66%, #0b1016cc 100%), linear-gradient(0deg, #0b1016 0, transparent 24%),
       radial-gradient(60% 70% at 75% 40%, #79e4d61a, transparent 70%); }
@@ -108,7 +102,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero__pills a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px;
     background: #ffffff14; border: 1px solid #ffffff24; color: var(--text); font-size: 14px; font-weight: 550;
     transition: background-color .2s, border-color .2s, color .2s; }
-  .hero__pills a:hover, .hero__pills a:focus-visible, .hero__pills a.is-on { background: var(--accent); border-color: var(--accent); color: #0b1016; }
+  .hero__pills a:hover, .hero__pills a:focus-visible { background: var(--accent); border-color: var(--accent); color: #0b1016; }
   .hero__pills a.is-all { background: transparent; border-color: #ffffff38; }
   .hero__pills a.is-all:hover, .hero__pills a.is-all:focus-visible { background: #ffffff1a; color: var(--text); border-color: #ffffff5c; }
 
@@ -145,14 +139,17 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     .hero { min-height: 0; }
     .hero__grid { grid-template-columns: 1fr; }
     .hero-ct { max-width: 560px; }
-    .hero__veil { background: linear-gradient(180deg, #0b1016d0 0%, #0b1016a8 45%, #0b1016 100%); }
+    /* En celular el hero es alto (título + formulario): el video ocupa solo la parte de
+       arriba, detrás del título, y se funde con el fondo antes del formulario. Así no se
+       estira ni se ve pixelado. */
+    .hero__bg { bottom: auto; height: min(100%, max(560px, 78svh)); -webkit-mask: linear-gradient(180deg, #000 70%, transparent); mask: linear-gradient(180deg, #000 70%, transparent); }
+    .hero__veil { background: linear-gradient(180deg, #0b1016b8 0%, #0b101680 35%, #0b1016a6 70%, #0b1016 100%); }
   }
   @media (max-width: 560px) {
     .hero__grid { width: min(1180px, 100% - 32px); }
     .hero-ct { padding: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero__shot { transition: opacity .2s; transform: none; }
     .hero__vid { transition: none; }
     .hero__rot::after { display: none; }
     .caps__track { animation: none; }
@@ -197,8 +194,11 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   if (hero && vids.length) {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    // Celular (pantalla angosta y vertical): versión recortada en vertical, más nítida y liviana.
+    const sfx = matchMedia('(max-width: 980px) and (orientation: portrait)').matches ? '-m' : '';
+    vids.forEach((v) => { v.poster = `${v.dataset.base}${sfx}.webp`; });
     let cur = 0, visible = true;
-    const load = (v: HTMLVideoElement) => { if (!v.getAttribute('src')) { v.src = v.dataset.src!; v.preload = 'auto'; } };
+    const load = (v: HTMLVideoElement) => { if (!v.getAttribute('src')) { v.src = `${v.dataset.base}${sfx}.mp4`; v.preload = 'auto'; } };
     const play = (v: HTMLVideoElement) => { v.muted = true; v.play().catch(() => {}); };
     const next = () => {
       const from = vids[cur];
@@ -224,26 +224,5 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       document.addEventListener('visibilitychange', resume);
       resume();
     }
-
-    // Pastillas de productos: al apuntar o enfocar, el fondo muestra la captura real.
-    // Las capturas se descargan recién la primera vez que hacen falta.
-    const shots = hero.querySelectorAll<HTMLImageElement>('[data-shot]');
-    const pills = hero.querySelectorAll<HTMLAnchorElement>('[data-pill]');
-    const show = (id: string | null) => {
-      shots.forEach((s) => {
-        const on = s.dataset.shot === id;
-        if (on && !s.getAttribute('src')) { s.srcset = s.dataset.srcset!; s.src = s.dataset.src!; }
-        s.classList.toggle('is-on', on);
-      });
-      pills.forEach((p) => p.classList.toggle('is-on', p.dataset.pill === id));
-    };
-    pills.forEach((p) => {
-      const on = () => show(p.dataset.pill!);
-      const off = () => show(null);
-      p.addEventListener('pointerenter', on);
-      p.addEventListener('focus', on);
-      p.addEventListener('pointerleave', off);
-      p.addEventListener('blur', off);
-    });
   }
 </script>
