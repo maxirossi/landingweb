@@ -1,17 +1,20 @@
 ---
-// Hero a pantalla completa inspirado en metalab.com: fondo animado (canvas liviano,
-// sin video ni librerías) que pasa a la captura real de cada producto al apuntar
-// sus «pastillas», y tarjeta de contacto a la derecha.
+// Hero a pantalla completa inspirado en metalab.com: de fondo, tres videos del equipo
+// trabajando que se encadenan en bucle con fundido; al apuntar las «pastillas» de cada
+// producto se superpone su captura real. Tarjeta de contacto a la derecha.
 import { marquee } from '../../config/home';
 import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
 const shots = portfolio.map((p) => ({ id: p.id, name: p.name, img: p.img.replace('.webp', '-800.webp'), imgFull: p.img }));
+const videos = ['equipo', 'diseno', 'oficina'].map((n) => ({ src: `/videos/hero-${n}.mp4`, poster: `/videos/hero-${n}.webp` }));
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__bg" aria-hidden="true">
-    <canvas class="hero__canvas" data-hero-canvas></canvas>
+    {videos.map((v, i) => (
+      <video class:list={['hero__vid', i === 0 && 'is-on']} data-hero-vid data-src={v.src} poster={v.poster} muted playsinline preload="none" disablepictureinpicture></video>
+    ))}
     {shots.map((s) => (
       <img class="hero__shot" data-shot={s.id} data-src={s.img} data-srcset={`${s.img} 800w, ${s.imgFull} 1600w`} sizes="100vw" alt="" width="1600" height="1000" decoding="async" />
     ))}
@@ -81,12 +84,15 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero { position: relative; isolation: isolate; min-height: min(100svh, 980px); display: flex; align-items: center;
     padding: calc(4.5rem + clamp(32px, 5vw, 64px)) 0 clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); overflow: hidden; background: var(--bg); }
   .hero__bg { position: absolute; inset: 0; z-index: -1; }
-  .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Videos de fondo: uno visible a la vez, fundido de 1,2 s al pasar al siguiente. */
+  .hero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: saturate(.85); }
+  .hero__vid.is-on { opacity: 1; }
   .hero__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
     opacity: 0; transform: scale(1.04); transition: opacity .45s ease, transform 1.2s ease; filter: saturate(.8) blur(1.5px); }
   .hero__shot.is-on { opacity: .34; transform: scale(1); }
   .hero__veil { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, #0b1016f0 0%, #0b1016b0 46%, #0b101680 68%, #0b1016c7 100%), linear-gradient(0deg, #0b1016 0, transparent 22%); }
+    background: linear-gradient(90deg, #0b1016f2 0%, #0b1016c4 42%, #0b101699 66%, #0b1016cc 100%), linear-gradient(0deg, #0b1016 0, transparent 24%),
+      radial-gradient(60% 70% at 75% 40%, #79e4d61a, transparent 70%); }
 
   .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; width: min(1180px, 100% - 56px); margin-inline: auto; }
   .hero__title { margin: 1.3rem 0; max-width: 760px; font-size: clamp(44px, 6.4vw, 94px); line-height: 1; letter-spacing: -.065em; font-weight: 670; color: var(--text); text-wrap: balance; }
@@ -147,6 +153,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__shot { transition: opacity .2s; transform: none; }
+    .hero__vid { transition: none; }
     .hero__rot::after { display: none; }
     .caps__track { animation: none; }
     .caps__track { width: auto; }
@@ -182,56 +189,41 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     fix(); new MutationObserver(fix).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
-  // Fondo: dos cintas de líneas turquesa que ondulan despacio (canvas 2D, sin librerías).
-  // Se pausa fuera de pantalla o con la pestaña oculta; con reduced-motion queda quieto.
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
-  const hero = canvas?.closest<HTMLElement>('.hero');
-  if (canvas && hero) {
-    const ctx = canvas.getContext('2d')!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t0 = performance.now();
-    let w = 0, h = 0, raf = 0, visible = true;
-    const ribbons = [
-      { y: .30, amp: .16, f: 1.3, sp: .10, rgb: '121,228,214', n: 34, spread: .26 },
-      { y: .72, amp: .12, f: 1.9, sp: -.07, rgb: '62,190,178', n: 28, spread: .2 },
-    ];
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, w, h);
-      const glow = ctx.createRadialGradient(w * .74, h * .4, 0, w * .74, h * .4, Math.max(w, h) * .6);
-      glow.addColorStop(0, '#1a525a'); glow.addColorStop(1, '#0b101600');
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
-      ctx.lineWidth = 1.1;
-      for (const r of ribbons) {
-        for (let i = 0; i < r.n; i++) {
-          const k = i / (r.n - 1);
-          ctx.beginPath();
-          for (let x = -20; x <= w + 20; x += 18) {
-            const u = x / w;
-            const y = h * (r.y + (k - .5) * r.spread * Math.sin(u * 2.2 + t * .35 + k))
-              + Math.sin(u * Math.PI * r.f + t * r.sp * 6 + k * .9) * h * r.amp
-              + Math.cos(u * 5 - t * .2 + k * 2) * h * .02;
-            if (x < 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = `rgba(${r.rgb},${(0.08 + 0.42 * Math.sin(k * Math.PI)).toFixed(3)})`;
-          ctx.stroke();
-        }
-      }
+  // Fondo: los tres videos se reproducen uno tras otro en bucle, con fundido entre ellos.
+  // Cada uno se descarga recién cuando hace falta; se pausa fuera de pantalla o con la
+  // pestaña oculta. Con reduced-motion o ahorro de datos queda la primera imagen fija.
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const vids = [...(hero?.querySelectorAll<HTMLVideoElement>('[data-hero-vid]') ?? [])];
+  if (hero && vids.length) {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    let cur = 0, visible = true;
+    const load = (v: HTMLVideoElement) => { if (!v.getAttribute('src')) { v.src = v.dataset.src!; v.preload = 'auto'; } };
+    const play = (v: HTMLVideoElement) => { v.muted = true; v.play().catch(() => {}); };
+    const next = () => {
+      const from = vids[cur];
+      cur = (cur + 1) % vids.length;
+      const to = vids[cur];
+      load(to); to.currentTime = 0; play(to);
+      to.classList.add('is-on'); from.classList.remove('is-on');
+      setTimeout(() => { if (!from.classList.contains('is-on')) from.pause(); }, 1300);
     };
-    const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      w = hero.clientWidth; h = hero.clientHeight;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(still ? 4 : (performance.now() - t0) / 1000);
-    };
-    const loop = (now: number) => { draw((now - t0) / 1000); raf = requestAnimationFrame(loop); };
-    const start = () => { if (!still && visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else stop(); }).observe(hero);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-    new ResizeObserver(resize).observe(hero);
-    resize();
-    start();
+    vids.forEach((v, i) => {
+      v.addEventListener('timeupdate', () => {
+        if (i !== cur || !v.duration) return;
+        // Precarga el siguiente a mitad de camino y arranca el fundido 1,2 s antes del final.
+        if (v.currentTime > v.duration / 2) load(vids[(i + 1) % vids.length]);
+        if (v.duration - v.currentTime < 1.2 && !v.dataset.leaving) { v.dataset.leaving = '1'; next(); }
+      });
+      v.addEventListener('playing', () => { delete v.dataset.leaving; });
+    });
+    if (!still) {
+      load(vids[0]);
+      const resume = () => { if (visible && !document.hidden) play(vids[cur]); else vids[cur].pause(); };
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(hero);
+      document.addEventListener('visibilitychange', resume);
+      resume();
+    }
 
     // Pastillas de productos: al apuntar o enfocar, el fondo muestra la captura real.
     // Las capturas se descargan recién la primera vez que hacen falta.
