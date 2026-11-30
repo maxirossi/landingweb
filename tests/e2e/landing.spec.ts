@@ -118,16 +118,15 @@ test('menús del header (escritorio): se despliegan al pasar el mouse en todas l
   await expect(page.locator('#mega-servicios')).toBeHidden();
 });
 
-test('portfolio y caso: capturas al ras, enteras y sin marco', async ({ page }) => {
+test('caso de cliente: captura al ras, entera y sin marco', async ({ page }) => {
   await page.goto('/');
-  // Vitrina: en PC se ve la captura activa del escenario; en celular, la del producto abierto.
-  const res = await page.$$eval('.pf__media, .cs__media', (els) => els.filter((m) => m.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((m) => {
+  const res = await page.$$eval('.cs__media', (els) => els.filter((m) => m.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((m) => {
     const img = m.querySelector('img')!;
     const r = m.getBoundingClientRect(), i = img.getBoundingClientRect();
     return { frame: !!m.querySelector('.pf__frame, .cs__frame, .pf__bar, .cs__bar'), flush: Math.abs(i.width - r.width) <= 2 && Math.abs(i.left - r.left) <= 1,
       whole: Math.abs(i.height - i.width * 1000 / 1600) <= 2 && i.bottom <= r.bottom + 1 && i.top >= r.top - 1 };
   }));
-  expect(res).toHaveLength(2);
+  expect(res).toHaveLength(1);
   for (const x of res) expect(x).toEqual({ frame: false, flush: true, whole: true });
 });
 
@@ -226,17 +225,23 @@ test('el enlace para saltar al contenido lleva a main', async ({ page }) => {
   await expect(page.locator('main#main')).toHaveCount(1);
 });
 
-test('vitrina de productos: un producto abierto a la vez y los enlaces del hero abren el suyo', async ({ page }) => {
+test('productos: la lista se abre de a uno, marca la pared y los enlaces del hero abren el suyo', async ({ page }) => {
   await page.goto('/#portfolio');
-  const items = page.locator('[data-sh-item]');
+  const items = page.locator('[data-proof-item]');
   await expect(items).toHaveCount(4);
-  await expect(page.locator('#eymate')).toHaveClass(/is-active/);
-  await page.locator('#octomatelabs .sh__btn').click();
-  await expect(page.locator('#octomatelabs .sh__btn')).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#eymate .sh__btn')).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('[data-sh-item].is-active')).toHaveCount(1);
-  await page.goto('/#quericorosario');
-  await expect(page.locator('#quericorosario')).toHaveClass(/is-active/);
+  await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(0);
+  await page.locator('#octomatelabs .proof__item').click();
+  await expect(page.locator('#octomatelabs .proof__item')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#octomatelabs .proof__go')).toBeVisible();
+  await expect(page.locator('.proof__shot.is-hit[data-p="octomatelabs"]').first()).toBeAttached();
+  await page.locator('#eymate .proof__item').click();
+  await expect(page.locator('#octomatelabs .proof__item')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(1);
+  await page.locator('#eymate .proof__item').click();
+  await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(0);
+  await page.goto('/#mateturnos-app');
+  await expect(page.locator('#mateturnos')).toHaveClass(/is-open/);
+  await expect(page.locator('#mateturnos .proof__app')).toBeVisible();
 });
 
 test('franja de productos y servicios apilados están en la home', async ({ page }) => {
@@ -250,7 +255,7 @@ test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.caps__list').first().locator('li')).toHaveCount(10);
   await expect(page.locator('.caps__list[aria-hidden="true"]')).toHaveCount(1);
-  await expect(page.locator('#pf-title .dim')).toHaveText('imaginamos.');
+  await expect(page.locator('#svc-title .dim')).toHaveText('de tu negocio.');
   await expect(page.locator('#servicios .sv__tags').first().locator('li')).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('.ft-top').scrollIntoViewIfNeeded();

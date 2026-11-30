@@ -1,8 +1,10 @@
 ---
+// Sección de productos (#portfolio). Reemplaza a la vieja vitrina para no repetir la lista.
 // Franja «4 productos propios»: a la izquierda la afirmación con un «4» gigante que cuenta
 // al aparecer y la lista de productos (cada uno con su punto «en línea»); a la derecha una
 // pared 3D inclinada de capturas reales que sube y baja sin fin. Al apuntar un producto de
-// la lista, la pared resalta sus capturas. Borde con brillo que gira y luz que sigue al
+// la lista, la pared resalta sus capturas; al tocarlo se abre con su descripción y enlaces
+// y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde. Borde con brillo que gira y luz que sigue al
 // cursor. Sin cifras inventadas: los 4 productos están en producción.
 import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
@@ -15,12 +17,15 @@ const cols = [
 ];
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
-<section class="proof" aria-labelledby="proof-title">
+<section id="portfolio" class="proof" aria-labelledby="proof-title">
   <div class="proof__card" data-proof>
     <div class="proof__fx" aria-hidden="true"><span class="proof__grid"></span><span class="proof__spot"></span></div>
 
     <div class="proof__copy">
-      <p class="proof__live"><span class="proof__dot"></span><span data-i18n="proofLive">En producción ahora mismo</span></p>
+      <div class="proof__top">
+        <p class="eyebrow" data-i18n="pfEyebrow">01 / Productos propios</p>
+        <p class="proof__live"><span class="proof__dot"></span><span data-i18n="proofLive">En producción ahora mismo</span></p>
+      </div>
       <h2 id="proof-title" class="proof__title">
         <span class="proof__num" data-proof-num>4</span>
         <span class="proof__words"><span data-i18n="proofTitleA">productos propios</span> <em data-i18n="proofTitleB">funcionando todos los días</em></span>
@@ -28,16 +33,31 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       <p class="proof__sub" data-i18n="proofSub">Los diseñamos, los construimos y los mantenemos nosotros. Con esa misma experiencia hacemos el tuyo.</p>
 
       <ul class="proof__list">
-        {portfolio.map((p, i) => (
-          <li style={`--d:${i}`}>
-            <a href={`#${p.id}`} class="proof__item" data-proof-p={p.id}>
-              <span class="proof__pulse" aria-hidden="true"></span>
-              <span class="proof__name">{p.name}</span>
-              <span class="proof__cat" data-i18n={`pf${i + 1}Cat`}>{p.cat.es}</span>
-              <span class="proof__arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        ))}
+        {portfolio.map((p, i) => {
+          const n = i + 1;
+          return (
+            <li id={p.id} class="proof__li" style={`--d:${i}`} data-proof-item={p.id}>
+              {p.id === 'mateturnos' && <><span id="mateturnos-web" class="proof__anchor"></span><span id="mateturnos-app" class="proof__anchor"></span></>}
+              <h3 class="proof__h">
+                <button type="button" class="proof__item" data-proof-p={p.id} aria-expanded="false" aria-controls={`proof-panel-${i}`} id={`proof-btn-${i}`}>
+                  <span class="proof__pulse" aria-hidden="true"></span>
+                  <span class="proof__name">{p.name}</span>
+                  <span class="proof__cat" data-i18n={`pf${n}Cat`}>{p.cat.es}</span>
+                  <span class="proof__plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="proof__panel" id={`proof-panel-${i}`} role="region" aria-labelledby={`proof-btn-${i}`}>
+                <div class="proof__inner">
+                  <p class="proof__desc" data-i18n={`pf${n}Desc`}>{p.desc.es}</p>
+                  <div class="proof__links">
+                    <a href={p.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n={`pf${n}Cta`}>{p.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
+                    {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="proof__app"><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span> <span aria-hidden="true">↗</span></a>}
+                  </div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       <div class="proof__ctas">
@@ -87,6 +107,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__card:hover .proof__spot { opacity: 1; }
 
   .proof__copy { position: relative; z-index: 2; max-width: 540px; }
+  .proof__top .eyebrow { margin: 0; }
   .proof__live { display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid #3ddc8433; background: #3ddc840f;
     font-size: 12px; font-weight: 650; letter-spacing: .04em; color: #8ff0b8; }
   .proof__dot, .proof__pulse { position: relative; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #3ddc84; }
@@ -104,15 +125,36 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__sub { margin-top: 18px; max-width: 460px; font-size: clamp(15px, 1.2vw, 16.5px); line-height: 1.6; color: var(--muted); }
 
   .proof__list { display: grid; gap: 0; margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  .proof__list li { border-bottom: 1px solid var(--line); }
-  .proof__item { position: relative; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 12px 6px; overflow: hidden; }
+  .proof__top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .proof__li { position: relative; border-bottom: 1px solid var(--line); scroll-margin-top: 7rem; }
+  .proof__anchor { position: absolute; top: -7rem; }
+  .proof__h { margin: 0; font: inherit; }
+  .proof__item { position: relative; isolation: isolate; display: grid; width: 100%; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 12px 6px;
+    overflow: hidden; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .proof__plus { position: relative; width: 14px; height: 14px; flex: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .proof__plus::before, .proof__plus::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 2px; background: var(--accent); }
+  .proof__plus::after { transform: rotate(90deg); transition: transform .35s; }
+  .is-open .proof__plus { transform: rotate(180deg); }
+  .is-open .proof__plus::after { transform: rotate(0deg); }
+  .is-open .proof__name { color: var(--accent); }
+  .is-open .proof__item::before { transform: scaleX(1); }
+  /* Acordeón: la fila se abre animando de 0fr a 1fr. */
+  .proof__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1); }
+  .is-open .proof__panel { grid-template-rows: 1fr; }
+  .proof__inner { overflow: hidden; min-height: 0; }
+  .proof__li:not(.is-open) .proof__inner { visibility: hidden; transition: visibility 0s .4s; }
+  .proof__desc { padding: 2px 6px 0 26px; max-width: 470px; font-size: 14.5px; line-height: 1.6; color: #c3ccd4; }
+  .proof__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 6px 16px 26px; }
+  .proof__go { font-size: 14px; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--accent); }
+  .proof__go:hover { color: #a1f2e8; }
+  .proof__app { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .proof__app:hover { color: var(--text); }
+  .proof__links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
   .proof__item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #79e4d61f, transparent); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
   .proof__name { font-size: 17px; font-weight: 700; letter-spacing: -.03em; transition: color .2s; }
   .proof__cat { justify-self: end; font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: #7d8a94; white-space: nowrap; }
-  .proof__arrow { color: var(--accent); opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .25s; }
   .proof__item:hover::before, .proof__item:focus-visible::before { transform: scaleX(1); }
   .proof__item:hover .proof__name, .proof__item:focus-visible .proof__name { color: var(--accent); }
-  .proof__item:hover .proof__arrow, .proof__item:focus-visible .proof__arrow { opacity: 1; transform: none; }
   .proof__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
   .proof__pulse { animation-delay: calc(var(--d) * .4s); }
   .proof__pulse::after { animation-delay: calc(var(--d) * .5s); }
@@ -173,11 +215,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     .proof__words { font-size: 25px; }
     .proof__cat { display: none; }
     .proof__item { grid-template-columns: auto 1fr auto; }
+    .proof__desc, .proof__links { padding-left: 26px; }
     .proof__bubble { font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .proof__card::before, .proof__run, .proof__num, .proof__btn.is-solid::after, .proof__mascot, .proof__dot::after, .proof__pulse::after { animation: none; }
     .proof__bubble { animation: none; }
+    .proof__panel, .proof__plus, .proof__plus::after { transition: none; }
     .proof__card.is-pre .proof__copy > *, .proof__card.is-pre .proof__wall { opacity: 1; transform: none; }
     .proof__btn:hover { transform: none; }
   }
@@ -208,16 +252,40 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       card.style.setProperty('--my', `${e.clientY - r.top}px`);
     });
 
-    // Apuntar o enfocar un producto de la lista resalta sus capturas en la pared.
+    // Apuntar un producto de la lista resalta sus capturas en la pared; tocarlo lo abre
+    // (uno a la vez) y lo deja marcado en la pared hasta que se cierre.
     const shots = card.querySelectorAll<HTMLElement>('[data-p]');
+    const items = [...card.querySelectorAll<HTMLElement>('[data-proof-item]')];
+    let pinned: string | null = null;
     const focus = (id: string | null) => {
       card.classList.toggle('is-focus', !!id);
       shots.forEach((s) => s.classList.toggle('is-hit', !!id && s.dataset.p === id));
     };
-    card.querySelectorAll<HTMLElement>('[data-proof-p]').forEach((a) => {
-      const on = () => focus(a.dataset.proofP!);
-      a.addEventListener('pointerenter', on); a.addEventListener('focus', on);
-      a.addEventListener('pointerleave', () => focus(null)); a.addEventListener('blur', () => focus(null));
+    const open = (id: string | null) => {
+      pinned = id;
+      items.forEach((it) => {
+        const on = it.dataset.proofItem === id;
+        it.classList.toggle('is-open', on);
+        it.querySelector('.proof__item')!.setAttribute('aria-expanded', String(on));
+      });
+      focus(id);
+    };
+    items.forEach((it) => {
+      const id = it.dataset.proofItem!;
+      const btn = it.querySelector<HTMLElement>('.proof__item')!;
+      btn.addEventListener('click', () => open(pinned === id ? null : id));
+      btn.addEventListener('pointerenter', () => focus(id));
+      btn.addEventListener('pointerleave', () => focus(pinned));
     });
+
+    // Enlaces del hero y del menú (#eymate, #mateturnos-app…): abren el producto.
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      if (!id) return;
+      const it = items.find((x) => x.id === id || x.querySelector(`#${CSS.escape(id)}`));
+      if (it) { card.classList.remove('is-pre'); open(it.dataset.proofItem!); }
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
   }
 </script>
