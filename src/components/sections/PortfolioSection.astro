@@ -6,7 +6,7 @@
 import { portfolio } from '../../config/portfolio';
 const srcset = (img: string, w: number) => `${img.replace('.webp', '-800.webp')} 800w, ${img} ${w}w`;
 ---
-<section id="portfolio" class="section on-light" aria-labelledby="pf-title">
+<section id="portfolio" class="section pf-sec" aria-labelledby="pf-title">
   <div class="container-safe">
     <div class="sectionhead">
       <div>
@@ -59,39 +59,40 @@ const srcset = (img: string, w: number) => `${img.replace('.webp', '-800.webp')}
 </section>
 
 <style>
+  .pf-sec { background: #0e161d; border-block: 1px solid var(--line); }
   .sh { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
   .sh__list { margin: 0; padding: 0; list-style: none; }
-  .sh__item { position: relative; border-bottom: 1px solid #d5dcd9; }
+  .sh__item { position: relative; border-bottom: 1px solid var(--line); }
   .pf-anchor { position: absolute; top: -6rem; }
   .sh__btn { display: flex; width: 100%; flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 0; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; }
-  .sh__name { font-size: clamp(22px, 2vw, 27px); font-weight: 700; letter-spacing: -.045em; color: #6f7d85; transition: color .2s; }
-  .sh__cat { font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: #66747b; }
-  .sh__btn:hover .sh__name, .is-active .sh__name { color: var(--ink); }
-  .is-active .sh__cat { color: #165c57; }
-  .sh__btn:focus-visible { outline: 2px solid #176b65; outline-offset: 4px; border-radius: 4px; }
+  .sh__name { font-size: clamp(22px, 2vw, 27px); font-weight: 700; letter-spacing: -.045em; color: #7d8a94; transition: color .2s; }
+  .sh__cat { font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: #7d8a94; }
+  .sh__btn:hover .sh__name, .is-active .sh__name { color: var(--text); }
+  .is-active .sh__cat { color: var(--accent); }
+  .sh__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 
   /* Acordeón: la fila se abre animando de 0fr a 1fr. */
   .sh__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
   .is-active .sh__panel { grid-template-rows: 1fr; }
   .sh__inner { overflow: hidden; min-height: 0; }
   .sh__item:not(.is-active) .sh__inner { visibility: hidden; transition: visibility 0s .35s; }
-  .sh__desc { max-width: 440px; color: var(--ink-muted); }
+  .sh__desc { max-width: 440px; color: #c3ccd4; }
   .sh__links { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 14px 0 22px; }
-  .pf__cta { font-weight: 700; font-size: 14px; color: #165c57; border-bottom: 1px solid #165c57; }
-  .pf__cta:hover { color: #0d3f3b; }
-  .pf__app { font-size: 13px; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
-  .pf__app:hover { color: var(--ink); }
-  .sh a:focus-visible { outline: 2px solid #176b65; outline-offset: 3px; }
+  .pf__cta { font-weight: 700; font-size: 14px; color: var(--accent); border-bottom: 1px solid var(--accent); }
+  .pf__cta:hover { color: #a1f2e8; }
+  .pf__app { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .pf__app:hover { color: var(--text); }
+  .sh a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* Barra de progreso del producto activo (avance automático). */
   .sh__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; }
-  .sh__bar span { display: block; height: 100%; width: 100%; background: #176b65; transform: scaleX(0); transform-origin: left; }
+  .sh__bar span { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
   .is-active .sh__bar span { transform: scaleX(1); }
   .sh.is-auto .is-active .sh__bar span { animation: sh-progress var(--sh-ms, 7000ms) linear forwards; }
   .sh.is-paused .is-active .sh__bar span { animation-play-state: paused; }
   @keyframes sh-progress { from { transform: scaleX(0); } }
 
-  .sh__stage { position: relative; display: grid; border-radius: 16px; overflow: hidden; background: #eef1ef; box-shadow: 0 30px 60px -24px #182c2240, 0 0 0 1px #d5dcd9; }
+  .sh__stage { position: relative; display: grid; border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 30px 60px -24px #000c, 0 0 0 1px var(--line); }
   .sh__shot { grid-area: 1 / 1; display: block; opacity: 0; transform: scale(1.015); transition: opacity .45s ease, transform .8s ease; }
   .sh__shot.is-active { opacity: 1; transform: none; z-index: 1; }
   .pf__img { display: block; width: 100%; height: auto; }
@@ -100,7 +101,7 @@ const srcset = (img: string, w: number) => `${img.replace('.webp', '-800.webp')}
   @media (max-width: 900px) {
     .sh { grid-template-columns: 1fr; }
     .sh__stage { display: none; }
-    .sh__inline { display: block; margin-bottom: 22px; border-radius: 12px; overflow: hidden; border: 1px solid #d5dcd9; background: #eef1ef; }
+    .sh__inline { display: block; margin-bottom: 22px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
     .sh__links { padding-bottom: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
