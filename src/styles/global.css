@@ -149,7 +149,8 @@
 }
 
 /* Header sólido y compacto (rediseño) */
-.navbar-glass { background: rgb(11 16 22 / 96%); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+/* Header opaco: fondo sólido, sin transparencia ni desenfoque. */
+.navbar-glass { background: var(--bg); border-bottom: 1px solid var(--line); }
 .navbar-glass .navbar-inner { height: 4.5rem; }
 
 /* PC: barra a todo el ancho (antes pastilla flotante). */
