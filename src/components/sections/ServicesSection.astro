@@ -1,41 +1,31 @@
 ---
-// Servicios como un mazo de cartas verticales: la sección queda fija mientras se baja y cada
-// carta se va hacia el costado y deja ver la siguiente (en PC, tablet y celular). Así los cuatro
-// servicios ocupan una sola pantalla. Sin JS o con «reducir movimiento» se ven como grilla.
+// Servicios como un mazo de cartas grandes y muy visuales (imagen + título + una línea): la sección
+// queda fija mientras se baja y cada carta se va hacia el costado y deja ver la siguiente (en PC,
+// tablet y celular). Así los cuatro servicios ocupan una sola pantalla. Sin JS o con «reducir movimiento» se ven como grilla.
 // La primera muestra un panel de sistema a medida que se mueve solo; la cuarta lleva a Apps Rosario.
-type Svc = { num: string; k: string; href: string; external?: boolean; title: string; desc: string; result?: string; cta: string; ctaKey: string;
-  visual: 'system' | 'shot' | 'phone'; img?: string; example?: string; tone: string; tags: string[] };
+type Svc = { num: string; k: string; href: string; external?: boolean; title: string; desc: string; cta: string; ctaKey: string;
+  visual: 'system' | 'shot' | 'phone'; img?: string; img2?: string; example?: string; tone: string };
 const services: Svc[] = [
-  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'system', tone: 't-a', tags: ['Sistemas internos', 'APIs', 'Integraciones', 'Paneles de gestión', 'Procesos automáticos'] },
-  { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/eymate-800.webp', example: 'eyMate', tone: 't-b', tags: ['Diseño de producto', 'Frontend web', 'Backend', 'Cuentas y permisos', 'Cobros'] },
-  { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/octomatelabs-800.webp', example: 'OctoMateLabs', tone: 't-c', tags: ['Asistentes', 'Agentes', 'IA con tus datos', 'Atención por WhatsApp', 'Automatización'] },
-  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d', tags: ['Android', 'iOS', 'Web', 'Notificaciones', 'Publicación en tiendas'] },
+  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'system', tone: 't-a' },
+  { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: 'eymate', img2: 'matepay', example: 'eyMate · MatePay', tone: 't-b' },
+  { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: 'octomatelabs', img2: 'matesbot', example: 'OctoMateLabs · MatesBot', tone: 't-c' },
+  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d' },
 ];
-import BrandIcon, { type Brand } from '../BrandIcon.astro';
-// Logos oficiales junto a las etiquetas que nombran una marca o plataforma.
-const tagIcons: Record<string, Brand[]> = { Android: ['android'], iOS: ['apple'], 'Publicación en tiendas': ['googleplay', 'appstore'], 'Atención por WhatsApp': ['whatsapp'], Cobros: ['mercadopago'] };
 // Panel de ejemplo (ilustrativo): pedidos que entran y cambian de estado.
 const sysNav = ['Pedidos', 'Stock', 'Clientes', 'Reportes'];
 const sysKpis = [{ v: '24', k: 'Pedidos hoy' }, { v: '7', k: 'Por entregar' }, { v: '98%', k: 'A tiempo' }];
 const sysSt = ['Nuevo', 'En camino', 'Entregado'];
 const sysRows = [{ n: 1048, st: 0 }, { n: 1047, st: 1 }, { n: 1046, st: 2 }, { n: 1045, st: 1 }];
-const bars = [38, 56, 44, 70, 62, 84, 76];
-const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
+const bars = [38, 56, 44, 70, 62, 84, 76, 68, 90];
+// Capturas en dos tamaños: la grande para pantallas de alta densidad.
+const P = '/images/portfolio/';
+const srcset = (n: string) => `${P}${n}-800.webp 800w, ${P}${n}.webp 1600w`;
+const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
 ---
 <section id="servicios" class="section svd" aria-labelledby="svc-title" data-deck style={`--n:${services.length}`}>
   <div class="container-safe svd__runway">
     <div class="svd__pin">
-      <div class="svd__head">
-        <p class="eyebrow" data-i18n="servicesEyebrow">02 / Lo que hacemos</p>
-        <h2 id="svc-title" class="display mt-3.5"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
-        <p class="svd__sub" data-i18n="servicesSubtitle">Desde una primera idea hasta un sistema en producción, con tecnología pensada alrededor de lo que necesitás.</p>
-        <ol class="svd__nav">
-          {services.map((s, i) => (
-            <li><button type="button" data-deck-go={i} class:list={[i === 0 && 'is-on']}><span class="svd__navnum">0{i + 1}</span><span data-i18n={tKey(s, 'Title')}>{s.title}</span></button></li>
-          ))}
-        </ol>
-        <p class="svd__hint" aria-hidden="true"><span class="svd__mouse"></span><span data-i18n="deckHint">Bajá para pasar las cartas</span></p>
-      </div>
+      <h2 id="svc-title" class="sr-only"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
 
       <div class="svd__stage">
         <ol class="deck">
@@ -63,16 +53,19 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
                       <p class="sys__toast"><span class="sv__check">✓</span><span data-i18n="sysToast">Stock actualizado solo</span></p>
                     </div>
                   )}
-                  {s.visual === 'shot' && <img src={s.img} alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot" />}
+                  {s.visual === 'shot' && (
+                    <div class="sv__collage">
+                      <img src={`${P}${s.img2}-800.webp`} srcset={srcset(s.img2!)} sizes="(max-width: 850px) 70vw, 420px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-back" />
+                      <img src={`${P}${s.img}-800.webp`} srcset={srcset(s.img!)} sizes="(max-width: 850px) 90vw, 560px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-front" />
+                    </div>
+                  )}
                   {s.visual === 'phone' && <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone" />}
                   {s.example && <span class="sv__example"><span data-i18n="svcExample">Ejemplo real:</span> {s.example}</span>}
                 </div>
                 <div class="sv__copy">
-                  <span class="num">{s.num}</span>
+                  <span class="sv__num">{s.num}</span>
                   <h3 class="sv__title" data-i18n={tKey(s, 'Title')}>{s.title}</h3>
                   <p class="sv__desc" data-i18n={tKey(s, 'Desc')}>{s.desc}</p>
-                  <ul class="sv__tags">{s.tags.map((tg, j) => <li>{(tagIcons[tg] ?? []).map((b) => <BrandIcon name={b} color class="sv__tagicon" />)}<span data-i18n={`${s.k}Tag${j}`}>{tg}</span></li>)}</ul>
-                  {s.result && <p class="sv__result"><span class="sv__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={tKey(s, 'Result')}>{s.result}</span></p>}
                   <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span></a>
                 </div>
               </article>
@@ -87,13 +80,12 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
 
 <style>
   /* ── Sin mazo (sin JS o «reducir movimiento»): grilla de cartas. ── */
-  .svd__head .display { margin-bottom: 0; }
-  .svd__sub { margin-top: 14px; max-width: 420px; color: var(--muted); }
-  .svd__nav, .svd__hint, .svd__count { display: none; }
-  .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 36px 0 0; padding: 0; list-style: none; }
+  .svd__count { display: none; }
+  .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .deck .sv { min-height: 520px; }
 
-  .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 26px; border: 1px solid #ffffff17; overflow: hidden;
-    box-shadow: 0 30px 60px -30px #000e; }
+  .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 28px; border: 1px solid #ffffff17; overflow: hidden;
+    box-shadow: 0 40px 80px -36px #000e; }
   .t-a .sv__card { background: linear-gradient(170deg, #12262c 0%, #0f1b22 55%, #0c141b 100%); }
   .t-b .sv__card { background: linear-gradient(170deg, #145a52 0%, #0f3a37 55%, #0c2627 100%); }
   .t-c .sv__card { background: linear-gradient(170deg, #26306a 0%, #1a2242 55%, #10161f 100%); }
@@ -101,97 +93,82 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
   /* Sombra que oscurece las cartas de atrás del mazo (solo opacidad: barato de animar). */
   .sv__card::after { content: ''; position: absolute; inset: 0; background: #070b0f; opacity: var(--shade, 0); pointer-events: none; border-radius: inherit; }
 
-  .sv__visual { position: relative; flex: 0 0 auto; height: clamp(180px, 34%, 250px); display: grid; place-items: center; padding: 22px 22px 0; overflow: hidden; }
-  .sv__shot { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 12px 12px 0 0; box-shadow: 0 -10px 40px -10px #000c; align-self: end; }
-  .sv__phone { height: 118%; width: auto; border-radius: 22px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(4deg) translateY(8%); align-self: start; }
-  .sv__example { position: absolute; left: 14px; top: 14px; padding: 4px 10px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 11.5px; color: #d5dde2; }
+  /* La imagen manda: ocupa la mayor parte de la carta. */
+  .sv__visual { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px) 0; overflow: hidden; }
+  /* Dos capturas superpuestas: una atrás inclinada y la principal adelante, enteras (sin recorte). */
+  .sv__collage { position: relative; width: 100%; height: 100%; }
+  .sv__shot { position: absolute; height: auto; border-radius: 12px; outline: 1px solid #ffffff1f; box-shadow: 0 30px 60px -20px #000e; }
+  .sv__shot.is-back { width: 70%; right: 0; top: 8%; transform: rotate(5deg); opacity: .9; }
+  .sv__shot.is-front { width: 88%; left: 0; bottom: 6%; transform: rotate(-2deg); }
+  .sv__phone { height: 112%; width: auto; border-radius: 26px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(4deg) translateY(6%); align-self: start; }
+  .sv__example { position: absolute; left: 16px; top: 16px; padding: 4px 11px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
 
-  .sv__copy { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px clamp(20px, 2.4vw, 30px) clamp(20px, 2.4vw, 28px); }
-  .sv__title { font-size: clamp(24px, 2.3vw, 32px); line-height: 1.05; letter-spacing: -.045em; font-weight: 680; color: var(--text); text-wrap: balance; }
-  .sv__desc { font-size: 15px; line-height: 1.55; color: #c7d1d8; }
-  .sv__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .sv__tags li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid #ffffff26; background: #ffffff0d; font-size: 12px; color: #dbe4e8; }
-  :global(.sv__tagicon) { width: 13px; height: 13px; flex: none; }
-  .sv__result { font-size: 13.5px; line-height: 1.5; color: #dfe7ea; }
-  .sv__result-k { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-  .sv__link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 18px; border-radius: 999px;
+  .sv__copy { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; padding: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px) clamp(20px, 2.6vw, 30px); }
+  .sv__num { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--accent); }
+  .sv__title { font-size: clamp(26px, 2.8vw, 38px); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; color: var(--text); text-wrap: balance; }
+  .sv__desc { grid-column: 1; font-size: 14.5px; line-height: 1.5; color: #b9c4cc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sv__link { grid-column: 2; grid-row: 2 / span 2; align-self: end; display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; white-space: nowrap;
     border: 1px solid #ffffff4d; font-size: 14px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s; }
   .sv__link:hover { background: #ffffff14; border-color: #ffffff80; }
   .sv__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* ── Panel de sistema a medida (solo transform y opacidad en las animaciones). ── */
-  .sys { position: relative; width: 100%; height: 100%; align-self: end; display: flex; flex-direction: column; border-radius: 12px 12px 0 0; border: 1px solid #ffffff1f; border-bottom: 0;
+  .sys { position: relative; width: 100%; height: 100%; align-self: end; font-size: clamp(10.5px, 1vw, 13.5px) !important; display: flex; flex-direction: column; border-radius: 12px 12px 0 0; border: 1px solid #ffffff1f; border-bottom: 0;
     background: #0b1016; box-shadow: 0 -10px 40px -10px #000c; overflow: hidden; font-size: 11px; color: #c7d1d8; }
   .sys__bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-bottom: 1px solid #ffffff14; background: #111921; }
   .sys__bar i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff26; }
-  .sys__bar span { margin-left: 8px; font-size: 10.5px; font-weight: 650; color: #8593a0; }
-  .sys__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 78px minmax(0, 1fr); }
-  .sys__nav { margin: 0; padding: 8px 6px; list-style: none; border-right: 1px solid #ffffff12; display: grid; align-content: start; gap: 3px; }
-  .sys__nav li { padding: 4px 7px; border-radius: 6px; font-weight: 600; color: #8593a0; }
+  .sys__bar span { margin-left: 8px; font-size: .95em; font-weight: 650; color: #8593a0; }
+  .sys__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); }
+  .sys__nav { margin: 0; padding: .8em .6em; list-style: none; border-right: 1px solid #ffffff12; display: grid; align-content: start; gap: 3px; }
+  .sys__nav li { padding: .45em .7em; border-radius: 6px; font-weight: 600; color: #8593a0; }
   .sys__nav li.on { background: #2fb79a22; color: var(--accent); }
-  .sys__main { min-width: 0; padding: 8px 10px; display: grid; grid-template-rows: auto auto 1fr; gap: 7px; }
+  .sys__main { --rh: 2.2em; min-width: 0; padding: .8em 1em; display: grid; grid-template-rows: auto minmax(3em, 1fr) auto; gap: .8em; }
   .sys__kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .sys__kpis div { padding: 5px 7px; border-radius: 7px; background: #ffffff0a; border: 1px solid #ffffff12; display: grid; }
-  .sys__kpis b { font-size: 15px; line-height: 1.1; color: var(--text); }
-  .sys__kpis span { font-size: 9.5px; color: #8593a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sys__chart { height: 34px; display: flex; align-items: flex-end; gap: 4px; }
+  .sys__kpis div { padding: .6em .7em; border-radius: 7px; background: #ffffff0a; border: 1px solid #ffffff12; display: grid; }
+  .sys__kpis b { font-size: 1.5em; line-height: 1.1; color: var(--text); }
+  .sys__kpis span { font-size: .85em; color: #8593a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sys__chart { height: 100%; min-height: 0; display: flex; align-items: flex-end; gap: .45em; }
   .sys__chart i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #2fb79a, #0e857a); transform-origin: bottom;
     animation: sys-bar 2.6s ease-in-out calc(var(--j) * -.37s) infinite alternate; }
   @keyframes sys-bar { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
-  .sys__rows { min-height: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 65%, transparent); mask: linear-gradient(180deg, #000 65%, transparent); }
+  .sys__rows { height: calc(var(--rh) * 4); overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 65%, transparent); mask: linear-gradient(180deg, #000 65%, transparent); }
   .sys__run { margin: 0; padding: 0; list-style: none; animation: sys-run 9s cubic-bezier(.6, 0, .2, 1) infinite; }
-  .sys__run li { height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #ffffff0d; white-space: nowrap; }
-  .sys__run em { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .sys__run li { height: var(--rh); display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #ffffff0d; white-space: nowrap; }
+  .sys__run em { font-style: normal; font-size: .85em; font-weight: 700; padding: .2em .7em; border-radius: 999px; }
   .sys__run .st0 { background: #6d8bff26; color: #a9bbff; }
   .sys__run .st1 { background: #f5b74226; color: #f7c96b; }
   .sys__run .st2 { background: #2fb79a26; color: #5cccb3; }
-  @keyframes sys-run { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-24px); } 50%, 70% { transform: translateY(-48px); } 75%, 95% { transform: translateY(-72px); } 100% { transform: translateY(-96px); } }
-  .sys__toast { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; background: #17222c; border: 1px solid #ffffff1f;
-    box-shadow: 0 10px 24px -8px #000c; font-size: 10.5px; font-weight: 650; color: var(--text); animation: sys-toast 6s ease-in-out infinite; }
+  @keyframes sys-run { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(calc(var(--rh) * -1)); } 50%, 70% { transform: translateY(calc(var(--rh) * -2)); } 75%, 95% { transform: translateY(calc(var(--rh) * -3)); } 100% { transform: translateY(calc(var(--rh) * -4)); } }
+  .sys__toast { position: absolute; right: 1em; bottom: 1em; display: flex; align-items: center; gap: .5em; padding: .6em .9em; border-radius: 9px; background: #17222c; border: 1px solid #ffffff1f;
+    box-shadow: 0 10px 24px -8px #000c; font-size: .95em; font-weight: 650; color: var(--text); animation: sys-toast 6s ease-in-out infinite; }
   @keyframes sys-toast { 0%, 40% { opacity: 0; transform: translateY(10px); } 46%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(10px); } }
   .sv__check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #3ddc8426; color: #3ddc84; font-size: 9px; font-weight: 800; }
 
   /* ── Mazo: la sección queda fija y las cartas se van al costado al bajar. ── */
   .svd.is-deck { padding-block: 0; overflow-x: clip; }
   .is-deck .svd__runway { height: calc(100svh - 4.5rem + (var(--n) - 1) * 62svh + 8svh); }
-  .is-deck .svd__pin { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 80px); }
-  .is-deck .svd__nav { display: grid; gap: 2px; margin: 28px 0 0; padding: 0; list-style: none; max-width: 380px; }
-  .svd__nav button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: #7d8a94;
-    font: inherit; font-size: 16px; font-weight: 650; text-align: left; cursor: pointer; transition: color .2s; }
-  .svd__nav button:hover { color: var(--text); }
-  .svd__nav button.is-on { color: var(--text); }
-  .svd__navnum { font-size: 11px; letter-spacing: .1em; color: #5b6772; transition: color .2s; }
-  .svd__nav button.is-on .svd__navnum { color: var(--accent); }
-  .svd__nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  .is-deck .svd__hint { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 12.5px; color: var(--muted); transition: opacity .3s; }
-  .svd.is-moved .svd__hint { opacity: 0; }
-  .svd__mouse { position: relative; width: 16px; height: 24px; border: 1.5px solid #ffffff59; border-radius: 9px; }
-  .svd__mouse::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: 5px; margin-left: -1px; border-radius: 2px; background: var(--accent); animation: svd-wheel 1.6s ease-in-out infinite; }
-  @keyframes svd-wheel { 0% { transform: none; opacity: 1; } 70%, 100% { transform: translateY(8px); opacity: 0; } }
-
-  .is-deck .svd__stage { position: relative; height: 100%; display: grid; place-items: center; padding-block: 24px 40px; }
-  .is-deck .deck { position: relative; display: block; width: min(420px, 100%); height: min(640px, 100%); margin: 0; }
+  .is-deck .svd__pin { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); }
+  .is-deck .svd__stage { position: relative; height: 100%; display: grid; place-items: center; padding-block: 22px 44px; }
+  .is-deck .deck { position: relative; display: block; width: min(640px, 100%); height: min(820px, 100%); margin: 0; }
   .is-deck .sv { position: absolute; inset: 0; z-index: calc(10 - var(--i)); transform-origin: 50% 100%; will-change: transform, opacity; backface-visibility: hidden; }
-  .is-deck .svd__count { display: block; position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
+  .is-deck .svd__count { display: block; position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
   .svd__count b { color: var(--text); }
 
   @media (max-width: 850px) {
     .is-deck .svd__runway { height: calc(100svh - 4.5rem + (var(--n) - 1) * 70svh + 6svh); }
-    .is-deck .svd__pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 14px; padding-top: 18px; }
-    .is-deck .svd__head .display { font-size: clamp(26px, 7.4vw, 34px); }
-    .is-deck .svd__sub, .is-deck .svd__nav, .is-deck .svd__hint { display: none; }
-    .is-deck .svd__stage { padding-block: 0 46px; }
-    .is-deck .deck { width: min(380px, calc(100% - 16px)); height: 100%; max-height: 560px; }
-    .sv__visual { height: clamp(150px, 30%, 210px); padding: 16px 16px 0; }
-    .sv__copy { gap: 8px; padding: 16px 18px 18px; }
+    .is-deck .svd__stage { padding-block: 14px 40px; }
+    .is-deck .deck { width: calc(100% - 12px); }
+    .sv__collage { height: auto; aspect-ratio: 1; align-self: center; }
+    .sv__shot.is-back { top: 2%; width: 80%; }
+    .sv__shot.is-front { bottom: 2%; width: 100%; }
+    .sv__copy { grid-template-columns: 1fr; padding: 16px 18px 18px; }
+    .sv__link { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
+    .sv__title { font-size: 26px; }
     .sv__desc { font-size: 14px; }
   }
-  /* Pantallas bajas: se resigna el «Resultado» para que entre todo en la carta. */
-  @media (max-height: 760px) { .is-deck .sv__result { display: none; } }
-  @media (max-height: 640px) { .is-deck .sv__tags li:nth-child(n + 4) { display: none; } .is-deck .sv__desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .sys__chart i, .sys__run, .sys__toast, .svd__mouse::after { animation: none; }
+    .sys__chart i, .sys__run, .sys__toast { animation: none; }
   }
 </style>
 
@@ -205,7 +182,6 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
     const runway = root.querySelector<HTMLElement>('.svd__runway')!;
     const pin = root.querySelector<HTMLElement>('.svd__pin')!;
     const cards = [...root.querySelectorAll<HTMLElement>('.sv')];
-    const nav = [...root.querySelectorAll<HTMLButtonElement>('[data-deck-go]')];
     const now = root.querySelector<HTMLElement>('[data-deck-now]');
     const N = cards.length;
     const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -223,7 +199,6 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
       const raw = t * (N - 1);
       const i0 = Math.min(N - 1, Math.floor(raw));
       const p = i0 + (i0 >= N - 1 ? 0 : ease(raw - i0));
-      root.classList.toggle('is-moved', t > .02);
       cards.forEach((c, i) => {
         const d = p - i;
         let tf: string, op = 1, shade = 0;
@@ -231,7 +206,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
           // Se va hacia el costado (derecha, fuera de pantalla), girando como una carta que se
           // descarta. Opaca casi todo el recorrido: así no se mezcla con la de abajo.
           const k = Math.min(d, 1);
-          tf = `translate3d(${k * 135}%, ${k * -6}%, 0) rotate(${k * 16}deg)`;
+          tf = `translate3d(${k * 165}%, ${k * -6}%, 0) rotate(${k * 16}deg)`;
           op = k < .7 ? 1 : 1 - (k - .7) / .3;
         } else {
           // Atrás en el mazo: más abajo, más chica, inclinada y en sombra.
@@ -249,7 +224,6 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
       if (idx !== cur) {
         cur = idx;
         cards.forEach((c, i) => { if (i === idx) c.removeAttribute('inert'); else c.setAttribute('inert', ''); });
-        nav.forEach((b, i) => { b.classList.toggle('is-on', i === idx); if (i === idx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
         if (now) now.textContent = String(idx + 1);
       }
     };
@@ -258,10 +232,5 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     render();
-    // Los botones de la lista llevan a esa carta.
-    nav.forEach((b, i) => b.addEventListener('click', () => {
-      const { r, top, total } = geo();
-      window.scrollTo({ top: window.scrollY + r.top - top + (i / (N - 1)) * total + 1, behavior: 'smooth' });
-    }));
   }
 </script>

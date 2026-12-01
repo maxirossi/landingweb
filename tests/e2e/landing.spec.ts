@@ -255,7 +255,7 @@ test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
   await expect(page.locator('.caps__list').first().locator('li')).toHaveCount(10);
   await expect(page.locator('.caps__list[aria-hidden="true"]')).toHaveCount(1);
   await expect(page.locator('#svc-title .dim')).toHaveText('de tu negocio.');
-  await expect(page.locator('#servicios .sv__tags').first().locator('li')).toHaveCount(5);
+  await expect(page.locator('#servicios .sv__tags')).toHaveCount(0); // cartas visuales: sin etiquetas
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('.ft-top').scrollIntoViewIfNeeded();
   await page.locator('.ft-top').click();
