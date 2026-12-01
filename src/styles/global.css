@@ -123,6 +123,7 @@
   .js [data-reveal="blur"] { transform: translateY(12px); filter: blur(10px); }
   .js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
   .js [data-reveal].is-done { transition-delay: 0s; }
+  [data-grow] { transform-origin: 50% 0; will-change: transform, opacity; }
 
   /* Hero-specific entrance — runs on page load */
   .hero-enter {

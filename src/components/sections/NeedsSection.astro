@@ -12,7 +12,7 @@ import { needs } from '../../config/home';
       </div>
       <p data-reveal="up" style="--rd:1" data-i18n="ndSubtitle">Elegí lo que más se parece a tu caso y te llevamos al producto o servicio indicado.</p>
     </div>
-    <ul class="nd-list" data-reveal-stagger>
+    <ul class="nd-list" data-reveal-stagger data-grow="0.88">
       {needs.map((n, i) => (
         <li data-reveal="up">
           <a href={n.href} class="nd" {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>

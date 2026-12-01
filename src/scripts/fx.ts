@@ -38,6 +38,37 @@ if (still || !('IntersectionObserver' in window)) {
   });
 }
 
+// ── Crecer con el scroll ──
+// [data-grow="0.86"] = escala inicial. El bloque crece hasta 100 % a medida que sube por la
+// pantalla (ligado al scroll, no a un temporizador) y se aclara desde 45 % de opacidad.
+// En celular la amplitud es menor. Se mide el contenedor (que no se escala).
+const growers = [...document.querySelectorAll<HTMLElement>('[data-grow]')];
+if (!still && growers.length) {
+  const visible = new Set<HTMLElement>();
+  // Se observa el contenedor (no cambia de tamaño) y se traduce al bloque que crece.
+  const byParent = new Map(growers.map((el) => [el.parentElement ?? el, el]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { const el = byParent.get(e.target as HTMLElement)!; if (e.isIntersecting) visible.add(el); else visible.delete(el); });
+  }, { rootMargin: '10% 0px' });
+  byParent.forEach((_, parent) => io.observe(parent));
+  onScroll(({ vh }) => {
+    if (!visible.size) return;
+    const small = isCompact();
+    const reads = [...visible].map((el) => {
+      const top = (el.parentElement ?? el).getBoundingClientRect().top;
+      const p = Math.min(1, Math.max(0, (vh - top) / (vh * .75)));
+      const s0 = parseFloat(el.dataset.grow || '.9');
+      const from = small ? 1 - (1 - s0) * .6 : s0;
+      return [el, p, from] as const;
+    });
+    return () => reads.forEach(([el, p, from]) => {
+      const e = 1 - Math.pow(1 - p, 2); // frena al final
+      el.style.transform = p >= 1 ? '' : `scale(${(from + (1 - from) * e).toFixed(4)})`;
+      el.style.opacity = p >= 1 ? '' : String(+(.45 + .55 * Math.min(1, e * 1.4)).toFixed(3));
+    });
+  });
+}
+
 // ── Parallax ──
 const layers = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
 if (!still && layers.length) {
