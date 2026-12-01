@@ -38,55 +38,66 @@ if (still || !('IntersectionObserver' in window)) {
   });
 }
 
-// ── Escenas: la sección que llega es la protagonista ──
-// Cada sección de la home (y el pie) es una escena. Ligado al avance del scroll, en las dos
-// direcciones:
-//  • la que LLEGA sube como una hoja redondeada por encima de la anterior: entra inclinada hacia
-//    atrás en 3D, más abajo y al 74 %, y se endereza y crece hasta ocupar todo;
-//  • la que SE VA queda atrás: baja más lento que el scroll, se inclina, se achica a 76 % y se
-//    apaga casi del todo mientras la nueva la tapa.
-// Las posiciones se miden una vez (offsetTop, que no cambia con los transform) y se vuelven a
-// medir solo si cambia el alto de la página: en cada cuadro no se lee el layout.
-// Celular: misma idea con menos amplitud. «Reducir movimiento»: nada.
+// ── Escenas apiladas (como los paneles de tiendanube.com) ──
+// Cada sección de la home es una escena fija (sticky): cuando termina de entrar queda quieta en
+// pantalla (las más altas que la pantalla, recién al llegar a su final) y la SIGUIENTE sube desde
+// abajo como una tarjeta con las esquinas de arriba redondeadas y la tapa por completo. La que
+// queda atrás se achica un poco y se oscurece; la que llega trae su contenido desenfocado y se
+// enfoca al ocupar la pantalla. Cuando una escena queda tapada del todo se oculta (no se pinta).
+// Todo ligado al scroll y en las dos direcciones. «Reducir movimiento»: página normal.
+// Las posiciones se miden una vez (offsetTop no cambia con sticky ni con transform) y de nuevo
+// solo si cambia el alto de la página.
 import { requestFrame } from './scrollFx';
-const scenes = [...document.querySelectorAll<HTMLElement>('main > :not(.hero), body > footer')];
+const scenes = [...document.querySelectorAll<HTMLElement>('main > :not(.hero)')];
 if (!still && scenes.length > 1 && document.querySelector('main > .hero')) {
   document.documentElement.classList.add('has-scenes');
-  scenes.forEach((el, i) => { el.classList.add('scene'); el.style.zIndex = String(i + 2); });
-  let tops: number[] = [], hs: number[] = [];
+  const shades = scenes.map((el, i) => {
+    el.classList.add('scene');
+    el.style.zIndex = String(i + 2);
+    const sh = document.createElement('div');
+    sh.className = 'scene__shade';
+    sh.setAttribute('aria-hidden', 'true');
+    el.appendChild(sh);
+    return sh;
+  });
+  let tops: number[] = [], hs: number[] = [], vhM = window.innerHeight;
   const docTop = (el: HTMLElement) => { let y = 0, n: HTMLElement | null = el; while (n) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return y; };
-  const measure = () => { tops = scenes.map(docTop); hs = scenes.map((el) => el.offsetHeight); };
+  const measure = () => {
+    vhM = window.innerHeight;
+    hs = scenes.map((el) => el.offsetHeight);
+    // Las altas se fijan cuando su final llega al borde de abajo de la pantalla.
+    scenes.forEach((el, i) => { el.style.top = `${Math.min(0, vhM - hs[i])}px`; });
+    tops = scenes.map(docTop);
+  };
   measure();
   new ResizeObserver(() => { measure(); requestFrame(); }).observe(document.body);
-  const ease3 = (x: number) => 1 - Math.pow(1 - x, 3);
-  const smooth = (x: number) => x * x * (3 - 2 * x);
+  const state = scenes.map(() => ({ cov: -1, enter: '', hidden: false }));
   onScroll(({ y, vh }) => {
     const small = isCompact();
-    const s0 = small ? .84 : .74;           // escala con la que llega
-    const tilt0 = small ? 10 : 18;          // inclinación 3D con la que llega (grados)
-    const rise = small ? 50 : 120;          // cuánto más abajo arranca (px)
-    const out = small ? .14 : .24;          // cuánto se achica al irse
-    const tiltOut = small ? 4 : 8;          // inclinación al irse
-    const lag = small ? .35 : .65;          // cuánto se queda atrás al irse
-    const vals = scenes.map((el, i) => {
-      const top = tops[i] - y;
-      if (top > vh * 1.05 || top + hs[i] < -vh * .5) return null;
-      // Llega: de abajo de la pantalla hasta el 15 % superior.
-      const a = ease3(Math.min(1, Math.max(0, (vh - top) / (vh * .85))));
-      let scale = s0 + (1 - s0) * a, ty = (1 - a) * rise, rx = (1 - a) * tilt0, op = 1;
-      // Se va: mientras la siguiente sube desde abajo hasta arriba de todo.
-      const nTop = i + 1 < scenes.length ? tops[i + 1] - y : Infinity;
-      const b = smooth(Math.min(1, Math.max(0, (vh - nTop) / vh)));
-      if (b > 0) { ty += b * Math.min(hs[i], vh) * lag; scale *= 1 - b * out; rx -= b * tiltOut; op = 1 - b * .85; }
-      return [el, scale, ty, rx, op, a < .999] as const;
+    const shrink = small ? .05 : .08;
+    const vals = scenes.map((_, i) => {
+      // Cuánto entró (0 = asomando abajo, 1 = arriba de todo).
+      const e = Math.min(1, Math.max(0, 1 - (tops[i] - y) / vh));
+      // Cuánto la tapó la siguiente (0 = nada, 1 = del todo).
+      const c = i + 1 < scenes.length ? Math.min(1, Math.max(0, 1 - (tops[i + 1] - y) / vh)) : 0;
+      return [e, c] as const;
     });
-    return () => vals.forEach((v) => {
-      if (!v) return;
-      const [el, sc, ty, rx, op, entering] = v;
-      const rest = sc > .9995 && Math.abs(ty) < .5 && Math.abs(rx) < .05;
-      el.style.transform = rest ? '' : `perspective(1400px) translate3d(0, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-      el.style.opacity = op > .999 ? '' : op.toFixed(3);
-      el.classList.toggle('is-entering', entering);
+    return () => vals.forEach(([e, c], i) => {
+      const el = scenes[i], st = state[i];
+      const enter = e <= 0 ? 'out' : e < 1 ? (e < .5 ? 'soft' : 'in') : 'done';
+      if (enter !== st.enter) {
+        st.enter = enter;
+        el.classList.toggle('is-entering', enter === 'soft' || enter === 'in');
+        el.classList.toggle('is-soft', enter === 'soft');
+      }
+      const cr = Math.round(c * 200) / 200;
+      if (cr !== st.cov) {
+        st.cov = cr;
+        el.style.transform = cr > 0 ? `scale(${(1 - shrink * cr).toFixed(4)})` : '';
+        shades[i].style.opacity = String(+(cr * .7).toFixed(3));
+        const hide = cr >= 1;
+        if (hide !== st.hidden) { st.hidden = hide; el.style.visibility = hide ? 'hidden' : ''; }
+      }
     });
   });
 }

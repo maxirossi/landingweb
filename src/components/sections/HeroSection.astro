@@ -126,9 +126,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   @keyframes caps-run { to { transform: translateX(-50%); } }
 
   /* Transición hero → productos (PC): el hero queda fijo y lo de abajo sube por encima.
-     El JS pone .is-stack solo si corresponde (PC, sin «reducir movimiento»). */
+     El JS pone .is-stack en PC si no hay «reducir movimiento». */
   .hero.is-stack { position: sticky; top: var(--hero-top, 0px); z-index: 0; }
-  :global(.hero.is-stack ~ *) { position: relative; z-index: 1; background-color: var(--bg); }
+  /* Al quedar tapado se achica y se vuelve tarjeta redondeada (como el hero de tiendanube.com). */
+  .hero.is-card { border-radius: clamp(22px, 3vw, 40px); }
   .hero.is-covered { visibility: hidden; }
   .hero__grid { will-change: transform, opacity; }
 
@@ -183,9 +184,9 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   }
 
   // Transición entre el hero y la sección siguiente, ligada al progreso real del scroll.
-  // PC: el hero queda fijo (sticky) y la franja de productos sube por encima; mientras tanto el
-  // contenido del hero se achica y se apaga y una capa lo oscurece; casi tapado, el video se
-  // pausa, y tapado del todo el hero se oculta. Celular: solo un desvanecido suave.
+  // El hero queda fijo (sticky) y lo de abajo sube por encima; mientras tanto el hero se achica
+  // y se vuelve tarjeta redondeada, su contenido se apaga y una capa lo oscurece; casi tapado,
+  // el video se pausa, y tapado del todo el hero se oculta. En celular: desvanecido suave.
   import { onScroll, clamp, reducedMotion, isCompact } from '../../scripts/scrollFx';
   const heroEl = document.querySelector<HTMLElement>('.hero');
   if (heroEl && !reducedMotion()) {
@@ -193,7 +194,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     const shade = heroEl.querySelector<HTMLElement>('.hero__shade')!;
     let stack = false, covered = false, dim = false;
     const setMode = () => {
+      // En celular el hero (con el formulario abajo) no queda fijo: al tocar un campo, el
+      // navegador centra la pantalla y la sección siguiente taparía el botón de enviar.
       stack = !isCompact();
+      heroEl.style.transform = ''; heroEl.classList.remove('is-card');
       heroEl.classList.toggle('is-stack', stack);
       if (!stack) { heroEl.classList.remove('is-covered'); covered = false; }
     };
@@ -209,6 +213,9 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       return () => {
         if (stack) {
           heroEl.style.setProperty('--hero-top', `${-extra}px`);
+          heroEl.style.transform = p > 0 ? `scale(${(1 - p * .12).toFixed(4)})` : '';
+          heroEl.classList.toggle('is-card', p > .01);
+          heroEl.style.transformOrigin = `50% ${(extra + vh / 2).toFixed(0)}px`; // centro de lo que se ve
           grid.style.transform = `translate3d(0, ${(-p * 48).toFixed(1)}px, 0) scale(${(1 - p * .07).toFixed(4)})`;
           grid.style.opacity = String(+(1 - p * .8).toFixed(3));
           shade.style.opacity = String(+(p * .65).toFixed(3));
