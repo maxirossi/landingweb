@@ -6,7 +6,7 @@ import ExpandingPanels, { type Panel } from '../ExpandingPanels.astro';
 const P = '/images/portfolio/';
 const shot = (n: string) => ({ img: `${P}${n}-800.webp`, imgSrcset: `${P}${n}-800.webp 800w, ${P}${n}.webp 1600w` });
 const panels: Panel[] = [
-  { num: '01', icon: 'code', ...shot('matepresupuestos'), host: 'presupuestos.matelabs.site', tag: 'Ejemplo: MatePresupuestos', tagKey: 'xpTag1',
+  { num: '01', icon: 'code', ...shot('quericorosario'), host: 'quericorosario.com', tag: 'Ejemplo: QuericoRosario', tagKey: 'xpTag1',
     title: 'Software a medida', titleKey: 'svc1Title', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', descKey: 'svc1Desc',
     cta: 'Explorar servicio', ctaKey: 'svcExplore', href: '/servicios/desarrollo-de-software-a-medida/' },
   { num: '02', icon: 'stack', ...shot('eymate'), host: 'eymate.site', tag: 'Ejemplo: eyMate', tagKey: 'xpTag2',
