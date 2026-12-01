@@ -191,7 +191,7 @@ test.describe('hero con contacto a la derecha', () => {
 
   test('la tarjeta queda a la derecha en escritorio y el WhatsApp es el real', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.hero-ct .btn-wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/5493417443288/);
+    await expect(page.locator('.hero-ct .hero-ct__wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/5493417443288/);
     if (!isMobile(page)) {
       const h1 = await page.locator('#hero-title').boundingBox();
       const card = await page.locator('.hero-ct').boundingBox();

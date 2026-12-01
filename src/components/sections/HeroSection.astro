@@ -61,9 +61,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   <div class="caps__track">
     {[0, 1].map((copy) => (
       <ul class="caps__list" aria-hidden={copy === 1 ? 'true' : undefined}>
-        {marquee.map((c, i) => <li><span class="caps__it">{(marqueeIcons[i] ?? []).map((b) => b === 'mercadopago'
-          ? <span class="caps__mp"><BrandIcon name={b} class="caps__mpi" /></span>
-          : <BrandIcon name={b} color class="caps__bi" />)}<span data-i18n={`mq${i}`}>{c.es}</span></span></li>)}
+        {marquee.map((c, i) => <li><span class="caps__it">{(marqueeIcons[i] ?? []).map((b) => <BrandIcon name={b} color class="caps__bi" />)}<span data-i18n={`mq${i}`}>{c.es}</span></span></li>)}
       </ul>
     ))}
   </div>
@@ -120,10 +118,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .caps__list li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(15px, 1.4vw, 19px); font-weight: 600; letter-spacing: -.02em; color: #c3ccd4; }
   .caps__it { display: inline-flex; align-items: center; gap: 8px; }
   :global(.caps__bi) { width: 18px; height: 18px; flex: none; }
-  /* Mercado Pago: el logo fino celeste no se ve sobre fondo oscuro; va como insignia de la
-     marca (manos en blanco sobre el celeste de Mercado Pago). */
-  .caps__mp { display: inline-grid; place-items: center; flex: none; width: 34px; height: 24px; border-radius: 999px; background: #00b1ea; color: #fff; }
-  :global(.caps__mpi) { width: 26px; height: 26px; }
   .caps__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   @keyframes caps-run { to { transform: translateX(-50%); } }
 
