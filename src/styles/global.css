@@ -5,7 +5,7 @@
 /* Rediseño 2026: tokens del sistema visual (ver prompt-redesign-matelabs.md). */
 :root {
   --bg: #0b1016; --surface: #111921; --line: #27323e; --text: #f1f4f5; --muted: #a1adb9;
-  --accent: #79e4d6; --accent-ink: #081e1e; --paper: #f3f5f3; --ink: #101922; --ink-muted: #4f5d67;
+  --accent: #2fb79a; --accent-ink: #081e1e; --paper: #f3f5f3; --ink: #101922; --ink-muted: #4f5d67;
   --teal-dark: #176b65; --mint: #e6f2ed;
   /* Botones rellenos: degradé teal profundo con texto blanco (contraste AA ≥ 4,5). */
   --cta: linear-gradient(135deg, #0e857a, #0b625d); --cta-solid: #0c736b; --cta-ink: #fff; --cta-glow: #14b8a659;
@@ -14,8 +14,8 @@
 @layer base {
   html { @apply scroll-smooth; scroll-padding-top: 5rem; }
   body { @apply font-sans antialiased; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.65; }
-  :focus-visible { outline: 2px solid #26b7a6; outline-offset: 3px; }
-  ::selection { background: rgb(121 228 214 / 35%); }
+  :focus-visible { outline: 2px solid #2fb79a; outline-offset: 3px; }
+  ::selection { background: rgb(47 183 154 / 35%); }
 }
 
 @layer components {
@@ -175,14 +175,14 @@
 .mega__opt:hover { background: var(--surface); }
 .mega__opt strong { display: block; font-weight: 600; color: var(--text); }
 .mega__opt span.d { display: block; margin-top: .125rem; font-size: .875rem; line-height: 1.45; color: var(--muted); }
-.mega__icon { display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: .6rem; background: rgb(121 228 214 / 8%); border: 1px solid var(--line); color: var(--accent); }
+.mega__icon { display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: .6rem; background: rgb(47 183 154 / 8%); border: 1px solid var(--line); color: var(--accent); }
 .mega__icon svg { width: 1.5rem; height: 1.5rem; }
 .mega__aside { align-self: start; padding: 1.5rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .mega__aside-title { font-weight: 600; color: var(--text); }
 .mega__aside-text { margin-top: .5rem; font-size: .9rem; color: var(--muted); }
 .mega__more { display: inline-flex; align-items: center; gap: .35rem; margin-top: 1rem; margin-left: 1rem; font-size: .875rem; color: var(--accent); text-decoration: none; }
 .mega__more:hover { text-decoration: underline; }
-.mega a:focus-visible, .mega button:focus-visible, .dnav__trigger:focus-visible, .dnav__link:focus-visible { outline: 2px solid #26b7a6; outline-offset: 2px; }
+.mega a:focus-visible, .mega button:focus-visible, .dnav__trigger:focus-visible, .dnav__link:focus-visible { outline: 2px solid #2fb79a; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .mega:not([hidden]) { animation: mega-in .15s ease-out; } }
 @keyframes mega-in { from { opacity: 0; transform: translateY(-4px); } }
 .mnav { border-top: 1px solid var(--line); background: var(--bg); max-height: calc(100vh - 4rem); overflow-y: auto; }
@@ -198,7 +198,7 @@
 /* Typewriter cursor */
 .typewriter-cursor::after {
   content: '|';
-  color: rgba(20,184,166,0.6);
+  color: rgba(47,183,154,0.6);
   font-weight: 300;
   animation: cursorBlink 0.8s step-end infinite;
   margin-left: 2px;

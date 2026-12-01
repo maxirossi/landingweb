@@ -261,3 +261,46 @@ test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
   await page.locator('.ft-top').click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
 });
+
+test('servicios como mazo: al bajar, la carta de arriba se va al costado y aparece la siguiente', async ({ page }) => {
+  await page.goto('/');
+  const root = page.locator('#servicios');
+  await expect(root).toHaveClass(/is-deck/);
+  const cards = root.locator('.sv');
+  await expect(cards).toHaveCount(4);
+  await expect(root.locator('.sys')).toHaveCount(1); // panel de sistema a medida (ya no el diagrama de API)
+  await expect(root.locator('.sv__flow')).toHaveCount(0);
+  const goTo = (f: number) => page.evaluate((f) => {
+    const r = document.querySelector<HTMLElement>('.svd__runway')!; const pin = document.querySelector<HTMLElement>('.svd__pin')!;
+    const top = parseFloat(getComputedStyle(pin).top) || 0;
+    scrollTo(0, r.getBoundingClientRect().top + scrollY - top + f * (r.offsetHeight - pin.offsetHeight) + 1);
+  }, f);
+  await goTo(0);
+  await expect(root.locator('[data-deck-now]')).toHaveText('1');
+  await expect(cards.nth(1)).toHaveAttribute('inert', '');
+  await goTo(1 / 3);
+  await expect(root.locator('[data-deck-now]')).toHaveText('2');
+  await expect.poll(() => cards.nth(0).evaluate((el) => el.getBoundingClientRect().left)).toBeGreaterThan(page.viewportSize()!.width * .9);
+  await expect(cards.nth(1)).not.toHaveAttribute('inert', '');
+  await goTo(1);
+  await expect(root.locator('[data-deck-now]')).toHaveText('4');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('pared de productos: cada captura lleva a su sitio y no hay halo que siga al cursor', async ({ page }) => {
+  await page.goto('/#portfolio');
+  const shots = page.locator('.proof__wall a.proof__shot');
+  expect(await shots.count()).toBeGreaterThan(10);
+  const hrefs = await shots.evaluateAll((as) => as.map((a) => [a.getAttribute('data-p'), a.getAttribute('href'), a.getAttribute('target')]));
+  for (const [id, href, target] of hrefs) { expect(href, id!).toMatch(/^https:\/\//); expect(target).toBe('_blank'); }
+  expect(hrefs.find(([id]) => id === 'persianasrosario')?.[1]).toContain('persianas');
+  await expect(page.locator('.proof__spot')).toHaveCount(0);
+});
+
+test('sin flechas ↗, sin pastillas en el hero y sin el menta viejo', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('body').innerText()).not.toContain('↗');
+  await expect(page.locator('.hero__pills')).toHaveCount(0);
+  const html = await page.content();
+  expect(html.toLowerCase()).not.toContain('#79e4d6');
+});

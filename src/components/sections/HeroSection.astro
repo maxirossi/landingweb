@@ -3,11 +3,8 @@
 // trabajando que se encadenan en bucle con fundido. Tarjeta de contacto a la derecha.
 import { marquee, marqueeIcons } from '../../config/home';
 import BrandIcon from '../BrandIcon.astro';
-import { portfolio } from '../../config/portfolio';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
-// Pastillas: los 4 productos principales; el resto está en la sección de productos.
-const shots = portfolio.slice(0, 4).map((p) => ({ id: p.id, name: p.name }));
 // Cada video tiene versión vertical liviana (540×720, ~0,9 MB) para celular.
 const videos = ['equipo', 'diseno', 'oficina'].map((n) => `/videos/hero-${n}`);
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
@@ -31,12 +28,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
           data-words-en="technology.|your store.|your calendar.|your app.|AI that answers."><span data-rotate-word>tecnología.</span></em>
       </h1>
       <p class="hero__lead" data-i18n="heroSubtitle">Creamos software a medida, productos digitales propios y soluciones con inteligencia artificial para negocios que quieren avanzar.</p>
-
-      <p class="hero__pills-label" id="hero-pills-label" data-i18n="heroPillsLabel">Lo que construimos</p>
-      <ul class="hero__pills" aria-labelledby="hero-pills-label">
-        {shots.map((s) => <li><a href={`#${s.id}`}>{s.name}</a></li>)}
-        <li><a href="#portfolio" class="is-all"><span data-i18n="heroCta2">Explorar productos</span> <span aria-hidden="true">↓</span></a></li>
-      </ul>
     </div>
 
     <aside class="hero-ct" aria-labelledby="hero-ct-title">
@@ -88,7 +79,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero__vid.is-on { opacity: 1; }
   .hero__veil { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, #0b1016f2 0%, #0b1016c4 42%, #0b101699 66%, #0b1016cc 100%), linear-gradient(0deg, #0b1016 0, transparent 24%),
-      radial-gradient(60% 70% at 75% 40%, #79e4d61a, transparent 70%); }
+      radial-gradient(60% 70% at 75% 40%, #2fb79a1a, transparent 70%); }
 
   .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; width: min(1180px, 100% - 56px); margin-inline: auto; }
   .hero__title { margin: 1.3rem 0; max-width: 760px; font-size: clamp(44px, 6.4vw, 94px); line-height: 1; letter-spacing: -.065em; font-weight: 670; color: var(--text); text-wrap: balance; }
@@ -99,18 +90,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   @keyframes hero-caret { 50% { opacity: 0; } }
   .hero__lead { max-width: 540px; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: #c3ccd4; }
 
-  .hero__pills-label { margin: 2.2rem 0 .8rem; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .hero__pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .hero__pills a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px;
-    background: #ffffff14; border: 1px solid #ffffff24; color: var(--text); font-size: 14px; font-weight: 550;
-    transition: background-color .2s, border-color .2s, color .2s; }
-  .hero__pills a:hover, .hero__pills a:focus-visible { background: var(--cta-solid); border-color: var(--cta-solid); color: var(--cta-ink); }
-  .hero__pills a.is-all { background: transparent; border-color: #ffffff38; }
-  .hero__pills a.is-all:hover, .hero__pills a.is-all:focus-visible { background: #ffffff1a; color: var(--text); border-color: #ffffff5c; }
 
   .hero-ct { padding: 22px; border: 1px solid #ffffff1f; border-radius: 14px; background: #0f171feb; box-shadow: 0 24px 60px #0008; }
   .hero-ct__head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
-  .hero-ct__mascot { width: 72px; height: 72px; flex: none; margin: -6px -4px -6px -6px; object-fit: contain; filter: drop-shadow(0 6px 14px #0009) drop-shadow(0 0 12px #79e4d633); }
+  .hero-ct__mascot { width: 72px; height: 72px; flex: none; margin: -6px -4px -6px -6px; object-fit: contain; filter: drop-shadow(0 6px 14px #0009) drop-shadow(0 0 12px #2fb79a33); }
   .hero-ct__title { font-size: 20px; font-weight: 680; letter-spacing: -.02em; color: var(--text); }
   .hero-ct__sub { margin-top: 3px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
   .hero-ct__form { display: grid; gap: 11px; }

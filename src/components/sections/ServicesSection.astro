@@ -1,200 +1,267 @@
 ---
-// Servicios como tarjetas grandes que se apilan al bajar (idea de tiendanube.com:
-// Pago Nube / Chat Nube / Marketing Nube). Cada una con resultado tangible, enlace al
-// detalle y un ejemplo real nuestro a la derecha. La cuarta lleva a Apps Rosario.
+// Servicios como un mazo de cartas verticales: la sección queda fija mientras se baja y cada
+// carta se va hacia el costado y deja ver la siguiente (en PC, tablet y celular). Así los cuatro
+// servicios ocupan una sola pantalla. Sin JS o con «reducir movimiento» se ven como grilla.
+// La primera muestra un panel de sistema a medida que se mueve solo; la cuarta lleva a Apps Rosario.
 type Svc = { num: string; k: string; href: string; external?: boolean; title: string; desc: string; result?: string; cta: string; ctaKey: string;
-  visual: 'flow' | 'shot' | 'phone'; img?: string; example?: string; tone: string; tags: string[] };
+  visual: 'system' | 'shot' | 'phone'; img?: string; example?: string; tone: string; tags: string[] };
 const services: Svc[] = [
-  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'flow', tone: 't-a', tags: ['Sistemas internos', 'APIs', 'Integraciones', 'Paneles de gestión', 'Procesos automáticos'] },
+  { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'system', tone: 't-a', tags: ['Sistemas internos', 'APIs', 'Integraciones', 'Paneles de gestión', 'Procesos automáticos'] },
   { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/eymate-800.webp', example: 'eyMate', tone: 't-b', tags: ['Diseño de producto', 'Frontend web', 'Backend', 'Cuentas y permisos', 'Cobros'] },
   { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: '/images/portfolio/octomatelabs-800.webp', example: 'OctoMateLabs', tone: 't-c', tags: ['Asistentes', 'Agentes', 'IA con tus datos', 'Atención por WhatsApp', 'Automatización'] },
   { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d', tags: ['Android', 'iOS', 'Web', 'Notificaciones', 'Publicación en tiendas'] },
 ];
 import BrandIcon, { type Brand } from '../BrandIcon.astro';
-import { siGooglesheets, siWhatsapp, siMercadopago, siGoogleforms } from 'simple-icons';
 // Logos oficiales junto a las etiquetas que nombran una marca o plataforma.
 const tagIcons: Record<string, Brand[]> = { Android: ['android'], iOS: ['apple'], 'Publicación en tiendas': ['googleplay', 'appstore'], 'Atención por WhatsApp': ['whatsapp'], Cobros: ['mercadopago'] };
-const flowLog = ['Pago recibido → registrado en el panel', 'Consulta por WhatsApp → aviso al equipo', 'Planilla actualizada → reporte listo', 'Formulario nuevo → cliente cargado'];
+// Panel de ejemplo (ilustrativo): pedidos que entran y cambian de estado.
+const sysNav = ['Pedidos', 'Stock', 'Clientes', 'Reportes'];
+const sysKpis = [{ v: '24', k: 'Pedidos hoy' }, { v: '7', k: 'Por entregar' }, { v: '98%', k: 'A tiempo' }];
+const sysSt = ['Nuevo', 'En camino', 'Entregado'];
+const sysRows = [{ n: 1048, st: 0 }, { n: 1047, st: 1 }, { n: 1046, st: 2 }, { n: 1045, st: 1 }];
+const bars = [38, 56, 44, 70, 62, 84, 76];
 const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
 ---
-<section id="servicios" class="section" aria-labelledby="svc-title">
-  <div class="container-safe">
-    <div class="sectionhead">
-      <div>
+<section id="servicios" class="section svd" aria-labelledby="svc-title" data-deck style={`--n:${services.length}`}>
+  <div class="container-safe svd__runway">
+    <div class="svd__pin">
+      <div class="svd__head">
         <p class="eyebrow" data-i18n="servicesEyebrow">02 / Lo que hacemos</p>
-        <h2 id="svc-title" class="display mt-3.5" ><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
+        <h2 id="svc-title" class="display mt-3.5"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
+        <p class="svd__sub" data-i18n="servicesSubtitle">Desde una primera idea hasta un sistema en producción, con tecnología pensada alrededor de lo que necesitás.</p>
+        <ol class="svd__nav">
+          {services.map((s, i) => (
+            <li><button type="button" data-deck-go={i} class:list={[i === 0 && 'is-on']}><span class="svd__navnum">0{i + 1}</span><span data-i18n={tKey(s, 'Title')}>{s.title}</span></button></li>
+          ))}
+        </ol>
+        <p class="svd__hint" aria-hidden="true"><span class="svd__mouse"></span><span data-i18n="deckHint">Bajá para pasar las cartas</span></p>
       </div>
-      <p data-i18n="servicesSubtitle">Desde una primera idea hasta un sistema en producción, con tecnología pensada alrededor de lo que necesitás.</p>
+
+      <div class="svd__stage">
+        <ol class="deck">
+          {services.map((s, i) => (
+            <li class={`sv ${s.tone}`} style={`--i:${i}`}>
+              <article class="sv__card">
+                <div class="sv__visual" aria-hidden="true">
+                  {s.visual === 'system' && (
+                    <div class="sys">
+                      <div class="sys__bar"><i></i><i></i><i></i><span data-i18n="sysTitle">Panel de tu negocio</span></div>
+                      <div class="sys__body">
+                        <ul class="sys__nav">{sysNav.map((n, j) => <li class:list={[j === 0 && 'on']} data-i18n={`sysNav${j}`}>{n}</li>)}</ul>
+                        <div class="sys__main">
+                          <div class="sys__kpis">{sysKpis.map((k, j) => <div><b>{k.v}</b><span data-i18n={`sysKpi${j}`}>{k.k}</span></div>)}</div>
+                          <div class="sys__chart">{bars.map((h, j) => <i style={`--h:${h}%;--j:${j}`}></i>)}</div>
+                          <div class="sys__rows">
+                            <ul class="sys__run">
+                              {[0, 1].map(() => sysRows.map((r) => (
+                                <li><span><span data-i18n="sysOrder">Pedido</span> #{r.n}</span><em class={`st${r.st}`} data-i18n={`sysSt${r.st}`}>{sysSt[r.st]}</em></li>
+                              )))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="sys__toast"><span class="sv__check">✓</span><span data-i18n="sysToast">Stock actualizado solo</span></p>
+                    </div>
+                  )}
+                  {s.visual === 'shot' && <img src={s.img} alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot" />}
+                  {s.visual === 'phone' && <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone" />}
+                  {s.example && <span class="sv__example"><span data-i18n="svcExample">Ejemplo real:</span> {s.example}</span>}
+                </div>
+                <div class="sv__copy">
+                  <span class="num">{s.num}</span>
+                  <h3 class="sv__title" data-i18n={tKey(s, 'Title')}>{s.title}</h3>
+                  <p class="sv__desc" data-i18n={tKey(s, 'Desc')}>{s.desc}</p>
+                  <ul class="sv__tags">{s.tags.map((tg, j) => <li>{(tagIcons[tg] ?? []).map((b) => <BrandIcon name={b} color class="sv__tagicon" />)}<span data-i18n={`${s.k}Tag${j}`}>{tg}</span></li>)}</ul>
+                  {s.result && <p class="sv__result"><span class="sv__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={tKey(s, 'Result')}>{s.result}</span></p>}
+                  <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span></a>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
+        <p class="svd__count" aria-hidden="true"><b data-deck-now>1</b> <span data-i18n="deckOf">de</span> {services.length}</p>
+      </div>
     </div>
-
-    <ol class="stack">
-      {services.map((s, i) => (
-        <li class={`sv ${s.tone}`} style={`--i:${i}`}>
-          <article class="sv__card">
-            <div class="sv__copy">
-              <span class="num">{s.num}</span>
-              <h3 class="sv__title" data-i18n={tKey(s, 'Title')}>{s.title}</h3>
-              <p class="sv__desc" data-i18n={tKey(s, 'Desc')}>{s.desc}</p>
-              <ul class="sv__tags">{s.tags.map((tg, j) => <li>{(tagIcons[tg] ?? []).map((b) => <BrandIcon name={b} color class="sv__tagicon" />)}<span data-i18n={`${s.k}Tag${j}`}>{tg}</span></li>)}</ul>
-              {s.result && <p class="sv__result"><span class="sv__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={tKey(s, 'Result')}>{s.result}</span></p>}
-              <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span></a>
-            </div>
-
-            <div class="sv__visual" aria-hidden="true">
-              {s.visual === 'flow' && (
-                <div class="sv__flowwrap">
-                <svg viewBox="-2 0 424 290" class="sv__flow">
-                  <defs>
-                    <filter id="sv-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-                    <radialGradient id="sv-core" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#b9f3ea" /><stop offset="1" stop-color="#79e4d6" /></radialGradient>
-                  </defs>
-                  <g class="sv__edges" fill="none">
-                    <path d="M100 46 C140 46 138 150 170 150" />
-                    <path d="M100 112 C140 112 138 150 170 150" />
-                    <path d="M100 178 C140 178 138 150 170 150" />
-                    <path d="M100 244 C140 244 138 150 170 150" />
-                    <path d="M254 150 C290 150 288 74 320 74" />
-                    <path d="M254 150 C290 150 288 150 320 150" />
-                    <path d="M254 150 C290 150 288 226 320 226" />
-                  </g>
-                  <g class="sv__flowing" fill="none">
-                    <path d="M100 46 C140 46 138 150 170 150" />
-                    <path d="M100 112 C140 112 138 150 170 150" />
-                    <path d="M100 178 C140 178 138 150 170 150" />
-                    <path d="M100 244 C140 244 138 150 170 150" />
-                    <path d="M254 150 C290 150 288 74 320 74" />
-                    <path d="M254 150 C290 150 288 150 320 150" />
-                    <path d="M254 150 C290 150 288 226 320 226" />
-                  </g>
-                  <g class="sv__core">
-                    <circle cx="212" cy="150" r="44" class="sv__ring" /><circle cx="212" cy="150" r="44" class="sv__ring r2" />
-                    <circle cx="212" cy="150" r="56" class="sv__orbit" />
-                    <circle r="3" class="sv__sat"><animateMotion dur="9s" repeatCount="indefinite" path="M212 94 a56 56 0 1 1 -0.1 0" /></circle>
-                    <rect x="170" y="118" width="84" height="64" rx="16" class="sv__corebox" />
-                    <text x="212" y="145" class="sv__corelabel">API</text>
-                    <text x="212" y="163" class="sv__coresub" data-i18n="flowCore">Tu sistema</text>
-                  </g>
-                  <g class="sv__nodes">
-                    <g class="sv__node"><rect x="0" y="31" width="100" height="30" rx="9" /><svg x="7" y="38" width="16" height="16" viewBox="0 0 24 24" class="sv__brand"><path fill="#34A853" d={siGooglesheets.path} /></svg><text x="60" y="46" data-i18n="flowSheets">Planillas</text></g>
-                    <g class="sv__node"><rect x="0" y="97" width="100" height="30" rx="9" /><svg x="7" y="104" width="16" height="16" viewBox="0 0 24 24" class="sv__brand"><path fill="#25D366" d={siWhatsapp.path} /></svg><text x="60" y="112">WhatsApp</text></g>
-                    <g class="sv__node"><rect x="0" y="163" width="100" height="30" rx="9" /><svg x="7" y="170" width="16" height="16" viewBox="0 0 24 24" class="sv__brand"><path fill="#00B1EA" d={siMercadopago.path} /></svg><text x="60" y="178" data-i18n="flowPay">Pagos</text></g>
-                    <g class="sv__node"><rect x="0" y="229" width="100" height="30" rx="9" /><svg x="7" y="236" width="16" height="16" viewBox="0 0 24 24" class="sv__brand"><path fill="#A77BF3" d={siGoogleforms.path} /></svg><text x="60" y="244" data-i18n="flowForms">Formularios</text></g>
-                    <g class="sv__node is-out"><rect x="320" y="59" width="100" height="30" rx="9" /><text x="370" y="74">Panel</text></g>
-                    <g class="sv__node is-out"><rect x="320" y="135" width="100" height="30" rx="9" /><text x="370" y="150" data-i18n="flowAlerts">Avisos</text></g>
-                    <g class="sv__node is-out"><rect x="320" y="211" width="100" height="30" rx="9" /><text x="370" y="226" data-i18n="flowReports">Reportes</text></g>
-                  </g>
-                  <g class="sv__hits">
-                    <rect x="320" y="211" width="100" height="30" rx="9" class="sv__hit"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.9;.95;1" dur="4s" begin="0s" repeatCount="indefinite" /></rect>
-                    <rect x="320" y="135" width="100" height="30" rx="9" class="sv__hit"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.9;.95;1" dur="4s" begin="1s" repeatCount="indefinite" /></rect>
-                    <rect x="320" y="59" width="100" height="30" rx="9" class="sv__hit"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.9;.95;1" dur="4s" begin="2s" repeatCount="indefinite" /></rect>
-                    <rect x="320" y="59" width="100" height="30" rx="9" class="sv__hit"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.9;.95;1" dur="4s" begin="3s" repeatCount="indefinite" /></rect>
-                  </g>
-                  <g class="sv__packets" filter="url(#sv-glow)">
-                    <circle r="4" cx="-50" cy="-50" opacity="0" class="sv__dot"><animateMotion dur="4s" begin="0s" repeatCount="indefinite" path="M100 46 C140 46 138 150 170 150 L254 150 C290 150 288 226 320 226" /><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.9;1" dur="4s" begin="0s" repeatCount="indefinite" /></circle>
-                    <circle r="4" cx="-50" cy="-50" opacity="0" class="sv__dot"><animateMotion dur="4s" begin="1s" repeatCount="indefinite" path="M100 112 C140 112 138 150 170 150 L254 150 C290 150 288 150 320 150" /><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.9;1" dur="4s" begin="1s" repeatCount="indefinite" /></circle>
-                    <circle r="4" cx="-50" cy="-50" opacity="0" class="sv__dot"><animateMotion dur="4s" begin="2s" repeatCount="indefinite" path="M100 178 C140 178 138 150 170 150 L254 150 C290 150 288 74 320 74" /><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.9;1" dur="4s" begin="2s" repeatCount="indefinite" /></circle>
-                    <circle r="4" cx="-50" cy="-50" opacity="0" class="sv__dot"><animateMotion dur="4s" begin="3s" repeatCount="indefinite" path="M100 244 C140 244 138 150 170 150 L254 150 C290 150 288 74 320 74" /><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.9;1" dur="4s" begin="3s" repeatCount="indefinite" /></circle>
-                  </g>
-                </svg>
-                <div class="sv__log">
-                  <p class="sv__loghead"><span class="sv__logdot"></span><span data-i18n="flowLive">Funcionando solo</span></p>
-                  <div class="sv__logwin">
-                    <ul class="sv__logrun">
-                      {[0, 1].map((c) => [0, 1, 2, 3].map((i) => <li aria-hidden={c === 1 ? 'true' : undefined}><span class="sv__check">✓</span><span data-i18n={`flowLog${i}`}>{flowLog[i]}</span></li>))}
-                    </ul>
-                  </div>
-                </div>
-                </div>
-              )}
-              {s.visual === 'shot' && <img src={s.img} alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot" />}
-              {s.visual === 'phone' && <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone" />}
-              {s.example && <span class="sv__example"><span data-i18n="svcExample">Ejemplo real:</span> {s.example}</span>}
-            </div>
-          </article>
-        </li>
-      ))}
-    </ol>
   </div>
 </section>
 
 <style>
-  .stack { display: grid; gap: clamp(16px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
-  .sv { position: sticky; top: calc(5.5rem + var(--i) * 14px); }
-  .sv__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; min-height: clamp(360px, 34vw, 440px);
-    padding: clamp(26px, 4vw, 52px); border-radius: clamp(20px, 2.4vw, 28px); border: 1px solid #ffffff14; overflow: hidden; box-shadow: 0 -18px 40px -24px #000c; }
-  .t-a .sv__card { background: linear-gradient(110deg, #0c141b 0%, #12262c 55%, #174a48 100%); }
-  .t-b .sv__card { background: linear-gradient(110deg, #0d2b2b 0%, #135650 60%, #1d7d72 100%); }
-  .t-c .sv__card { background: linear-gradient(110deg, #10161f 0%, #1a2440 60%, #2a3570 100%); }
-  .t-d .sv__card { background: linear-gradient(110deg, #0f1d1a 0%, #134236 60%, #1d6a4d 100%); }
+  /* ── Sin mazo (sin JS o «reducir movimiento»): grilla de cartas. ── */
+  .svd__head .display { margin-bottom: 0; }
+  .svd__sub { margin-top: 14px; max-width: 420px; color: var(--muted); }
+  .svd__nav, .svd__hint, .svd__count { display: none; }
+  .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 36px 0 0; padding: 0; list-style: none; }
 
-  /* Las columnas de la grilla pueden achicarse por debajo de su contenido (si no, la línea
-     del registro, que no se corta, empuja la tarjeta fuera de pantalla en celulares chicos). */
-  .sv__card > * { min-width: 0; }
-  .sv__copy { display: flex; flex-direction: column; gap: 14px; }
-  .sv__title { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; letter-spacing: -.045em; font-weight: 680; color: var(--text); text-wrap: balance; }
-  .sv__desc { max-width: 440px; font-size: clamp(15px, 1.25vw, 17px); color: #c7d1d8; }
-  .sv__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
-  .sv__tags li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid #ffffff26; background: #ffffff0d; font-size: 12.5px; color: #dbe4e8; }
-  :global(.sv__tagicon) { width: 14px; height: 14px; flex: none; }
-  .sv__result { max-width: 440px; font-size: 14px; color: #dfe7ea; }
-  .sv__result-k { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
-  .sv__link { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: 6px; padding: 0 18px; border-radius: 999px;
+  .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 26px; border: 1px solid #ffffff17; overflow: hidden;
+    box-shadow: 0 30px 60px -30px #000e; }
+  .t-a .sv__card { background: linear-gradient(170deg, #12262c 0%, #0f1b22 55%, #0c141b 100%); }
+  .t-b .sv__card { background: linear-gradient(170deg, #145a52 0%, #0f3a37 55%, #0c2627 100%); }
+  .t-c .sv__card { background: linear-gradient(170deg, #26306a 0%, #1a2242 55%, #10161f 100%); }
+  .t-d .sv__card { background: linear-gradient(170deg, #1b6249 0%, #123d33 55%, #0e1d1a 100%); }
+  /* Sombra que oscurece las cartas de atrás del mazo (solo opacidad: barato de animar). */
+  .sv__card::after { content: ''; position: absolute; inset: 0; background: #070b0f; opacity: var(--shade, 0); pointer-events: none; border-radius: inherit; }
+
+  .sv__visual { position: relative; flex: 0 0 auto; height: clamp(180px, 34%, 250px); display: grid; place-items: center; padding: 22px 22px 0; overflow: hidden; }
+  .sv__shot { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 12px 12px 0 0; box-shadow: 0 -10px 40px -10px #000c; align-self: end; }
+  .sv__phone { height: 118%; width: auto; border-radius: 22px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(4deg) translateY(8%); align-self: start; }
+  .sv__example { position: absolute; left: 14px; top: 14px; padding: 4px 10px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 11.5px; color: #d5dde2; }
+
+  .sv__copy { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px clamp(20px, 2.4vw, 30px) clamp(20px, 2.4vw, 28px); }
+  .sv__title { font-size: clamp(24px, 2.3vw, 32px); line-height: 1.05; letter-spacing: -.045em; font-weight: 680; color: var(--text); text-wrap: balance; }
+  .sv__desc { font-size: 15px; line-height: 1.55; color: #c7d1d8; }
+  .sv__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .sv__tags li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid #ffffff26; background: #ffffff0d; font-size: 12px; color: #dbe4e8; }
+  :global(.sv__tagicon) { width: 13px; height: 13px; flex: none; }
+  .sv__result { font-size: 13.5px; line-height: 1.5; color: #dfe7ea; }
+  .sv__result-k { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .sv__link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 18px; border-radius: 999px;
     border: 1px solid #ffffff4d; font-size: 14px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s; }
   .sv__link:hover { background: #ffffff14; border-color: #ffffff80; }
   .sv__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  .sv__visual { position: relative; display: grid; place-items: center; min-height: 240px; }
-  .sv__shot { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(-1.5deg); }
-  .sv__phone { width: clamp(130px, 13vw, 170px); height: auto; border-radius: 22px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(4deg); }
-  .sv__example { position: absolute; left: 0; bottom: -6px; padding: 5px 10px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
-  /* Diagrama de flujo: datos que entran de las fuentes, pasan por la API y salen a paneles,
-     avisos y reportes. Líneas con trazo que corre, paquetes con brillo, núcleo que late. */
-  .sv__flowwrap { width: 100%; max-width: 480px; display: grid; gap: 14px; }
-  .sv__flow { width: 100%; height: auto; overflow: visible; }
-  .sv__edges path { stroke: #79e4d62e; stroke-width: 6; stroke-linecap: round; }
-  .sv__flowing path { stroke: #79e4d6a6; stroke-width: 1.6; stroke-dasharray: 3 7; stroke-linecap: round; animation: sv-dash 1.2s linear infinite; }
-  @keyframes sv-dash { to { stroke-dashoffset: -20; } }
-  .sv__node rect { fill: #0b1016d9; stroke: #79e4d659; stroke-width: 1; }
-  .sv__node.is-out rect { stroke: #79e4d6a6; }
-  .sv__node text, .sv__corelabel, .sv__coresub { font-family: system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
-  .sv__node text { fill: #dbe4e8; font-size: 11.5px; font-weight: 600; }
-  .sv__node:not(.is-out) text { font-size: 11px; }
-  .sv__pin { fill: #79e4d6; }
-  .sv__hit { fill: #79e4d633; stroke: #b9f3ea; stroke-width: 1.5; opacity: 0; }
-  .sv__corebox { fill: url(#sv-core); filter: drop-shadow(0 0 14px #79e4d680); }
-  .sv__corelabel { fill: #06211f; font-size: 17px; font-weight: 800; letter-spacing: .02em; }
-  .sv__coresub { fill: #0b3a36; font-size: 9.5px; font-weight: 700; }
-  .sv__ring { fill: none; stroke: #79e4d6; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: sv-ring 2s ease-out infinite; }
-  .sv__ring.r2 { animation-delay: 1s; }
-  @keyframes sv-ring { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
-  .sv__orbit { fill: none; stroke: #79e4d633; stroke-dasharray: 2 5; }
-  .sv__sat { fill: #b9f3ea; }
-  .sv__dot { fill: #e6fffb; }
+  /* ── Panel de sistema a medida (solo transform y opacidad en las animaciones). ── */
+  .sys { position: relative; width: 100%; height: 100%; align-self: end; display: flex; flex-direction: column; border-radius: 12px 12px 0 0; border: 1px solid #ffffff1f; border-bottom: 0;
+    background: #0b1016; box-shadow: 0 -10px 40px -10px #000c; overflow: hidden; font-size: 11px; color: #c7d1d8; }
+  .sys__bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-bottom: 1px solid #ffffff14; background: #111921; }
+  .sys__bar i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff26; }
+  .sys__bar span { margin-left: 8px; font-size: 10.5px; font-weight: 650; color: #8593a0; }
+  .sys__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 78px minmax(0, 1fr); }
+  .sys__nav { margin: 0; padding: 8px 6px; list-style: none; border-right: 1px solid #ffffff12; display: grid; align-content: start; gap: 3px; }
+  .sys__nav li { padding: 4px 7px; border-radius: 6px; font-weight: 600; color: #8593a0; }
+  .sys__nav li.on { background: #2fb79a22; color: var(--accent); }
+  .sys__main { min-width: 0; padding: 8px 10px; display: grid; grid-template-rows: auto auto 1fr; gap: 7px; }
+  .sys__kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .sys__kpis div { padding: 5px 7px; border-radius: 7px; background: #ffffff0a; border: 1px solid #ffffff12; display: grid; }
+  .sys__kpis b { font-size: 15px; line-height: 1.1; color: var(--text); }
+  .sys__kpis span { font-size: 9.5px; color: #8593a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sys__chart { height: 34px; display: flex; align-items: flex-end; gap: 4px; }
+  .sys__chart i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #2fb79a, #0e857a); transform-origin: bottom;
+    animation: sys-bar 2.6s ease-in-out calc(var(--j) * -.37s) infinite alternate; }
+  @keyframes sys-bar { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+  .sys__rows { min-height: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 65%, transparent); mask: linear-gradient(180deg, #000 65%, transparent); }
+  .sys__run { margin: 0; padding: 0; list-style: none; animation: sys-run 9s cubic-bezier(.6, 0, .2, 1) infinite; }
+  .sys__run li { height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #ffffff0d; white-space: nowrap; }
+  .sys__run em { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .sys__run .st0 { background: #6d8bff26; color: #a9bbff; }
+  .sys__run .st1 { background: #f5b74226; color: #f7c96b; }
+  .sys__run .st2 { background: #2fb79a26; color: #5cccb3; }
+  @keyframes sys-run { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-24px); } 50%, 70% { transform: translateY(-48px); } 75%, 95% { transform: translateY(-72px); } 100% { transform: translateY(-96px); } }
+  .sys__toast { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; background: #17222c; border: 1px solid #ffffff1f;
+    box-shadow: 0 10px 24px -8px #000c; font-size: 10.5px; font-weight: 650; color: var(--text); animation: sys-toast 6s ease-in-out infinite; }
+  @keyframes sys-toast { 0%, 40% { opacity: 0; transform: translateY(10px); } 46%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(10px); } }
+  .sv__check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #3ddc8426; color: #3ddc84; font-size: 9px; font-weight: 800; }
 
-  .sv__log { padding: 10px 12px; border-radius: 12px; border: 1px solid #ffffff1a; background: #0b1016b3; font-size: 12.5px; color: #c7d1d8; }
-  .sv__loghead { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8ff0b8; }
-  .sv__logdot { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 #3ddc8499; animation: sv-live 1.6s ease-out infinite; }
-  @keyframes sv-live { to { box-shadow: 0 0 0 8px #3ddc8400; } }
-  .sv__logwin { height: calc(3 * 24px); overflow: hidden; -webkit-mask: linear-gradient(180deg, #000 60%, transparent); mask: linear-gradient(180deg, #000 60%, transparent); }
-  .sv__logrun { margin: 0; padding: 0; list-style: none; animation: sv-log 8s cubic-bezier(.6, 0, .2, 1) infinite; }
-  .sv__logrun li { display: flex; align-items: center; gap: 8px; height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sv__logrun li > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-  .sv__check { flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #3ddc8426; color: #3ddc84; font-size: 10px; font-weight: 800; }
-  @keyframes sv-log { 0%, 20% { transform: translateY(0); } 25%, 45% { transform: translateY(-24px); } 50%, 70% { transform: translateY(-48px); } 75%, 95% { transform: translateY(-72px); } 100% { transform: translateY(-96px); } }
+  /* ── Mazo: la sección queda fija y las cartas se van al costado al bajar. ── */
+  .svd.is-deck { padding-block: 0; overflow-x: clip; }
+  .is-deck .svd__runway { height: calc(100svh - 4.5rem + (var(--n) - 1) * 62svh + 8svh); }
+  .is-deck .svd__pin { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 80px); }
+  .is-deck .svd__nav { display: grid; gap: 2px; margin: 28px 0 0; padding: 0; list-style: none; max-width: 380px; }
+  .svd__nav button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: #7d8a94;
+    font: inherit; font-size: 16px; font-weight: 650; text-align: left; cursor: pointer; transition: color .2s; }
+  .svd__nav button:hover { color: var(--text); }
+  .svd__nav button.is-on { color: var(--text); }
+  .svd__navnum { font-size: 11px; letter-spacing: .1em; color: #5b6772; transition: color .2s; }
+  .svd__nav button.is-on .svd__navnum { color: var(--accent); }
+  .svd__nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .is-deck .svd__hint { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 12.5px; color: var(--muted); transition: opacity .3s; }
+  .svd.is-moved .svd__hint { opacity: 0; }
+  .svd__mouse { position: relative; width: 16px; height: 24px; border: 1.5px solid #ffffff59; border-radius: 9px; }
+  .svd__mouse::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: 5px; margin-left: -1px; border-radius: 2px; background: var(--accent); animation: svd-wheel 1.6s ease-in-out infinite; }
+  @keyframes svd-wheel { 0% { transform: none; opacity: 1; } 70%, 100% { transform: translateY(8px); opacity: 0; } }
+
+  .is-deck .svd__stage { position: relative; height: 100%; display: grid; place-items: center; padding-block: 24px 40px; }
+  .is-deck .deck { position: relative; display: block; width: min(420px, 100%); height: min(640px, 100%); margin: 0; }
+  .is-deck .sv { position: absolute; inset: 0; z-index: calc(10 - var(--i)); transform-origin: 50% 100%; will-change: transform, opacity; backface-visibility: hidden; }
+  .is-deck .svd__count { display: block; position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
+  .svd__count b { color: var(--text); }
 
   @media (max-width: 850px) {
-    .sv { position: static; }
-    /* En celular el diagrama se achica: textos más grandes para que se lean. */
-    .sv__flowwrap { max-width: none; margin-inline: -8px; width: calc(100% + 16px); }
-    .sv__node text { font-size: 13.5px; }
-    .sv__node:not(.is-out) text { font-size: 12.5px; }
-    .sv__coresub { font-size: 11px; }
-    .sv__log { margin-inline: 8px; }
-    .sv__card { grid-template-columns: 1fr; min-height: 0; }
-    .sv__visual { min-height: 0; padding-bottom: 14px; }
+    .is-deck .svd__runway { height: calc(100svh - 4.5rem + (var(--n) - 1) * 70svh + 6svh); }
+    .is-deck .svd__pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 14px; padding-top: 18px; }
+    .is-deck .svd__head .display { font-size: clamp(26px, 7.4vw, 34px); }
+    .is-deck .svd__sub, .is-deck .svd__nav, .is-deck .svd__hint { display: none; }
+    .is-deck .svd__stage { padding-block: 0 46px; }
+    .is-deck .deck { width: min(380px, calc(100% - 16px)); height: 100%; max-height: 560px; }
+    .sv__visual { height: clamp(150px, 30%, 210px); padding: 16px 16px 0; }
+    .sv__copy { gap: 8px; padding: 16px 18px 18px; }
+    .sv__desc { font-size: 14px; }
   }
+  /* Pantallas bajas: se resigna el «Resultado» para que entre todo en la carta. */
+  @media (max-height: 760px) { .is-deck .sv__result { display: none; } }
+  @media (max-height: 640px) { .is-deck .sv__tags li:nth-child(n + 4) { display: none; } .is-deck .sv__desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+
   @media (prefers-reduced-motion: reduce) {
-    .sv__packets, .sv__hits, .sv__sat { display: none; }
-    .sv__flowing path, .sv__ring, .sv__logrun, .sv__logdot { animation: none; }
+    .sys__chart i, .sys__run, .sys__toast, .svd__mouse::after { animation: none; }
   }
 </style>
+
+<script>
+  // Mazo de cartas: mientras la sección está fija, el avance del scroll decide qué carta está
+  // arriba. La carta que se va se desliza y gira hacia el costado; las de atrás se asoman.
+  // Solo se tocan transform y opacidad (compositor), una vez por cuadro.
+  const root = document.querySelector<HTMLElement>('[data-deck]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('is-deck');
+    const runway = root.querySelector<HTMLElement>('.svd__runway')!;
+    const pin = root.querySelector<HTMLElement>('.svd__pin')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('.sv')];
+    const nav = [...root.querySelectorAll<HTMLButtonElement>('[data-deck-go]')];
+    const now = root.querySelector<HTMLElement>('[data-deck-now]');
+    const N = cards.length;
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    // Cada paso tiene un tramo quieto al principio y al final: la carta «se apoya».
+    const ease = (f: number) => { const x = clamp((f - .18) / .64); return x * x * (3 - 2 * x); };
+    const geo = () => {
+      const r = runway.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(pin).top) || 0;
+      return { r, top, total: Math.max(1, r.height - pin.offsetHeight) };
+    };
+    let cur = -1;
+    const render = () => {
+      const { r, top, total } = geo();
+      const t = clamp((top - r.top) / total);
+      const raw = t * (N - 1);
+      const i0 = Math.min(N - 1, Math.floor(raw));
+      const p = i0 + (i0 >= N - 1 ? 0 : ease(raw - i0));
+      root.classList.toggle('is-moved', t > .02);
+      cards.forEach((c, i) => {
+        const d = p - i;
+        let tf: string, op = 1, shade = 0;
+        if (d > 0) {
+          // Se va hacia el costado (derecha, fuera de pantalla), girando como una carta que se
+          // descarta. Opaca casi todo el recorrido: así no se mezcla con la de abajo.
+          const k = Math.min(d, 1);
+          tf = `translate3d(${k * 135}%, ${k * -6}%, 0) rotate(${k * 16}deg)`;
+          op = k < .7 ? 1 : 1 - (k - .7) / .3;
+        } else {
+          // Atrás en el mazo: más abajo, más chica, inclinada y en sombra.
+          const k = Math.min(-d, 3);
+          const tilt = (i % 2 ? 1 : -1) * k * 2.2;
+          tf = `translate3d(0, ${k * 18}px, 0) scale(${1 - k * .055}) rotate(${tilt}deg)`;
+          shade = Math.min(k * .28, .7);
+          op = k > 2.6 ? 0 : 1;
+        }
+        c.style.transform = tf;
+        c.style.opacity = String(op);
+        c.style.setProperty('--shade', shade.toFixed(3));
+      });
+      const idx = Math.round(p);
+      if (idx !== cur) {
+        cur = idx;
+        cards.forEach((c, i) => { if (i === idx) c.removeAttribute('inert'); else c.setAttribute('inert', ''); });
+        nav.forEach((b, i) => { b.classList.toggle('is-on', i === idx); if (i === idx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+        if (now) now.textContent = String(idx + 1);
+      }
+    };
+    let queued = false;
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    render();
+    // Los botones de la lista llevan a esa carta.
+    nav.forEach((b, i) => b.addEventListener('click', () => {
+      const { r, top, total } = geo();
+      window.scrollTo({ top: window.scrollY + r.top - top + (i / (N - 1)) * total + 1, behavior: 'smooth' });
+    }));
+  }
+</script>
