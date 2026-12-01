@@ -6,19 +6,19 @@ import ExpandingPanels, { type Panel } from '../ExpandingPanels.astro';
 const P = '/images/portfolio/';
 const shot = (n: string) => ({ img: `${P}${n}-800.webp`, imgSrcset: `${P}${n}-800.webp 800w, ${P}${n}.webp 1600w` });
 const panels: Panel[] = [
-  { num: '01', icon: 'code', ...shot('matepresupuestos'), tag: 'Ejemplo: MatePresupuestos', tagKey: 'xpTag1',
+  { num: '01', icon: 'code', ...shot('matepresupuestos'), host: 'presupuestos.matelabs.site', tag: 'Ejemplo: MatePresupuestos', tagKey: 'xpTag1',
     title: 'Software a medida', titleKey: 'svc1Title', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', descKey: 'svc1Desc',
     cta: 'Explorar servicio', ctaKey: 'svcExplore', href: '/servicios/desarrollo-de-software-a-medida/' },
-  { num: '02', icon: 'stack', ...shot('eymate'), tag: 'Ejemplo: eyMate', tagKey: 'xpTag2',
+  { num: '02', icon: 'stack', ...shot('eymate'), host: 'eymate.site', tag: 'Ejemplo: eyMate', tagKey: 'xpTag2',
     title: 'Plataformas web y SaaS', titleKey: 'svc2Title', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', descKey: 'svc2Desc',
     cta: 'Explorar servicio', ctaKey: 'svcExplore', href: '/servicios/plataformas-web-y-saas/' },
-  { num: '03', icon: 'phone', ...shot('mateturnos-web'), tag: 'Ejemplo: MateTurnos (web y Android)', tagKey: 'xpTag3',
+  { num: '03', icon: 'phone', ...shot('mateturnos-web'), host: 'mateturnos.site', tag: 'Ejemplo: MateTurnos (web y Android)', tagKey: 'xpTag3',
     title: 'Apps móviles', titleKey: 'xpAppsTitle', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', descKey: 'svcAppsText',
     cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', href: 'https://desarrolloappsrosario.com/', external: true },
-  { num: '04', icon: 'sparkle', ...shot('octomatelabs'), tag: 'Ejemplo: OctoMateLabs', tagKey: 'xpTag4',
+  { num: '04', icon: 'sparkle', ...shot('octomatelabs'), host: 'octomatelabs.site', tag: 'Ejemplo: OctoMateLabs', tagKey: 'xpTag4',
     title: 'IA y automatización', titleKey: 'svc3Title', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', descKey: 'svc3Desc',
     cta: 'Explorar servicio', ctaKey: 'svcExplore', href: '/servicios/integracion-de-inteligencia-artificial/' },
-  { num: '05', icon: 'globe', ...shot('persianasrosario'), tag: 'Caso: Persianas Rosario', tagKey: 'xpTag5',
+  { num: '05', icon: 'globe', ...shot('persianasrosario'), host: 'persianasrosario.com', tag: 'Caso: Persianas Rosario', tagKey: 'xpTag5',
     title: 'Sitios web para negocios', titleKey: 'xpWebTitle', desc: 'Un sitio rápido que lleva al cliente directo a WhatsApp, con datos para Google y campañas de Google Ads.', descKey: 'xpWebDesc',
     cta: 'Ver el caso', ctaKey: 'xpWebCta', href: '/#caso' },
 ];

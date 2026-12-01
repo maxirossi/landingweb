@@ -17,6 +17,8 @@ export interface Panel {
   img: string; imgSrcset?: string; imgPos?: string;
   icon: 'code' | 'stack' | 'sparkle' | 'phone' | 'globe' | 'calendar' | 'pin';
   tag?: string; tagKey?: string;
+  /** Dominio que se muestra en la barra del navegador. */
+  host?: string;
 }
 interface Props { panels: Panel[]; label: string; id?: string; open?: number }
 const { panels, label, id = 'xp', open = 0 } = Astro.props;
@@ -27,7 +29,15 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
       <img class="xp__img" src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async" width="800" height="500"
         style={p.imgPos ? `object-position:${p.imgPos}` : undefined} />
       <span class="xp__shade" aria-hidden="true"></span>
-      <img class="xp__full" src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async" width="800" height="500" />
+      <div class="xp__stage" aria-hidden="true">
+        <div class="xp__browser">
+          <div class="xp__bar">
+            <span class="xp__lights"><i></i><i></i><i></i></span>
+            <span class="xp__url"><svg viewBox="0 0 16 16"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" /><rect x="3" y="7" width="10" height="7" rx="1.6" /></svg>{p.host}</span>
+          </div>
+          <img src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 92vw, 760px" alt="" loading="lazy" decoding="async" width="800" height="500" />
+        </div>
+      </div>
       <span class="xp__cover" aria-hidden="true"><span class="xp__vtitle">{p.title}</span></span>
       <button type="button" class="xp__toggle" id={`${id}-btn-${i}`} aria-expanded={i === open ? 'true' : 'false'} aria-controls={`${id}-body-${i}`}>
         <span class="xp__num">{p.num}</span>
@@ -58,20 +68,30 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
      verde petróleo para que funcionen como imagen de fondo y el texto siempre se lea. */
   .xp__img { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: top center;
     transform: scale(1.12); filter: brightness(.7); transition: transform 1.1s var(--ease), filter .8s; }
-  /* Abierta: la imagen de fondo queda desenfocada y oscura (solo da color); la captura entera va en .xp__full. */
+  /* Abierta: la imagen de fondo queda desenfocada y oscura (solo da color); la captura va en la ventana. */
   .xp__item.is-open .xp__img { transform: scale(1.15); filter: blur(22px) brightness(.4) saturate(1.2); }
   .xp__item::before { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: #0e5a52; mix-blend-mode: color; opacity: .55; transition: opacity .8s; }
   .xp__item.is-open::before { opacity: .1; }
   /* Overlay: oscuro y parejo en las franjas; en la abierta deja ver la imagen y oscurece abajo para leer. */
   .xp__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .7s;
     background: linear-gradient(180deg, #05080be6 0%, #05080b80 22%, #05080b66 55%, #05080bf2 100%); }
-  .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b00 0%, #05080b00 50%, #05080bd9 72%, #05080b 100%); }
-  /* Captura completa (sin recorte), arriba, con esquinas redondeadas; el texto va debajo. */
-  .xp__full { position: absolute; z-index: 0; left: 14px; right: 14px; top: 46px; bottom: var(--text-h, 226px); width: calc(100% - 28px); height: auto;
-    max-height: calc(100% - 52px - var(--text-h, 226px)); margin: 0 auto; object-fit: contain; object-position: center top; pointer-events: none;
-    opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .3s, transform .3s; }
-  .xp__item.is-open .xp__full { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .75s var(--ease) .22s; }
-  .xp__full { border-radius: 12px; filter: drop-shadow(0 24px 40px #000c); }
+  .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b40 0%, #05080b00 30%, #05080bb3 calc(100% - var(--text-h, 226px) - 10px), #070b0f calc(100% - var(--text-h, 226px) + 30px)); }
+  /* Captura dentro de una ventana estilo Safari (luces y barra con la dirección a la izquierda).
+     El escenario es un contenedor de tamaño: la ventana usa todo el ancho posible sin pasarse
+     del alto, mantiene la proporción 16:10 y nunca se recorta. */
+  .xp__stage { position: absolute; z-index: 0; left: 18px; right: 18px; top: 50px; bottom: calc(var(--text-h, 226px) + 16px); container-type: size; pointer-events: none;
+    display: grid; place-items: center; opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .3s, transform .3s; }
+  .xp__item.is-open .xp__stage { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .75s var(--ease) .22s; }
+  .xp__browser { --bar: 30px; width: min(100cqw, (100cqh - var(--bar)) * 1.6); border-radius: 11px; overflow: hidden; background: #f3f4f6;
+    box-shadow: 0 0 0 1px #ffffff26, 0 28px 60px -18px #000; }
+  .xp__bar { display: flex; align-items: center; gap: 14px; height: var(--bar); padding: 0 12px; background: linear-gradient(180deg, #2b3036, #23272c); border-bottom: 1px solid #000; }
+  .xp__lights { display: flex; gap: 6px; flex: none; }
+  .xp__lights i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px #0003; }
+  .xp__lights i:nth-child(2) { background: #febc2e; } .xp__lights i:nth-child(3) { background: #28c840; }
+  .xp__url { display: flex; align-items: center; gap: 6px; flex: 0 1 min(62%, 340px); min-width: 0; height: 20px; padding: 0 10px; border-radius: 6px; background: #3a4047;
+    font: 500 11.5px/1 system-ui, -apple-system, sans-serif; color: #e8eaed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xp__url svg { width: 11px; height: 11px; flex: none; fill: none; stroke: #c9ced4; stroke-width: 1.5; }
+  .xp__browser img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 
   /* Tapa de las franjas cerradas: en vez de mostrar un pedazo cortado del sitio, un panel con el
      color de la tarjeta, una trama sutil y el título en vertical. Al abrirse se desvanece y
@@ -84,7 +104,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   .xp__item:nth-child(5n+4) { --tone: #1d2c55; } .xp__item:nth-child(5n+5) { --tone: #134232; }
   .xp__item.is-open .xp__cover { opacity: 0; transition: opacity .45s ease; }
   .xp__vtitle { writing-mode: vertical-rl; rotate: 180deg; max-height: 70%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-    font-size: clamp(15px, 1.25vw, 19px); font-weight: 700; letter-spacing: -.01em; color: #e9f0f2; transition: color .3s; }
+    font-size: clamp(15px, 1.25vw, 19px); font-weight: 700; letter-spacing: -.01em; color: #f4f8f9; text-shadow: 0 1px 12px #000c; transition: color .3s; }
   @media (hover: hover) { .xp__item:not(.is-open):hover .xp__vtitle { color: var(--accent); } }
 
   /* Botón que cubre toda la tarjeta: número arriba, ícono abajo (en la franja). */
@@ -134,7 +154,11 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
     .xp__item { flex: none; height: 76px; transition: height var(--dur) var(--ease), border-color .4s; }
     .xp__item.is-open { height: 520px; }
     .xp { --text-h: 218px; }
-    .xp__full { left: 8px; right: 8px; width: calc(100% - 16px); top: 44px; }
+    .xp__stage { left: 10px; right: 10px; top: 46px; }
+    .xp__browser { --bar: 24px; border-radius: 9px; }
+    .xp__bar { gap: 10px; padding: 0 9px; }
+    .xp__lights i { width: 8px; height: 8px; }
+    .xp__url { height: 16px; font-size: 10px; flex-basis: 70%; }
     .xp__img { object-position: top center; }
     .xp__num { left: 18px; right: auto; top: 50%; translate: 0 -50%; transition: top var(--dur) var(--ease), translate var(--dur) var(--ease); }
     .xp__item.is-open .xp__num { left: 18px; top: 18px; translate: 0 0; }
@@ -146,12 +170,12 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
     .xp__desc { font-size: 15px; }
     .xp__vtitle { display: none; }
     /* Abierta: la captura arriba y el texto sobre fondo oscuro abajo. */
-    .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b99 0%, #05080b00 12%, #05080b00 24%, #05080bf0 44%, #05080b 58%); }
+    .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b66 0%, #05080b00 20%, #05080bcc calc(100% - var(--text-h) - 6px), #070b0f calc(100% - var(--text-h) + 24px)); }
   }
 
   /* Sin JS: todo legible (la primera abierta; las demás muestran su título). */
   @media (prefers-reduced-motion: reduce) {
-    .xp__item, .xp__img, .xp__shade, .xp__num, .xp__icon, .xp__inner > * { transition: none !important; }
+    .xp__item, .xp__img, .xp__shade, .xp__num, .xp__icon, .xp__inner > *, .xp__stage { transition: none !important; }
   }
 </style>
 
