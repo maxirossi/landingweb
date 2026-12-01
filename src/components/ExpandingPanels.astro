@@ -27,6 +27,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
       <img class="xp__img" src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async" width="800" height="500"
         style={p.imgPos ? `object-position:${p.imgPos}` : undefined} />
       <span class="xp__shade" aria-hidden="true"></span>
+      <img class="xp__full" src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async" width="800" height="500" />
       <span class="xp__cover" aria-hidden="true"><span class="xp__vtitle">{p.title}</span></span>
       <button type="button" class="xp__toggle" id={`${id}-btn-${i}`} aria-expanded={i === open ? 'true' : 'false'} aria-controls={`${id}-body-${i}`}>
         <span class="xp__num">{p.num}</span>
@@ -57,13 +58,20 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
      verde petróleo para que funcionen como imagen de fondo y el texto siempre se lea. */
   .xp__img { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: top center;
     transform: scale(1.12); filter: brightness(.7); transition: transform 1.1s var(--ease), filter .8s; }
-  .xp__item.is-open .xp__img { transform: scale(1.02); filter: brightness(.85) contrast(1.04); }
+  /* Abierta: la imagen de fondo queda desenfocada y oscura (solo da color); la captura entera va en .xp__full. */
+  .xp__item.is-open .xp__img { transform: scale(1.15); filter: blur(22px) brightness(.4) saturate(1.2); }
   .xp__item::before { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: #0e5a52; mix-blend-mode: color; opacity: .55; transition: opacity .8s; }
   .xp__item.is-open::before { opacity: .1; }
   /* Overlay: oscuro y parejo en las franjas; en la abierta deja ver la imagen y oscurece abajo para leer. */
   .xp__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .7s;
     background: linear-gradient(180deg, #05080be6 0%, #05080b80 22%, #05080b66 55%, #05080bf2 100%); }
-  .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080bb3 0%, #05080b00 16%, #05080b00 34%, #05080be6 56%, #05080b 74%); }
+  .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b00 0%, #05080b00 50%, #05080bd9 72%, #05080b 100%); }
+  /* Captura completa (sin recorte), arriba, con esquinas redondeadas; el texto va debajo. */
+  .xp__full { position: absolute; z-index: 0; left: 24px; right: 24px; top: 52px; bottom: var(--text-h, 256px); width: calc(100% - 48px); height: auto;
+    max-height: calc(100% - 60px - var(--text-h, 256px)); margin: 0 auto; object-fit: contain; object-position: center top; pointer-events: none;
+    opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .3s, transform .3s; }
+  .xp__item.is-open .xp__full { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .75s var(--ease) .22s; }
+  .xp__full { border-radius: 12px; filter: drop-shadow(0 24px 40px #000c); }
 
   /* Tapa de las franjas cerradas: en vez de mostrar un pedazo cortado del sitio, un panel con el
      color de la tarjeta, una trama sutil y el título en vertical. Al abrirse se desvanece y
@@ -124,7 +132,9 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   @media (max-width: 760px) {
     .xp { flex-direction: column; height: auto; --gap: 10px; }
     .xp__item { flex: none; height: 76px; transition: height var(--dur) var(--ease), border-color .4s; }
-    .xp__item.is-open { height: 440px; }
+    .xp__item.is-open { height: 500px; }
+    .xp { --text-h: 226px; }
+    .xp__full { left: 14px; right: 14px; width: calc(100% - 28px); top: 48px; }
     .xp__img { object-position: top center; }
     .xp__num { left: 18px; right: auto; top: 50%; translate: 0 -50%; transition: top var(--dur) var(--ease), translate var(--dur) var(--ease); }
     .xp__item.is-open .xp__num { left: 18px; top: 18px; translate: 0 0; }
