@@ -1,9 +1,9 @@
 ---
 // «Cómo trabajamos» animado: al llegar a la sección, la línea se dibuja de izquierda a derecha y
 // cada paso se enciende cuando la línea lo alcanza (punto que late, número, título y texto que
-// suben). Cada paso tiene una mini animación propia que muestra lo que hace:
-// Entender = lupa que recorre notas · Diseñar = bloques de una pantalla que se acomodan ·
-// Desarrollar = código que se escribe · Evolucionar = barras que crecen. Sin JS o con «reducir
+// suben). Cada paso tiene un ícono SVG animado en loop (ProcessIcons.astro + process-icons.css):
+// Entender = lupa que barre líneas · Diseñar = wireframe que se arma · Desarrollar = código que
+// se tipea · Evolucionar = barras que crecen. Sin JS o con «reducir
 // movimiento» se ve todo quieto y completo.
 const steps = [
   { n: '01', k: 1, v: 'find', title: 'Entender', desc: 'Definimos el problema, el contexto del negocio y los objetivos antes de escribir código.' },
@@ -11,6 +11,8 @@ const steps = [
   { n: '03', k: 3, v: 'code', title: 'Desarrollar', desc: 'Construimos, probamos y publicamos en entregas cortas que podés usar.' },
   { n: '04', k: 4, v: 'grow', title: 'Evolucionar', desc: 'Medimos el uso real y mejoramos el producto a partir de los resultados.' },
 ];
+import ProcessIcon from '../ProcessIcons.astro';
+import '../../styles/process-icons.css';
 ---
 <section id="proceso" class="section process" aria-labelledby="pr-title" data-process>
   <div class="container-safe">
@@ -27,21 +29,7 @@ const steps = [
         {steps.map((s, i) => (
           <li class="step" style={`--i:${i}`}>
             <span class="step__dot" aria-hidden="true"></span>
-            <div class={`viz viz--${s.v}`} aria-hidden="true">
-              {s.v === 'find' && (<>
-                <i class="n n1"></i><i class="n n2"></i><i class="n n3"></i>
-                <svg class="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" /><path d="M15 15l5 5" /></svg>
-              </>)}
-              {s.v === 'design' && (<>
-                <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              </>)}
-              {s.v === 'code' && (<>
-                <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="caret"></i>
-              </>)}
-              {s.v === 'grow' && (<>
-                <i class="g g1"></i><i class="g g2"></i><i class="g g3"></i><i class="g g4"></i><i class="g g5"></i>
-              </>)}
-            </div>
+            <div class="viz"><ProcessIcon name={s.v} /></div>
             <span class="num">{s.n}</span>
             <h3 class="step__title" data-i18n={`step${s.k}Title`}>{s.title}</h3>
             <p class="step__desc" data-i18n={`step${s.k}Desc`}>{s.desc}</p>
@@ -66,24 +54,8 @@ const steps = [
   .step__title { margin: 8px 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
   .step__desc { font-size: 14px; color: var(--muted); }
 
-  /* Mini animaciones: un recuadro chico arriba de cada paso. */
-  .viz { position: relative; height: 74px; width: min(100%, 180px); margin-bottom: 16px; border-radius: 12px; border: 1px solid #2a3a43; background: #0b1117; overflow: hidden; transition: border-color .3s; }
-  .viz i { position: absolute; display: block; border-radius: 4px; }
-  .viz--find .n { left: 14px; height: 7px; background: #2a3a43; }
-  .viz--find .n1 { top: 16px; width: 60%; } .viz--find .n2 { top: 32px; width: 45%; } .viz--find .n3 { top: 48px; width: 70%; }
-  .viz--find .lens { position: absolute; top: 10px; left: 10px; width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
-  .viz--design .b { background: #1d2c35; border: 1px solid #2f4450; }
-  .viz--design .b1 { left: 12px; top: 12px; width: 40%; height: 14px; background: #2fb79a55; border-color: #2fb79a; }
-  .viz--design .b2 { left: 12px; top: 32px; width: 40%; height: 30px; }
-  .viz--design .b3 { right: 12px; top: 12px; width: 38%; height: 50px; }
-  .viz--design .b4 { left: 12px; bottom: 6px; width: 20%; height: 4px; background: var(--accent); border: 0; }
-  .viz--code .c { left: 14px; height: 6px; transform-origin: left; }
-  .viz--code .c1 { top: 14px; width: 40%; background: #6d8bff99; } .viz--code .c2 { top: 28px; left: 26px; width: 55%; background: #2fb79a99; }
-  .viz--code .c3 { top: 42px; left: 26px; width: 35%; background: #f5b74299; } .viz--code .c4 { top: 56px; width: 25%; background: #6d8bff99; }
-  .viz--code .caret { top: 54px; left: calc(14px + 25% + 4px); width: 2px; height: 10px; border-radius: 1px; background: #e6ecef; }
-  .viz--grow .g { bottom: 10px; width: 12%; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #2fb79a, #0e857a); transform-origin: bottom; }
-  .viz--grow .g1 { left: 10%; height: 22%; } .viz--grow .g2 { left: 27%; height: 38%; } .viz--grow .g3 { left: 44%; height: 32%; }
-  .viz--grow .g4 { left: 61%; height: 55%; } .viz--grow .g5 { left: 78%; height: 72%; }
+  /* Recuadro del ícono (~180×100). */
+  .viz { position: relative; width: min(100%, 180px); aspect-ratio: 9 / 5; margin-bottom: 16px; padding: 4px; border-radius: 12px; border: 1px solid #2a3a43; background: #141c23; transition: border-color .3s; }
   .step:hover .viz { border-color: #2fb79a66; }
 
   /* Animación (solo con JS y sin «reducir movimiento»): .is-armed oculta; .is-on reproduce. */
@@ -100,24 +72,8 @@ const steps = [
     .is-on .step > .step__title { transition-delay: calc(.44s + var(--i) * .6s); }
     .is-on .step > .step__desc { transition-delay: calc(.5s + var(--i) * .6s); }
 
-    .is-on .viz--find .lens { animation: pr-scan 3.6s ease-in-out infinite; }
-    .is-on .viz--find .n { animation: pr-note 3.6s ease-in-out infinite; }
-    .is-on .viz--find .n2 { animation-delay: .5s; } .is-on .viz--find .n3 { animation-delay: 1s; }
-    .is-on .viz--design .b { animation: pr-drop 3.6s cubic-bezier(.2, .8, .2, 1) infinite; }
-    .is-on .viz--design .b2 { animation-delay: .25s; } .is-on .viz--design .b3 { animation-delay: .5s; } .is-on .viz--design .b4 { animation-delay: .75s; }
-    .is-on .viz--code .c { animation: pr-type 4s steps(8, end) infinite; }
-    .is-on .viz--code .c2 { animation-delay: .5s; } .is-on .viz--code .c3 { animation-delay: 1s; } .is-on .viz--code .c4 { animation-delay: 1.5s; }
-    .is-on .viz--code .caret { animation: pr-blink 1s step-end infinite; }
-    .is-on .viz--grow .g { animation: pr-grow 3.6s cubic-bezier(.2, .8, .2, 1) infinite; }
-    .is-on .viz--grow .g2 { animation-delay: .15s; } .is-on .viz--grow .g3 { animation-delay: .3s; } .is-on .viz--grow .g4 { animation-delay: .45s; } .is-on .viz--grow .g5 { animation-delay: .6s; }
   }
   @keyframes pr-ping { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(3); opacity: 0; } }
-  @keyframes pr-scan { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(70px, 6px); } 60% { transform: translate(30px, 18px); } }
-  @keyframes pr-note { 0%, 15%, 100% { background: #2a3a43; } 30%, 55% { background: #2fb79a99; } }
-  @keyframes pr-drop { 0% { opacity: 0; transform: translateY(-10px) scale(.9); } 18%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-  @keyframes pr-type { 0% { transform: scaleX(0); } 25%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-  @keyframes pr-blink { 50% { opacity: 0; } }
-  @keyframes pr-grow { 0% { transform: scaleY(.15); } 35%, 80% { transform: scaleY(1); } 100% { transform: scaleY(.15); } }
 
   /* Tablet: dos columnas, sin línea horizontal. */
   @media (max-width: 850px) {
