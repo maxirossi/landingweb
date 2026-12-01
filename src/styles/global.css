@@ -126,6 +126,11 @@
   .js [data-reveal="blur"] { transform: translateY(40px) scale(.97); filter: blur(12px); }
   .js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
   .js [data-reveal].is-done { transition-delay: 0s; }
+  /* Títulos palabra por palabra: cada palabra sube desde abajo de su máscara. */
+  .js [data-reveal="words"] { opacity: 1; transform: none; filter: none; }
+  [data-reveal="words"] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+  [data-reveal="words"] .w > span { display: inline-block; transform: translateY(110%) rotate(4deg); transition: transform .9s var(--ease-out); transition-delay: calc(var(--wi, 0) * 70ms); }
+  [data-reveal="words"].is-visible .w > span { transform: none; }
   /* Escenas (fx.ts): cada sección tapa a la anterior. Fondo opaco, orden de apilado y, mientras
      llega, bordes redondeados arriba y sombra que la despega de la que queda atrás. */
   /* Escenas apiladas (fx.ts): cada sección queda fija y la siguiente sube encima como una
@@ -214,6 +219,9 @@
 /* Menús expandibles del header */
 .dnav__link, .dnav__trigger { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .35rem; padding: 0 .85rem; border-radius: .4rem; font-size: 14px; color: var(--muted); background: none; border: 0; cursor: pointer; transition: color .2s, background-color .2s; white-space: nowrap; font-family: inherit; }
 .dnav__link:hover, .dnav__trigger:hover, .dnav__trigger[aria-expanded="true"] { color: var(--accent); background: transparent; }
+.dnav__link, .dnav__trigger { position: relative; }
+.dnav__link::after, .dnav__trigger::after { content: ''; position: absolute; left: .85rem; right: .85rem; bottom: .35rem; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-out); }
+.dnav__link:hover::after, .dnav__trigger:hover::after, .dnav__trigger[aria-expanded="true"]::after { transform: scaleX(1); }
 .dnav__link[aria-current="page"] { color: var(--text); }
 .dnav__trigger svg { width: .9rem; height: .9rem; transition: transform .15s; }
 .dnav__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }

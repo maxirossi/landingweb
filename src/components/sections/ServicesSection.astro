@@ -175,6 +175,10 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   /* La carta de adelante: borde que se ilumina al apuntarla. */
   .is-deck .sv.is-front .sv__card { transition: box-shadow .3s, border-color .3s; }
   @media (hover: hover) { .is-deck .sv.is-front:hover .sv__card { border-color: #2fb79a4d; box-shadow: 0 40px 80px -36px #000e, 0 0 0 1px #2fb79a26; } }
+  /* Presentación: la primera vez que aparece el mazo, las cartas de atrás se asoman una vez. */
+  @keyframes svd-peek { 0%, 100% { translate: 0 0; } 40% { translate: 0 -22px; } }
+  .is-deck .deck.is-hinting .sv:not(.is-front) { animation: svd-peek .9s var(--ease-out) both; }
+  .is-deck .deck.is-hinting .sv:nth-child(2) { animation-delay: .08s; } .is-deck .deck.is-hinting .sv:nth-child(3) { animation-delay: .16s; } .is-deck .deck.is-hinting .sv:nth-child(4) { animation-delay: .24s; }
   /* ── Mazo táctil ── */
   .is-deck .svd__stage { position: relative; }
   /* Las cartas de atrás asoman por arriba: se deja lugar para sus bordes. */

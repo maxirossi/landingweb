@@ -8,14 +8,14 @@ import { needs } from '../../config/home';
     <div class="sectionhead">
       <div data-reveal="blur">
         <p class="eyebrow" data-i18n="ndEyebrow">03 / Por dónde empezar</p>
-        <h2 id="nd-title" class="display mt-3.5" data-i18n="ndTitle">¿Qué necesitás resolver?</h2>
+        <h2 id="nd-title" class="display mt-3.5" data-reveal="words" data-i18n="ndTitle">¿Qué necesitás resolver?</h2>
       </div>
       <p data-reveal="up" style="--rd:1" data-i18n="ndSubtitle">Elegí lo que más se parece a tu caso y te llevamos al producto o servicio indicado.</p>
     </div>
     <ul class="nd-list" data-reveal-stagger>
       {needs.map((n, i) => (
         <li data-reveal="up">
-          <a href={n.href} class="nd" {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+          <a href={n.href} class="nd" data-tilt {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
             <span class="nd__icon"><Icon name={n.icon} class="w-5 h-5" /></span>
             <span class="nd__body">
               <span class="nd__title" data-i18n={`ndT${i}`}>{n.title.es}</span>
@@ -39,6 +39,10 @@ import { needs } from '../../config/home';
     transition: background-color .25s, transform .3s var(--ease-out), box-shadow .3s, opacity .3s; }
   .nd:hover, .nd:focus-visible { background: var(--surface); transform: translateY(-3px); box-shadow: inset 0 0 0 1px #2fb79a40, 0 18px 40px -24px #000; }
   .nd:active { transform: scale(.985); }
+  /* Brillo que sigue al mouse en la tarjeta inclinada (fx.ts). */
+  .nd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), #2fb79a1f, transparent 70%); }
+  @media (hover: hover) { .nd:hover::before { opacity: 1; } .nd { transform-style: preserve-3d; } }
   .nd:hover .nd__cta, .nd:focus-visible .nd__cta { text-decoration: underline; text-underline-offset: 4px; }
   .nd:hover .nd__icon, .nd:focus-visible .nd__icon { transform: translateY(-2px); border-color: #2fb79a66; background: #2fb79a14; }
   @media (hover: hover) { .nd-list:has(.nd:hover) .nd:not(:hover) { opacity: .55; } }
