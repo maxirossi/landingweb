@@ -41,9 +41,9 @@ if (still || !('IntersectionObserver' in window)) {
 // ── Escenas apiladas (como los paneles de tiendanube.com) ──
 // Cada sección de la home es una escena fija (sticky): cuando termina de entrar queda quieta en
 // pantalla (las más altas que la pantalla, recién al llegar a su final) y la SIGUIENTE sube desde
-// abajo como una tarjeta con las esquinas de arriba redondeadas y la tapa por completo. La que
-// queda atrás se achica un poco y se oscurece; la que llega trae su contenido desenfocado y se
-// enfoca al ocupar la pantalla. Cuando una escena queda tapada del todo se oculta (no se pinta).
+// abajo como una tarjeta angosta (84 %) y redondeada que se ensancha hasta ocupar todo, y la tapa
+// por completo. La que queda atrás se achica (86 %), sube un poco, se oscurece y (en PC) se
+// desenfoca; la que llega trae su contenido desenfocado y se enfoca al ocupar la pantalla. Cuando una escena queda tapada del todo se oculta (no se pinta).
 // Todo ligado al scroll y en las dos direcciones. «Reducir movimiento»: página normal.
 // Las posiciones se miden una vez (offsetTop no cambia con sticky ni con transform) y de nuevo
 // solo si cambia el alto de la página.
@@ -71,10 +71,12 @@ if (!still && scenes.length > 1 && document.querySelector('main > .hero')) {
   };
   measure();
   new ResizeObserver(() => { measure(); requestFrame(); }).observe(document.body);
-  const state = scenes.map(() => ({ cov: -1, enter: '', hidden: false }));
+  const state = scenes.map(() => ({ tf: '', sh: -1, enter: '', back: false, hidden: false }));
   onScroll(({ y, vh }) => {
     const small = isCompact();
-    const shrink = small ? .05 : .08;
+    const shrink = small ? .08 : .14;     // cuánto se achica la de atrás
+    const s0 = small ? .9 : .84;          // ancho con el que llega la nueva
+    const lift = small ? 20 : 40;         // cuánto sube la de atrás (px)
     const vals = scenes.map((_, i) => {
       // Cuánto entró (0 = asomando abajo, 1 = arriba de todo).
       const e = Math.min(1, Math.max(0, 1 - (tops[i] - y) / vh));
@@ -90,14 +92,17 @@ if (!still && scenes.length > 1 && document.querySelector('main > .hero')) {
         el.classList.toggle('is-entering', enter === 'soft' || enter === 'in');
         el.classList.toggle('is-soft', enter === 'soft');
       }
-      const cr = Math.round(c * 200) / 200;
-      if (cr !== st.cov) {
-        st.cov = cr;
-        el.style.transform = cr > 0 ? `scale(${(1 - shrink * cr).toFixed(4)})` : '';
-        shades[i].style.opacity = String(+(cr * .7).toFixed(3));
-        const hide = cr >= 1;
-        if (hide !== st.hidden) { st.hidden = hide; el.style.visibility = hide ? 'hidden' : ''; }
-      }
+      // Llega angosta y se ensancha (frena al final); al irse se achica y sube.
+      const ee = 1 - Math.pow(1 - e, 3);
+      const sc = (s0 + (1 - s0) * ee) * (1 - shrink * c);
+      const tf = sc > .9995 && c <= 0 ? '' : `translate3d(0, ${(-c * lift).toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      if (tf !== st.tf) { st.tf = tf; el.style.transform = tf; el.style.transformOrigin = c > 0 ? '50% 50%' : '50% 0'; }
+      const sh = Math.round(c * 100) / 100;
+      if (sh !== st.sh) { st.sh = sh; shades[i].style.opacity = String(+(sh * .85).toFixed(2)); }
+      const back = !small && c > .2;
+      if (back !== st.back) { st.back = back; el.classList.toggle('is-back', back); }
+      const hide = c >= 1;
+      if (hide !== st.hidden) { st.hidden = hide; el.style.visibility = hide ? 'hidden' : ''; }
     });
   });
 }

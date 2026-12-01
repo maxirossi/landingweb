@@ -132,11 +132,13 @@
      tarjeta con las esquinas de arriba redondeadas. La de atrás se achica y se oscurece. */
   /* html.has-scenes: más específica que el position: relative propio de algunas secciones. */
   html.has-scenes .scene { position: sticky; background-color: var(--bg); transform-origin: 50% 50%; }
-  .has-scenes .scene.is-entering { border-radius: clamp(22px, 3vw, 40px) clamp(22px, 3vw, 40px) 0 0; box-shadow: 0 -30px 70px -20px #000; }
+  .has-scenes .scene.is-entering { border-radius: clamp(26px, 4vw, 56px); box-shadow: 0 -40px 90px -20px #000, 0 0 0 1px #ffffff12, inset 0 2px 0 #2fb79a66; }
   .scene__shade { position: absolute; inset: 0; z-index: 60; background: #04070a; opacity: 0; pointer-events: none; border-radius: inherit; }
   /* La que llega trae el contenido desenfocado y se enfoca al ocupar la pantalla. */
   .has-scenes .scene > :not(.scene__shade) { transition: filter .5s ease, opacity .5s ease; }
-  .has-scenes .scene.is-soft > :not(.scene__shade):not(.ambient) { filter: blur(8px); opacity: .55; }
+  .has-scenes .scene.is-soft > :not(.scene__shade):not(.ambient) { filter: blur(10px); opacity: .45; }
+  /* PC: la de atrás además se desenfoca (con transición, no en cada cuadro). */
+  .has-scenes .scene.is-back > :not(.scene__shade) { filter: blur(5px); }
 
   /* Hero-specific entrance — runs on page load */
   .hero-enter {
