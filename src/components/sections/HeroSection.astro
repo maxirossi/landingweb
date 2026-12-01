@@ -16,6 +16,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     ))}
     <div class="hero__veil"></div>
   </div>
+  <div class="hero__shade" aria-hidden="true"></div>
 
   <div class="hero__grid">
     <div class="hero__copy">
@@ -72,8 +73,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 
 <style>
   .hero { position: relative; isolation: isolate; min-height: min(100svh, 980px); display: flex; align-items: center;
-    padding: calc(4.5rem + clamp(32px, 5vw, 64px)) 0 clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); overflow: hidden; background: var(--bg); }
+    padding: calc(var(--header-h) + clamp(32px, 5vw, 64px)) 0 clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); overflow: hidden; background: var(--bg); }
   .hero__bg { position: absolute; inset: 0; z-index: -1; }
+  /* Oscurece el hero a medida que la sección siguiente lo tapa (solo opacidad). */
+  .hero__shade { position: absolute; inset: 0; z-index: 2; background: var(--bg); opacity: 0; pointer-events: none; }
   /* Videos de fondo: uno visible a la vez, fundido de 1,2 s al pasar al siguiente. */
   .hero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: saturate(.85); }
   .hero__vid.is-on { opacity: 1; }
@@ -81,7 +84,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     background: linear-gradient(90deg, #0b1016f2 0%, #0b1016c4 42%, #0b101699 66%, #0b1016cc 100%), linear-gradient(0deg, #0b1016 0, transparent 24%),
       radial-gradient(60% 70% at 75% 40%, #2fb79a1a, transparent 70%); }
 
-  .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; width: min(1180px, 100% - 56px); margin-inline: auto; }
+  .hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(28px, 5vw, 80px); align-items: center; width: var(--wrap); margin-inline: auto; }
   .hero__title { margin: 1.3rem 0; max-width: 760px; font-size: clamp(44px, 6.4vw, 94px); line-height: 1; letter-spacing: -.065em; font-weight: 670; color: var(--text); text-wrap: balance; }
   .hero__title em { font-style: normal; color: var(--accent); }
   /* Palabra que rota con efecto de máquina de escribir (idea tomada de tiendanube.com). */
@@ -91,14 +94,14 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero__lead { max-width: 540px; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: #c3ccd4; }
 
 
-  .hero-ct { padding: 22px; border: 1px solid #ffffff1f; border-radius: 14px; background: #0f171feb; box-shadow: 0 24px 60px #0008; }
+  .hero-ct { padding: 22px; border: 1px solid #ffffff1f; border-radius: var(--r-lg); background: #0f171feb; box-shadow: 0 24px 60px #0008; }
   .hero-ct__head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
   .hero-ct__mascot { width: 72px; height: 72px; flex: none; margin: -6px -4px -6px -6px; object-fit: contain; filter: drop-shadow(0 6px 14px #0009) drop-shadow(0 0 12px #2fb79a33); }
   .hero-ct__title { font-size: 20px; font-weight: 680; letter-spacing: -.02em; color: var(--text); }
   .hero-ct__sub { margin-top: 3px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
   .hero-ct__form { display: grid; gap: 11px; }
   .hero-ct__form label { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: #d5dde3; }
-  .hero-ct__form input, .hero-ct__form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #3f4d5b; border-radius: 7px;
+  .hero-ct__form input, .hero-ct__form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #3f4d5b; border-radius: var(--r-sm);
     background: #0b1016; color: var(--text); font: inherit; font-size: 15px; font-weight: 400; }
   .hero-ct__form textarea { min-height: 84px; resize: vertical; }
   .hero-ct__form ::placeholder { color: #8593a0; }
@@ -112,7 +115,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero-ct__phone { margin-top: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
 
   /* Cinta infinita: dos copias iguales que se desplazan la mitad del ancho. */
-  .caps { overflow: hidden; border-bottom: 1px solid var(--line); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .caps { position: relative; z-index: 1; background: var(--bg); overflow: hidden; border-bottom: 1px solid var(--line); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .caps__track { display: flex; width: max-content; animation: caps-run 45s linear infinite; }
   .caps:hover .caps__track { animation-play-state: paused; }
   .caps__list { display: flex; flex: none; gap: 0; margin: 0; padding: 22px 0; list-style: none; }
@@ -121,6 +124,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   :global(.caps__bi) { width: 18px; height: 18px; flex: none; }
   .caps__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   @keyframes caps-run { to { transform: translateX(-50%); } }
+
+  /* Transición hero → productos (PC): el hero queda fijo y lo de abajo sube por encima.
+     El JS pone .is-stack solo si corresponde (PC, sin «reducir movimiento»). */
+  .hero.is-stack { position: sticky; top: var(--hero-top, 0px); z-index: 0; }
+  :global(.hero.is-stack ~ *) { position: relative; z-index: 1; background-color: var(--bg); }
+  .hero.is-covered { visibility: hidden; }
+  .hero__grid { will-change: transform, opacity; }
 
   @media (max-width: 980px) {
     .hero { min-height: 0; }
@@ -133,7 +143,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     .hero__veil { background: linear-gradient(180deg, #0b1016b8 0%, #0b101680 35%, #0b1016a6 70%, #0b1016 100%); }
   }
   @media (max-width: 560px) {
-    .hero__grid { width: min(1180px, 100% - 32px); }
     .hero-ct { padding: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -173,6 +182,48 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     fix(); new MutationObserver(fix).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
+  // Transición entre el hero y la sección siguiente, ligada al progreso real del scroll.
+  // PC: el hero queda fijo (sticky) y la franja de productos sube por encima; mientras tanto el
+  // contenido del hero se achica y se apaga y una capa lo oscurece; casi tapado, el video se
+  // pausa, y tapado del todo el hero se oculta. Celular: solo un desvanecido suave.
+  import { onScroll, clamp, reducedMotion, isCompact } from '../../scripts/scrollFx';
+  const heroEl = document.querySelector<HTMLElement>('.hero');
+  if (heroEl && !reducedMotion()) {
+    const grid = heroEl.querySelector<HTMLElement>('.hero__grid')!;
+    const shade = heroEl.querySelector<HTMLElement>('.hero__shade')!;
+    let stack = false, covered = false, dim = false;
+    const setMode = () => {
+      stack = !isCompact();
+      heroEl.classList.toggle('is-stack', stack);
+      if (!stack) { heroEl.classList.remove('is-covered'); covered = false; }
+    };
+    setMode();
+    window.matchMedia('(max-width: 980px), (pointer: coarse)').addEventListener('change', setMode);
+    onScroll(({ y, vh }) => {
+      const h = heroEl.offsetHeight;
+      const extra = Math.max(0, h - vh);           // hero más alto que la pantalla: primero se ve entero
+      const p = clamp((y - extra) / (vh * .9));
+      const isCov = stack && y > h + 40;
+      // Casi tapado y oscurecido: el video se pausa (no se nota y ahorra mucho trabajo).
+      const isDim = stack && p > .7;
+      return () => {
+        if (stack) {
+          heroEl.style.setProperty('--hero-top', `${-extra}px`);
+          grid.style.transform = `translate3d(0, ${(-p * 48).toFixed(1)}px, 0) scale(${(1 - p * .07).toFixed(4)})`;
+          grid.style.opacity = String(+(1 - p * .8).toFixed(3));
+          shade.style.opacity = String(+(p * .65).toFixed(3));
+          if (isCov !== covered) { covered = isCov; heroEl.classList.toggle('is-covered', covered); }
+          if (isDim !== dim) { dim = isDim; heroEl.classList.toggle('is-dim', dim); heroEl.dispatchEvent(new Event('hero:cover')); }
+        } else {
+          const q = clamp(y / (h * .8));
+          grid.style.transform = `translate3d(0, ${(q * 30).toFixed(1)}px, 0)`;
+          grid.style.opacity = String(+(1 - q * .5).toFixed(3));
+          shade.style.opacity = '0';
+        }
+      };
+    });
+  }
+
   // Fondo: los tres videos se reproducen uno tras otro en bucle, con fundido entre ellos.
   // Cada uno se descarga recién cuando hace falta; se pausa fuera de pantalla o con la
   // pestaña oculta. Con reduced-motion o ahorro de datos queda la primera imagen fija.
@@ -206,8 +257,9 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     });
     if (!still) {
       load(vids[0]);
-      const resume = () => { if (visible && !document.hidden) play(vids[cur]); else vids[cur].pause(); };
+      const resume = () => { if (visible && !document.hidden && !hero.classList.contains('is-dim')) play(vids[cur]); else vids[cur].pause(); };
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(hero);
+      hero.addEventListener('hero:cover', resume);
       document.addEventListener('visibilitychange', resume);
       resume();
     }

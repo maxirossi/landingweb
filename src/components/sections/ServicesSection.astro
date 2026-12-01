@@ -24,10 +24,11 @@ const P = '/images/portfolio/';
 const srcset = (n: string) => `${P}${n}-800.webp 800w, ${P}${n}.webp 1600w`;
 const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
 ---
-<section id="servicios" class="section svd" aria-labelledby="svc-title" data-deck>
+<section id="servicios" class="section section-tight svd" aria-labelledby="svc-title" data-deck>
+  <span class="ambient amb-svc" data-parallax="0.22" aria-hidden="true"></span>
   <div class="container-safe">
     <h2 id="svc-title" class="sr-only"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
-    <div class="svd__stage" role="region" aria-roledescription="carrusel" aria-label="Servicios">
+    <div class="svd__stage" role="region" aria-roledescription="carrusel" aria-label="Servicios" data-reveal="scale">
         <ol class="deck" data-deck-list>
           {services.map((s, i) => (
             <li class={`sv ${s.tone}`} style={`--i:${i}`} data-card={i} aria-roledescription="carta" aria-label={`${i + 1} de ${services.length}: ${s.title}`}>
@@ -54,13 +55,13 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
                     </div>
                   )}
                   {s.visual === 'shot' && (
-                    <div class="sv__collage">
+                    <div class="sv__collage" data-parallax="0.05">
                       <img src={`${P}${s.img2}-800.webp`} srcset={srcset(s.img2!)} sizes="(max-width: 850px) 70vw, 520px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-back" />
                       <img src={`${P}${s.img}-800.webp`} srcset={srcset(s.img!)} sizes="(max-width: 850px) 90vw, 660px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-front" />
                     </div>
                   )}
                   {s.visual === 'phone' && (
-                    <div class="sv__phones">
+                    <div class="sv__phones" data-parallax="0.05">
                       <img src={s.img2} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone is-b" />
                       <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone is-a" />
                     </div>
@@ -83,8 +84,8 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
           {services.map((s, i) => <button type="button" class:list={['svd__dot', i === 0 && 'is-on']} data-deck-go={i} aria-label={s.title} aria-current={i === 0 ? 'true' : undefined}></button>)}
         </div>
         <button type="button" class="svd__arrow" data-deck-next aria-label="Carta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+        <p class="svd__hint" aria-hidden="true"><span class="svd__hand"></span><span data-i18n="deckHint">Deslizá las cartas o tocá una de atrás</span></p>
       </div>
-      <p class="svd__hint" aria-hidden="true"><span class="svd__hand"></span><span data-i18n="deckHint">Deslizá las cartas o tocá una de atrás</span></p>
     </div>
   </div>
 </section>
@@ -95,7 +96,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
   .deck .sv { min-height: 520px; }
 
-  .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 28px; border: 1px solid #ffffff17; overflow: hidden;
+  .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--r-xl); border: 1px solid #ffffff17; overflow: hidden;
     box-shadow: 0 40px 80px -36px #000e; }
   .t-a .sv__card { background: linear-gradient(160deg, #12262c 0%, #0f1b22 55%, #0c141b 100%); }
   .t-b .sv__card { background: linear-gradient(160deg, #145a52 0%, #0f3a37 55%, #0c2627 100%); }
@@ -170,18 +171,22 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   @keyframes sys-toast { 0%, 40% { opacity: 0; transform: translateY(10px); } 46%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(10px); } }
   .sv__check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #3ddc8426; color: #3ddc84; font-size: 9px; font-weight: 800; }
 
+  .amb-svc { left: 30%; top: 0; width: min(80vw, 900px); }
+  /* La carta de adelante: borde que se ilumina al apuntarla. */
+  .is-deck .sv.is-front .sv__card { transition: box-shadow .3s, border-color .3s; }
+  @media (hover: hover) { .is-deck .sv.is-front:hover .sv__card { border-color: #2fb79a4d; box-shadow: 0 40px 80px -36px #000e, 0 0 0 1px #2fb79a26; } }
   /* ── Mazo táctil ── */
   .svd.is-deck { overflow-x: clip; }
   .is-deck .svd__stage { position: relative; }
   /* Las cartas de atrás asoman por arriba: se deja lugar para sus bordes. */
-  .is-deck .deck { --peek: 22px; position: relative; display: block; height: calc(min(560px, 64vh) + var(--peek) * 3); margin: 0 auto; }
-  .is-deck .sv { position: absolute; left: 0; right: 0; bottom: 0; height: min(560px, 64vh); min-height: 420px; z-index: var(--z, 1); transform-origin: 50% 0;
+  .is-deck .deck { --peek: 18px; position: relative; display: block; height: calc(min(540px, 62vh) + var(--peek) * 3); margin: 0 auto; }
+  .is-deck .sv { position: absolute; left: 0; right: 0; bottom: 0; height: min(540px, 62vh); min-height: 420px; z-index: var(--z, 1); transform-origin: 50% 0;
     transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; will-change: transform; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .is-deck .sv.is-drag { transition: none; cursor: grabbing; }
   .is-deck .sv.is-front { cursor: grab; }
   .is-deck .sv:not(.is-front) { cursor: pointer; }
   .is-deck .sv:not(.is-front):hover { --lift: -10px; }
-  .is-deck .svd__ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+  .is-deck .svd__ctrl { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
   .svd__arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #ffffff08; color: var(--text); cursor: pointer; transition: background-color .2s, border-color .2s; }
   .svd__arrow:hover { background: #ffffff14; border-color: #ffffff40; }
   .svd__arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -190,7 +195,9 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   .svd__dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 999px; background: #ffffff38; transition: width .25s, margin .25s, background-color .25s; }
   .svd__dot.is-on::before { width: 24px; margin-left: -12px; background: var(--accent); }
   .svd__arrow:focus-visible, .svd__dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
-  .is-deck .svd__hint { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--muted); transition: opacity .4s; }
+  /* La indicación va a la derecha de los controles (no suma una fila más). */
+  .is-deck .svd__hint { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); transition: opacity .4s; }
+  @media (max-width: 980px) { .is-deck .svd__hint { display: none; } }
   .svd.is-touched .svd__hint { opacity: 0; }
   .svd__hand { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ffffff59; position: relative; animation: svd-swipe 1.8s ease-in-out infinite; }
   @keyframes svd-swipe { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }

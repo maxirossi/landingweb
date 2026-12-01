@@ -11,7 +11,7 @@ const topics = [
 ---
 <section id="contacto" class="contact" aria-labelledby="ct-title">
   <div class="container-safe ct-grid">
-    <div>
+    <div data-reveal="left">
       <p class="eyebrow" data-i18n="contactEyebrow">06 / Conversemos</p>
       <h2 id="ct-title" class="display mt-3.5"><span class="dim ct-kicker" data-i18n="contactKicker">Hablemos —</span> <span data-i18n="contactTitle">¿Qué vamos a construir juntos?</span></h2>
       <p class="ct-lead" data-i18n="contactSubtitle">Contanos tu idea, aunque todavía no tengas todos los detalles definidos. Te respondemos con los próximos pasos.</p>
@@ -21,7 +21,7 @@ const topics = [
       </ul>
     </div>
 
-    <form id="contact-form" class="ct-form" data-contact-form="formulario" novalidate>
+    <form id="contact-form" class="ct-form" data-contact-form="formulario" novalidate data-reveal="right">
       <label for="contact-name"><span data-i18n="contactName">Nombre</span>
         <input type="text" id="contact-name" name="name" required autocomplete="name" placeholder="Tu nombre" data-i18n-placeholder="contactNamePlaceholder" />
       </label>
@@ -45,9 +45,9 @@ const topics = [
 
 <style>
   /* Cierre como tarjeta redondeada oscura, con el mismo estilo de formulario que el hero. */
-  .contact { background: var(--bg); padding: clamp(16px, 2.4vw, 28px) clamp(12px, 2vw, 24px); }
+  .contact { position: relative; background: var(--bg); padding: var(--frame); }
   .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(27px, 6vw, 70px); width: 100%; max-width: none;
-    padding: clamp(36px, 6vw, 80px) max(clamp(20px, 5vw, 64px), calc((100% - 1180px) / 2)); border-radius: clamp(20px, 2.6vw, 32px);
+    padding: clamp(36px, 6vw, 80px) var(--edge); border-radius: var(--r-xl);
     border: 1px solid var(--line); background: radial-gradient(60% 80% at 100% 0%, #2fb79a14 0%, transparent 70%), var(--surface); }
   .ct-kicker { display: block; font-weight: 500; }
   .ct-lead { margin-top: 18px; max-width: 440px; color: #c3ccd4; }
@@ -58,7 +58,7 @@ const topics = [
   .ct-line a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ct-form { display: grid; gap: 14px; align-content: start; }
   .ct-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 650; color: #d5dde3; }
-  .ct-form input, .ct-form textarea, .ct-form select { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid #3f4d5b; border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-weight: 400; }
+  .ct-form input, .ct-form textarea, .ct-form select { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid #3f4d5b; border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; font-weight: 400; }
   .ct-form select { color-scheme: dark; }
   .ct-form textarea { min-height: 110px; resize: vertical; }
   .ct-form ::placeholder { color: #8593a0; }

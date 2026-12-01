@@ -6,18 +6,19 @@ const steps = [
   { n: '04', k: 4, title: 'Evolucionar', desc: 'Medimos el uso real y mejoramos el producto a partir de los resultados.' },
 ];
 ---
-<section id="proceso" class="section process" aria-labelledby="pr-title">
+<section id="proceso" class="section process band--end" aria-labelledby="pr-title">
+  <span class="ambient amb-proc" data-parallax="0.18" aria-hidden="true"></span>
   <div class="container-safe">
     <div class="sectionhead">
-      <div>
+      <div data-reveal="up">
         <p class="eyebrow" data-i18n="processEyebrow">04 / Cómo trabajamos</p>
         <h2 id="pr-title" class="display mt-3.5" ><span data-i18n="processTitleA">De la idea</span> <span class="dim" data-i18n="processTitleB">a producción.</span></h2>
       </div>
-      <p data-i18n="processSubtitle">Un proceso claro, entregas concretas y evolución continua.</p>
+      <p data-reveal="up" style="--rd:1" data-i18n="processSubtitle">Un proceso claro, entregas concretas y evolución continua.</p>
     </div>
-    <ol class="steps">
+    <ol class="steps" data-reveal-stagger>
       {steps.map((s) => (
-        <li class="step">
+        <li class="step" data-reveal="up">
           <span class="num">{s.n}</span>
           <h3 class="step__title" data-i18n={`step${s.k}Title`}>{s.title}</h3>
           <p class="step__desc" data-i18n={`step${s.k}Desc`}>{s.desc}</p>
@@ -28,9 +29,14 @@ const steps = [
 </section>
 
 <style>
-  .process { background: #101820; border-block: 1px solid var(--line); }
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; }
   .step { position: relative; padding-top: 20px; border-top: 2px solid #384c55; }
+  /* La línea de cada paso se ilumina al apuntarlo. */
+  .step::after { content: ''; position: absolute; top: -2px; left: 0; width: 100%; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
+  .step:hover::after { transform: scaleX(1); }
+  .step__title { transition: transform .3s var(--ease-out), color .3s; }
+  .step:hover .step__title { transform: translateX(4px); color: #fff; }
+  .amb-proc { right: -20%; top: -10%; }
   .step::before { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
   .step__title { margin: 10px 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
   .step__desc { font-size: 14px; color: var(--muted); }
@@ -38,6 +44,7 @@ const steps = [
   @media (max-width: 480px) {
     .steps { grid-template-columns: 1fr; gap: 0; }
     .step { border-top: 0; border-left: 2px solid #384c55; padding: 0 0 26px 22px; }
+    .step::after { display: none; }
     .step::before { top: 2px; left: -6px; }
     .step__title { margin-top: 4px; font-size: 19px; }
   }

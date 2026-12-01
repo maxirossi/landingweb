@@ -318,3 +318,65 @@ test('sin flechas ↗, sin pastillas en el hero y sin el menta viejo', async ({ 
   const html = await page.content();
   expect(html.toLowerCase()).not.toContain('#79e4d6');
 });
+
+test.describe('uniformidad y scroll 2.0', () => {
+  test('header dinámico: se achica al bajar, vuelve al subir; barra de progreso proporcional', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+    const inner = page.locator('#navbar .navbar-inner');
+    const h0 = await inner.evaluate((el) => el.getBoundingClientRect().height);
+    await page.evaluate(() => scrollTo(0, 600));
+    await expect.poll(() => inner.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(h0 - 8);
+    await expect.poll(() => page.locator('[data-progress]').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)).toBeGreaterThan(0);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(() => inner.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(h0, 0);
+  });
+
+  test('vitrina: 9 productos reales con enlace; en PC avanza con el scroll y con las flechas, en celular es táctil', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+    const root = page.locator('#vitrina');
+    const cards = root.locator('[data-rail-card]');
+    await expect(cards).toHaveCount(9);
+    for (const href of await cards.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(href).toMatch(/^https:\/\//);
+    const now = root.locator('[data-rail-now]');
+    await expect(now).toHaveText('1');
+    if (!isMobile(page)) {
+      await expect(root).toHaveClass(/is-pinned/);
+      await page.evaluate(() => { const r = document.querySelector<HTMLElement>('[data-rail-runway]')!; const pin = r.firstElementChild as HTMLElement; scrollTo(0, r.getBoundingClientRect().top + scrollY + (r.offsetHeight - pin.offsetHeight) * .6); });
+      await expect.poll(async () => Number(await now.textContent())).toBeGreaterThan(3);
+      const before = Number(await now.textContent());
+      // clic directo: el clic de Playwright desplaza la página para mostrar el botón y movería el recorrido
+      await root.locator('[data-rail-next]').evaluate((b: HTMLButtonElement) => b.click());
+      await expect.poll(async () => Number(await now.textContent())).toBe(before + 1);
+    } else {
+      await expect(root).not.toHaveClass(/is-pinned/);
+      await root.locator('[data-rail-next]').click();
+      await expect(now).toHaveText('2');
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test('apariciones: el contenido aparece al llegar y nunca queda oculto', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+    const steps = page.locator('#proceso [data-reveal]');
+    expect(await steps.count()).toBeGreaterThan(3);
+    await page.locator('#proceso').scrollIntoViewIfNeeded();
+    await expect.poll(() => steps.last().evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  });
+});
+
+test.describe('reducir movimiento', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('todo visible y estático: sin secciones fijas ni apariciones', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    await expect(page.locator('.hero')).not.toHaveClass(/is-stack/);
+    await expect(page.locator('#vitrina')).not.toHaveClass(/is-pinned/);
+    const hidden = await page.locator('[data-reveal]').evaluateAll((els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
+    expect(hidden).toBe(0);
+    expect(errors).toEqual([]);
+  });
+});

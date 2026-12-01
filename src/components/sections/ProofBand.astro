@@ -109,7 +109,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     </div>
 
     <div class="proof__wall" data-proof-wall>
-      <div class="proof__tilt">
+      <div class="proof__tilt" data-parallax="0.06">
         {cols.map((col, c) => (
           <div class={`proof__col c${c}`}>
             <div class="proof__run">
@@ -132,10 +132,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 </section>
 
 <style>
-  .proof { padding: clamp(16px, 2.4vw, 28px) clamp(12px, 2vw, 24px) 0; background: var(--bg); }
+  .proof { position: relative; padding: var(--frame) var(--frame) 0; background: var(--bg); }
   .proof__card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: center; gap: clamp(24px, 4vw, 64px); min-height: clamp(560px, 46vw, 680px); padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) clamp(24px, 5vw, 80px);
-    border-radius: clamp(20px, 2.6vw, 32px); color: var(--text);
+    align-items: center; gap: clamp(24px, 4vw, 64px); min-height: clamp(560px, 46vw, 680px); padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) var(--edge);
+    border-radius: var(--r-xl); color: var(--text);
     background: radial-gradient(80% 90% at 85% 50%, #2fb79a17 0%, transparent 60%), linear-gradient(160deg, #121c25 0%, #0d151c 100%); }
   /* Borde fijo (el brillo que giraba repintaba la tarjeta entera en cada cuadro). */
   .proof__card::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; border: 1px solid #ffffff17; }
@@ -204,7 +204,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__steps { display: grid; gap: 10px; margin: 10px 0 0; padding: 0 6px 0 26px; }
   .proof__steps dt { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .proof__steps dd { margin: 2px 0 0; max-width: 470px; font-size: 14px; line-height: 1.55; color: #c3ccd4; }
-  .proof__inside { margin-top: 18px; padding: 14px 16px; border: 1px dashed #ffffff24; border-radius: 12px; background: #ffffff05; }
+  .proof__inside { margin-top: 18px; padding: 14px 16px; border: 1px dashed #ffffff24; border-radius: var(--r-md); background: #ffffff05; }
   .proof__inside p { font-size: 12px; font-weight: 650; letter-spacing: .04em; color: var(--muted); }
   .proof__inside ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
   .proof__inside li { position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.5; color: #aab6c1; }
@@ -259,13 +259,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__card.is-pre .proof__copy > * { opacity: 0; transform: translateY(24px); }
   .proof__copy > :nth-child(2) { transition-delay: .05s; } .proof__copy > :nth-child(3) { transition-delay: .1s; }
   .proof__copy > :nth-child(4) { transition-delay: .15s; } .proof__copy > :nth-child(5) { transition-delay: .2s; }
-  .proof__wall { transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
-  .proof__card.is-pre .proof__wall { opacity: 0; transform: translateX(60px) scale(.96); }
+  /* La tarjeta y la pared se acomodan con el scroll (ver script): sin transición propia. */
+  .proof__card { transform-origin: 50% 0; will-change: transform; }
 
   @media (max-width: 960px) {
-    .proof__card { grid-template-columns: 1fr; padding: 40px 22px 0; min-height: 0; }
+    .proof__card { grid-template-columns: 1fr; padding: 40px var(--gutter) 0; min-height: 0; }
     .proof__copy { max-width: none; }
-    .proof__wall { min-height: 380px; margin: 0 -22px; }
+    .proof__wall { min-height: 380px; margin: 0 calc(-1 * var(--gutter)); }
     .proof__wall::before { background: linear-gradient(180deg, #0f1820 0%, #0f182000 18%, #0e161d00 80%, #0e161d 100%); }
     .proof__wall::after { display: none; }
     .proof__tilt { inset: -40% -30% -40% -10%; }
@@ -282,13 +282,29 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     .proof__run, .proof__mascot, .proof__dot::after, .proof__pulse::after { animation: none; }
     .proof__bubble { animation: none; }
     .proof__panel, .proof__plus, .proof__plus::after { transition: none; }
-    .proof__card.is-pre .proof__copy > *, .proof__card.is-pre .proof__wall { opacity: 1; transform: none; }
+    .proof__card.is-pre .proof__copy > * { opacity: 1; transform: none; }
     .proof__btn:hover { transform: none; }
   }
 </style>
 
 <script>
+  import { onScroll, clamp, reducedMotion, isCompact } from '../../scripts/scrollFx';
   const card = document.querySelector<HTMLElement>('[data-proof]');
+  // Expansión ligada al scroll: mientras sube sobre el hero, la tarjeta pasa de 94 % a 100 % y
+  // la pared de capturas se corre desde la derecha y sube a su lugar. En celular, más sutil.
+  if (card && !reducedMotion()) {
+    const wall = card.querySelector<HTMLElement>('.proof__wall');
+    onScroll(({ vh }) => {
+      const top = card.getBoundingClientRect().top;
+      const p = clamp((vh - top) / (vh * .85));
+      const small = isCompact();
+      const s0 = small ? .97 : .94;
+      return () => {
+        card.style.transform = p >= 1 ? '' : `scale(${(s0 + (1 - s0) * p).toFixed(4)})`;
+        if (wall) wall.style.translate = p >= 1 ? '' : `${((1 - p) * (small ? 0 : 90)).toFixed(1)}px ${((1 - p) * 40).toFixed(1)}px`;
+      };
+    });
+  }
   if (card) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const num = card.querySelector<HTMLElement>('[data-proof-num]');

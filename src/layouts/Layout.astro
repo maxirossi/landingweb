@@ -26,6 +26,8 @@ const ogImage = new URL('/og/og-home.png', Astro.site).href;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#030712" />
   <meta name="color-scheme" content="dark" />
+  <!-- Marca que el JS está activo antes de pintar (las apariciones solo ocultan con JS). -->
+  <script is:inline>document.documentElement.classList.add('js');</script>
   <meta name="robots" content="index, follow" />
 
   <title>{title}</title>
@@ -127,25 +129,10 @@ const ogImage = new URL('/og/og-home.png', Astro.site).href;
         });
       });
 
-      // Scroll reveal
-      const els = document.querySelectorAll('[data-reveal]');
-      if (!('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('is-visible'));
-        return;
-      }
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: '0px 0px -10% 0px' }
-      );
-      els.forEach((el) => io.observe(el));
     })();
+  </script>
+  <script>
+    import '../scripts/fx';
   </script>
 </body>
 </html>

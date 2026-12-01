@@ -21,7 +21,7 @@ import { servicios, recursos, nosotros } from '../config/nav';
       <a class="dnav__link" href={nosotros.href} data-i18n={nosotros.key}>{nosotros.label}</a>
     </nav>
 
-    <div class="flex items-center gap-3">
+    <div class="hdr-tools flex items-center gap-3">
       <!-- Language Switcher -->
       <div class="hidden sm:flex items-center gap-1 rounded-md border border-ink-line p-1 text-ink-muted" role="group" aria-label="Idioma">
         <Icon name="globe" class="w-4 h-4 mx-1" />
@@ -95,6 +95,8 @@ import { servicios, recursos, nosotros } from '../config/nav';
       </div>
     </div>
   </nav>
+  <!-- Barra de progreso de lectura (no tapa el header: va sobre su borde inferior). -->
+  <div class="hdr-progress" aria-hidden="true"><span data-progress></span></div>
 </header>
 <noscript><style>.dnav__trigger{display:none!important}.dnav__nojs{display:inline-flex!important}</style></noscript>
 
@@ -165,17 +167,25 @@ import { servicios, recursos, nosotros } from '../config/nav';
     window.matchMedia('(min-width: 1024px)').addEventListener('change', () => closeMega());
   }
 
+  // Header dinámico: con los primeros ~140 px de scroll se achica de forma progresiva (alto,
+  // logo y botones), gana opacidad y queda fijo. Al volver arriba recupera su tamaño.
+  // Barra de progreso: proporcional al avance por la página. Todo en el controlador único.
+  import { onScroll, clamp } from '../scripts/scrollFx';
   const navbar = document.getElementById('navbar');
+  const bar = navbar?.querySelector<HTMLElement>('[data-progress]');
   if (navbar) {
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          navbar.classList.toggle('is-scrolled', window.scrollY > 32);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }, { passive: true });
+    let maxScroll = 1, lastHp = -1, lastSp = -1;
+    const measureMax = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); };
+    measureMax();
+    new ResizeObserver(measureMax).observe(document.body);
+    window.addEventListener('resize', measureMax);
+    onScroll(({ y }) => {
+      const hp = Math.round(clamp(y / 140) * 100) / 100;
+      const sp = Math.round(clamp(y / maxScroll) * 1000) / 1000;
+      return () => {
+        if (hp !== lastHp) { lastHp = hp; navbar.style.setProperty('--hp', String(hp)); navbar.classList.toggle('is-scrolled', hp > 0); }
+        if (bar && sp !== lastSp) { lastSp = sp; bar.style.transform = `scaleX(${sp})`; }
+      };
+    });
   }
 </script>
