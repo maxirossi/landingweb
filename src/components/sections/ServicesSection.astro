@@ -62,8 +62,8 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
                   )}
                   {s.visual === 'phone' && (
                     <div class="sv__phones" data-parallax="0.05">
-                      <img src={s.img2} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone is-b" />
-                      <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone is-a" />
+                      <div class="sv__phone is-b"><img src={s.img2} alt="" width="432" height="960" loading="lazy" decoding="async" /></div>
+                      <div class="sv__phone is-a"><img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" /></div>
                     </div>
                   )}
                   {s.example && <span class="sv__example"><span data-i18n="svcExample">Ejemplo real:</span> {s.example}</span>}
@@ -98,49 +98,57 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
 
   .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--r-xl); border: 1px solid #ffffff17; overflow: hidden;
     box-shadow: 0 40px 80px -36px #000e; }
-  .t-a .sv__card { background: linear-gradient(160deg, #12262c 0%, #0f1b22 55%, #0c141b 100%); }
-  .t-b .sv__card { background: linear-gradient(160deg, #145a52 0%, #0f3a37 55%, #0c2627 100%); }
-  .t-c .sv__card { background: linear-gradient(160deg, #26306a 0%, #1a2242 55%, #10161f 100%); }
-  .t-d .sv__card { background: linear-gradient(160deg, #1b6249 0%, #123d33 55%, #0e1d1a 100%); }
+  .t-a .sv__card { background: linear-gradient(160deg, #13272d 0%, #0f1b22 60%, #0c141b 100%); }
+  .t-b .sv__card { background: linear-gradient(160deg, #135048 0%, #0f3633 60%, #0c2425 100%); }
+  .t-c .sv__card { background: linear-gradient(160deg, #232c62 0%, #19203f 60%, #10161f 100%); }
+  .t-d .sv__card { background: linear-gradient(160deg, #18583f 0%, #113a30 60%, #0e1d1a 100%); }
   /* Sombra que oscurece las cartas de atrás del mazo (solo opacidad: barato de animar). */
   .sv__card::after { content: ''; position: absolute; inset: 0; background: #070b0f; opacity: var(--shade, 0); pointer-events: none; border-radius: inherit; transition: opacity .35s; }
 
-  /* La imagen manda: ocupa la mayor parte de la carta. */
-  .sv__visual { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px) 0; overflow: hidden; pointer-events: none; }
-  /* Dos capturas superpuestas: una atrás inclinada y la principal adelante, enteras (sin recorte). */
-  .sv__collage { position: relative; width: 100%; height: 100%; }
-  .sv__shot { position: absolute; height: auto; border-radius: 12px; outline: 1px solid #ffffff1f; box-shadow: 0 30px 60px -20px #000e; user-select: none; -webkit-user-drag: none; }
-  .sv__shot.is-back { width: 70%; right: 0; top: 8%; transform: rotate(5deg); opacity: .9; }
-  .sv__shot.is-front { width: 88%; left: 0; bottom: 6%; transform: rotate(-2deg); }
-  /* Dos apps reales en celular, una al lado de la otra. */
-  .sv__phones { position: relative; width: 100%; height: 100%; }
-  .sv__phone { position: absolute; top: 12%; height: 100%; width: auto; border-radius: 26px; outline: 1px solid #ffffff1f; box-shadow: 0 24px 50px -18px #000d; user-select: none; -webkit-user-drag: none; }
-  .sv__phone.is-a { left: 50%; transform: translateX(-96%) rotate(-5deg); }
-  .sv__phone.is-b { left: 50%; transform: translateX(-4%) translateY(6%) rotate(5deg); }
-  .sv__example { position: absolute; left: 16px; top: 16px; padding: 4px 11px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
+  /* Escenario: un marco interno igual en las cuatro cartas, donde va la imagen. Es un
+     contenedor de tamaño (cqw/cqh): todo lo de adentro se dimensiona con él y nunca se corta. */
+  .sv__visual { position: relative; flex: 1 1 auto; min-height: 0; margin: 12px 12px 0; border-radius: calc(var(--r-xl) - 10px); overflow: hidden; pointer-events: none;
+    container-type: size; border: 1px solid #ffffff12;
+    background: radial-gradient(90% 80% at 50% 110%, #2fb79a26, transparent 70%), radial-gradient(#ffffff0f 1px, transparent 1.3px) 0 0 / 18px 18px, #0b1016b3; }
+  .sv__example { position: absolute; z-index: 3; left: 12px; top: 12px; padding: 4px 11px; border-radius: 999px; background: #0b1016d9; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
 
-  .sv__copy { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 22px 22px; }
+  /* Web e IA: dos capturas enteras. La principal adelante abajo a la izquierda, la otra atrás
+     arriba a la derecha. Ancho limitado por el alto del escenario (16:10) para que entren. */
+  .sv__collage { position: absolute; inset: 0; --w: min(80cqw, 118cqh); }
+  .sv__shot { position: absolute; width: var(--w); height: auto; border-radius: 10px; outline: 1px solid #ffffff24; box-shadow: 0 24px 50px -18px #000e; user-select: none; -webkit-user-drag: none; }
+  .sv__shot.is-front { left: 50%; top: 50%; translate: -56% -36%; }
+  .sv__shot.is-back { width: calc(var(--w) * .78); left: 50%; top: 50%; translate: -32% -78%; opacity: .85; filter: saturate(.85); }
+
+  /* Apps: dos celulares derechos con marco fino (sin cámara ni botones falsos: la captura ya
+     trae su barra de estado). Alto limitado por el escenario. */
+  .sv__phones { position: absolute; inset: 0; --h: min(84cqh, 88cqw); }
+  .sv__phone { position: absolute; top: 50%; left: 50%; height: var(--h); aspect-ratio: 432 / 960; padding: calc(var(--h) * .014);
+    border-radius: calc(var(--h) * .075); background: #07090c; box-shadow: 0 0 0 1px #ffffff2b, 0 30px 60px -20px #000; }
+  .sv__phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: calc(var(--h) * .062); user-select: none; -webkit-user-drag: none; }
+  .sv__phone.is-a { z-index: 2; translate: -100% -50%; rotate: -3deg; }
+  .sv__phone.is-b { z-index: 1; translate: 2% -46%; rotate: 3deg; scale: .96; }
+
+  .sv__copy { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 22px 22px; }
   .sv__num { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--accent); }
-  .sv__title { font-size: clamp(26px, 3vw, 44px); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; color: var(--text); text-wrap: balance; }
+  .sv__title { font-size: clamp(26px, 3vw, 44px); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; color: var(--text); text-wrap: balance; }
   .sv__desc { font-size: 14.5px; line-height: 1.55; color: #b9c4cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .sv__link { display: inline-flex; align-items: center; min-height: 46px; margin-top: 6px; padding: 0 20px; border-radius: 999px; white-space: nowrap;
     border: 1px solid #ffffff4d; font-size: 14px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s; }
   .sv__link:hover { background: #ffffff14; border-color: #ffffff80; }
   .sv__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  /* PC y tablet ancha: cartas horizontales, imagen a la izquierda y texto a la derecha. */
+  /* PC y tablet ancha: escenario a la izquierda (60 %), texto a la derecha centrado. */
   @media (min-width: 851px) {
     .sv__card { flex-direction: row; }
-    .sv__visual { flex: 1.5 1 0; padding: clamp(24px, 3vw, 40px) 0 clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px); }
-    .sv__copy { flex: 1 1 0; justify-content: center; gap: 12px; padding: clamp(28px, 3.4vw, 52px); }
-    .sv__desc { font-size: 16px; }
-    .sv__shot.is-front { bottom: 8%; }
-    .sv__phone { top: 6%; height: 108%; }
-    .sys { border-radius: 12px; border-bottom: 1px solid #ffffff1f; }
+    .sv__visual { flex: 1.5 1 0; margin: 14px 0 14px 14px; }
+    .sv__copy { flex: 1 1 0; justify-content: center; gap: 14px; padding: clamp(28px, 3.6vw, 56px); }
+    .sv__title { font-size: clamp(32px, 3.2vw, 46px); }
+    .sv__desc { font-size: 16px; -webkit-line-clamp: 4; max-width: 34ch; }
+    .sv__link { margin-top: 10px; }
   }
 
   /* ── Panel de sistema a medida (solo transform y opacidad en las animaciones). ── */
-  .sys { position: relative; width: 100%; height: 100%; align-self: end; font-size: clamp(10.5px, 1vw, 13.5px) !important; display: flex; flex-direction: column; border-radius: 12px 12px 0 0; border: 1px solid #ffffff1f; border-bottom: 0;
+  .sys { position: absolute; inset: 0; width: 100%; height: 100%; font-size: clamp(10.5px, 1vw, 13.5px) !important; display: flex; flex-direction: column; border-radius: inherit; border: 0;
     background: #0b1016; box-shadow: 0 -10px 40px -10px #000c; overflow: hidden; font-size: 11px; color: #c7d1d8; }
   .sys__bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-bottom: 1px solid #ffffff14; background: #111921; }
   .sys__bar i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff26; }
@@ -181,6 +189,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   .is-deck .deck.is-hinting .sv:nth-child(2) { animation-delay: .08s; } .is-deck .deck.is-hinting .sv:nth-child(3) { animation-delay: .16s; } .is-deck .deck.is-hinting .sv:nth-child(4) { animation-delay: .24s; }
   /* ── Mazo táctil ── */
   .is-deck .svd__stage { position: relative; }
+  .svd.is-deck { padding-top: calc(var(--header-h) + 10px); }
   /* Las cartas de atrás asoman por arriba: se deja lugar para sus bordes. */
   .is-deck .deck { --peek: 18px; position: relative; display: block; height: calc(min(540px, 62vh) + var(--peek) * 3); margin: 0 auto; }
   .is-deck .sv { position: absolute; left: 0; right: 0; bottom: 0; height: min(540px, 62vh); min-height: 420px; z-index: var(--z, 1); transform-origin: 50% 0;
@@ -208,14 +217,14 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   @media (max-width: 850px) {
     .is-deck .deck { --peek: 16px; height: calc(min(560px, 72svh) + var(--peek) * 3); }
     .is-deck .sv { height: min(560px, 72svh); min-height: 460px; }
-    .sv__visual { padding: 16px 16px 0; }
+    .sv__visual { margin: 10px 10px 0; }
     .sv__copy { padding: 16px 18px 18px; }
     .sv__title { font-size: 26px; }
     .sv__desc { font-size: 14px; -webkit-line-clamp: 2; }
-    .sv__collage { height: auto; aspect-ratio: 1; align-self: center; }
-    .sv__phone { height: auto; width: 48%; top: 14%; border-radius: 20px; }
-    .sv__shot.is-back { top: 2%; width: 80%; }
-    .sv__shot.is-front { bottom: 2%; width: 100%; }
+    /* En celular el escenario es más alto que ancho: capturas más anchas. */
+    .sv__collage { --w: min(90cqw, 140cqh); }
+    .sv__shot.is-front { translate: -52% -22%; }
+    .sv__shot.is-back { translate: -40% -72%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sys__chart i, .sys__run, .sys__toast, .svd__hand { animation: none; }
