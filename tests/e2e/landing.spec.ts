@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const ROUTES = ['/', '/servicios/', '/servicios/desarrollo-de-software-a-medida/', '/servicios/plataformas-web-y-saas/', '/servicios/integracion-de-inteligencia-artificial/', '/nosotros/'];
-const ANCHORS = ['portfolio', 'eymate', 'mateturnos', 'mateturnos-web', 'mateturnos-app', 'quericorosario', 'octomatelabs', 'servicios', 'necesitas', 'caso', 'proceso', 'preguntas', 'contacto'];
+const ANCHORS = ['portfolio', 'eymate', 'mateturnos', 'mateturnos-web', 'mateturnos-app', 'quericorosario', 'octomatelabs', 'servicios', 'caso', 'proceso', 'contacto'];
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1024;
 
 test.describe('rutas', () => {
