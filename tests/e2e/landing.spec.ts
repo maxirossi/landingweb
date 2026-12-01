@@ -34,7 +34,7 @@ test('enlaces externos abren en pestaña nueva con rel noopener y apuntan a los 
   const set = new Set(hrefs.map(([h]) => h));
   for (const h of ['https://eymate.site/', 'https://mateturnos.site/', 'https://play.google.com/store/apps/details?id=site.mateturnos.app', 'https://quericorosario.com/', 'https://octomatelabs.site/']) expect(set.has(h), h).toBe(true);
   await expect(page.locator('a[href="https://desarrolloappsrosario.com/"]').first()).toBeAttached();
-  await expect(page.locator('a[href^="mailto:contactomatelabs@gmail.com"]').first()).toBeAttached();
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0); // sin email público: contacto por formulario y WhatsApp
   await expect(page.locator('a[href^="https://wa.me/5493417443288"]').first()).toBeAttached();
   await expect(page.locator('a[href*="matelabs.com.ar"]')).toHaveCount(0);
   await expect(page.locator('a[href*="instagram.com"]')).toHaveCount(0);

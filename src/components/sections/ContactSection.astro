@@ -1,6 +1,6 @@
 ---
 import BrandIcon from '../BrandIcon.astro';
-import { CONTACT_EMAIL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
+import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
 import Icon from '../Icon.astro';
 const topics = [
   ['Software a medida', 'ctTopic1', 'Software a medida'],
@@ -18,7 +18,6 @@ const topics = [
       <ul class="ct-direct">
         <li><a href={`${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`} target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-lg"><Icon name="whatsapp" class="w-5 h-5" /><span data-i18n="ctaWa">Escribir por WhatsApp</span></a></li>
         <li class="ct-line"><BrandIcon name="whatsapp" color class="w-4 h-4" /><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{WHATSAPP_DISPLAY}</a></li>
-        <li class="ct-line"><BrandIcon name="gmail" color class="w-4 h-4" /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
       </ul>
     </div>
 
