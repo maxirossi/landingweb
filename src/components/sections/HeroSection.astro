@@ -114,10 +114,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .caps { overflow: hidden; border-bottom: 1px solid var(--line); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .caps__track { display: flex; width: max-content; animation: caps-run 45s linear infinite; }
   .caps:hover .caps__track { animation-play-state: paused; }
-  .caps__list { display: flex; flex: none; gap: 0; margin: 0; padding: 22px 0; list-style: none; }
-  .caps__list li { display: flex; align-items: center; gap: 28px; padding-right: 28px; white-space: nowrap; font-size: clamp(15px, 1.4vw, 19px); font-weight: 600; letter-spacing: -.02em; color: #c3ccd4; }
+  .caps__list { display: flex; flex: none; gap: 0; margin: 0; padding: 16px 0; list-style: none; }
+  .caps__list li { display: flex; align-items: center; gap: 22px; padding-right: 22px; white-space: nowrap; font-size: clamp(13px, 1vw, 15px); font-weight: 600; letter-spacing: -.02em; color: #c3ccd4; }
   .caps__it { display: inline-flex; align-items: center; gap: 8px; }
-  :global(.caps__bi) { width: 18px; height: 18px; flex: none; }
+  :global(.caps__bi) { width: 15px; height: 15px; flex: none; }
   .caps__list li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   @keyframes caps-run { to { transform: translateX(-50%); } }
 
