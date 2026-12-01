@@ -75,11 +75,11 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   /* Overlay: oscuro y parejo en las franjas; en la abierta deja ver la imagen y oscurece abajo para leer. */
   .xp__shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .7s;
     background: linear-gradient(180deg, #05080be6 0%, #05080b80 22%, #05080b66 55%, #05080bf2 100%); }
-  .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b40 0%, #05080b00 30%, #05080bb3 calc(100% - var(--text-h, 226px) - 10px), #070b0f calc(100% - var(--text-h, 226px) + 30px)); }
+  .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b40 0%, #05080b00 30%, #05080bb3 calc(100% - var(--text-h, 150px) - 10px), #070b0f calc(100% - var(--text-h, 150px) + 30px)); }
   /* Captura dentro de una ventana estilo Safari (luces y barra con la dirección a la izquierda).
      El escenario es un contenedor de tamaño: la ventana usa todo el ancho posible sin pasarse
      del alto, mantiene la proporción 16:10 y nunca se recorta. */
-  .xp__stage { position: absolute; z-index: 0; left: 18px; right: 18px; top: 50px; bottom: calc(var(--text-h, 226px) + 16px); container-type: size; pointer-events: none;
+  .xp__stage { position: absolute; z-index: 0; left: 14px; right: 14px; top: 44px; bottom: calc(var(--text-h, 150px) + 8px); container-type: size; pointer-events: none;
     display: grid; place-items: center; opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .3s, transform .3s; }
   .xp__item.is-open .xp__stage { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .75s var(--ease) .22s; }
   .xp__browser { --bar: 30px; width: min(100cqw, (100cqh - var(--bar)) * 1.6); border-radius: 11px; overflow: hidden; background: #f3f4f6;
@@ -126,7 +126,9 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
 
   /* Contenido: ancho fijo para que no se reacomode mientras la tarjeta crece; aparece escalonado. */
   .xp__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none; }
-  .xp__inner { width: min(600px, 56vw); padding: 0 24px 22px; display: grid; gap: 10px; }
+  /* Texto compacto en dos columnas: etiqueta, título y descripción a la izquierda; botón a la derecha. */
+  .xp__inner { width: min(720px, 52vw); padding: 0 22px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'tag cta' 'title cta' 'desc cta'; align-items: end; column-gap: 20px; row-gap: 4px; }
+  .xp__tag { grid-area: tag; } .xp__title { grid-area: title; } .xp__desc { grid-area: desc; } .xp__cta { grid-area: cta; }
   .xp__inner > * { opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
   .xp__item.is-open .xp__body { pointer-events: auto; }
   .xp__item.is-open .xp__inner > * { opacity: 1; transform: none; transition: opacity .55s ease, transform .6s var(--ease); }
@@ -134,18 +136,18 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   .xp__item.is-open .xp__inner > :nth-child(2) { transition-delay: .4s; }
   .xp__item.is-open .xp__inner > :nth-child(3) { transition-delay: .48s; }
   .xp__item.is-open .xp__inner > :nth-child(4) { transition-delay: .56s; }
-  .xp__tag { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-  .xp__desc { max-width: 40ch; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.5; color: #dfe6ea; }
-  .xp__title { display: flex; align-items: center; gap: 12px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 700; letter-spacing: -.03em; color: var(--text); }
-  .xp__ticon { display: grid; place-items: center; flex: none; width: 26px; height: 26px; color: var(--accent); }
-  .xp__ticon :global(svg) { width: 26px; height: 26px; }
-  .xp__cta { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0 20px; border-radius: 999px;
+  .xp__tag { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .xp__desc { max-width: 52ch; font-size: 14px; line-height: 1.5; color: #c9d2d8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .xp__title { display: flex; align-items: center; gap: 9px; font-size: clamp(18px, 1.4vw, 21px); font-weight: 700; letter-spacing: -.03em; color: var(--text); }
+  .xp__ticon { display: grid; place-items: center; flex: none; width: 20px; height: 20px; color: var(--accent); }
+  .xp__ticon :global(svg) { width: 20px; height: 20px; }
+  .xp__cta { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 0; padding: 0 18px; border-radius: 999px; white-space: nowrap;
     border: 1px solid #ffffff59; background: #0b101699; font-size: 14px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s; }
   .xp__cta:hover { background: #ffffff1a; border-color: #ffffffa6; }
   .xp__cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* Tablet: menos alto y franjas un poco más anchas. */
-  @media (max-width: 1100px) { .xp { --h: clamp(420px, 58vh, 540px); --gap: 10px; } .xp__item.is-open { flex-grow: 4.6; } .xp__inner { width: min(480px, 56vw); } }
+  @media (max-width: 1100px) { .xp { --h: clamp(420px, 58vh, 540px); --gap: 10px; } .xp__item.is-open { flex-grow: 4.6; } .xp__inner { width: min(560px, 60vw); } }
 
   /* Celular: acordeón vertical. Franjas horizontales de 76 px con número, título e ícono; la
      abierta muestra imagen, descripción y botón. */
@@ -153,7 +155,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
     .xp { flex-direction: column; height: auto; --gap: 10px; }
     .xp__item { flex: none; height: 76px; transition: height var(--dur) var(--ease), border-color .4s; }
     .xp__item.is-open { height: 520px; }
-    .xp { --text-h: 218px; }
+    .xp { --text-h: 168px; }
     .xp__stage { left: 10px; right: 10px; top: 46px; }
     .xp__browser { --bar: 24px; border-radius: 9px; }
     .xp__bar { gap: 10px; padding: 0 9px; }
@@ -166,8 +168,8 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
       font-size: 17px; font-weight: 700; letter-spacing: -.02em; transition: opacity .3s; }
     .xp__item.is-open .xp__label { opacity: 0; }
     .xp__icon { left: auto; right: 18px; bottom: auto; top: 50%; translate: 0 -50%; }
-    .xp__inner { width: auto; padding: 0 18px 18px; }
-    .xp__desc { font-size: 15px; }
+    .xp__inner { width: auto; padding: 0 16px 16px; grid-template-columns: 1fr; grid-template-areas: 'tag' 'title' 'desc' 'cta'; }
+    .xp__cta { justify-self: start; margin-top: 8px; }
     .xp__vtitle { display: none; }
     /* Abierta: la captura arriba y el texto sobre fondo oscuro abajo. */
     .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b66 0%, #05080b00 20%, #05080bcc calc(100% - var(--text-h) - 6px), #070b0f calc(100% - var(--text-h) + 24px)); }
