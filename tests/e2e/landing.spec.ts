@@ -262,32 +262,42 @@ test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
 });
 
-test('servicios como mazo: al bajar, la carta de arriba se va al costado y aparece la siguiente', async ({ page }) => {
+test('servicios como mazo táctil: se arrastra, se toca una de atrás y se elige con los puntos', async ({ page }) => {
   await page.goto('/');
   const root = page.locator('#servicios');
   await expect(root).toHaveClass(/is-deck/);
   const cards = root.locator('.sv');
   await expect(cards).toHaveCount(4);
   await expect(root.locator('.sys')).toHaveCount(1); // panel de sistema a medida (ya no el diagrama de API)
-  await expect(root.locator('.sv__flow')).toHaveCount(0);
-  const goTo = (f: number) => page.evaluate((f) => {
-    const r = document.querySelector<HTMLElement>('.svd__runway')!; const pin = document.querySelector<HTMLElement>('.svd__pin')!;
-    const top = parseFloat(getComputedStyle(pin).top) || 0;
-    scrollTo(0, r.getBoundingClientRect().top + scrollY - top + f * (r.offsetHeight - pin.offsetHeight) + 1);
-  }, f);
-  await goTo(0);
-  await expect(root.locator('[data-deck-now]')).toHaveText('1');
-  await expect(cards.nth(1)).toHaveAttribute('inert', '');
-  await goTo(1 / 3);
-  await expect(root.locator('[data-deck-now]')).toHaveText('2');
-  await expect.poll(() => cards.nth(0).evaluate((el) => el.getBoundingClientRect().left)).toBeGreaterThan(page.viewportSize()!.width * .9);
-  await expect(cards.nth(1)).not.toHaveAttribute('inert', '');
-  await goTo(2 / 3);
-  await expect(root.locator('[data-deck-now]')).toHaveText('3');
-  // las cartas se van alternando: la primera a la derecha, la segunda a la izquierda
-  await expect.poll(() => cards.nth(1).evaluate((el) => el.getBoundingClientRect().right)).toBeLessThan(page.viewportSize()!.width * .1);
-  await goTo(1);
-  await expect(root.locator('[data-deck-now]')).toHaveText('4');
+  const front = () => root.locator('.sv.is-front').getAttribute('data-card');
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#servicios .deck')!.scrollIntoView({ block: 'center' }); });
+  await expect.poll(front).toBe('0');
+  // arrastrar la de adelante hacia la izquierda: sale y queda la siguiente
+  const bx = (await root.locator('.sv.is-front').boundingBox())!;
+  const x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (let i = 1; i <= 15; i++) await page.mouse.move(x - i * 30, y);
+  await page.mouse.up();
+  await expect.poll(front).toBe('1');
+  await expect(page).toHaveURL(/\/$/); // arrastrar no abre el enlace de la carta
+  // un arrastre corto vuelve a su lugar
+  // (lento: un movimiento corto pero rápido cuenta como tirón y la hace salir igual)
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (let i = 1; i <= 6; i++) { await page.mouse.move(x + i * 6, y); await page.waitForTimeout(40); }
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  await expect.poll(front).toBe('1');
+  // tocar el borde de la carta de más atrás la trae al frente
+  const back = await page.evaluate(() => { const cs = [...document.querySelectorAll<HTMLElement>('#servicios .sv')]; const z = cs.map((c) => +getComputedStyle(c).zIndex); const i = z.indexOf(Math.min(...z)); const r = cs[i].getBoundingClientRect(); return { i: String(i), x: r.x + r.width / 2, y: r.y + 5 }; });
+  await page.waitForTimeout(500);
+  await page.mouse.click(back.x, back.y);
+  await expect.poll(front).toBe(back.i);
+  // puntos y flecha
+  await root.locator('[data-deck-go="3"]').click();
+  await expect.poll(front).toBe('3');
+  await expect(root.locator('[data-deck-go="3"]')).toHaveAttribute('aria-current', 'true');
+  await root.locator('[data-deck-next]').click();
+  await expect.poll(front).toBe('0');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

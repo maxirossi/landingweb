@@ -1,7 +1,9 @@
 ---
-// Servicios como un mazo de cartas grandes y muy visuales (imagen + título + una línea): la sección
-// queda fija mientras se baja y cada carta se va hacia el costado y deja ver la siguiente (en PC,
-// tablet y celular). Así los cuatro servicios ocupan una sola pantalla. Sin JS o con «reducir movimiento» se ven como grilla.
+// Servicios como un mazo de cartas táctil y muy visual (imagen + título + una línea). En PC las
+// cartas son horizontales y aprovechan el ancho; en celular, verticales. La de adelante se arrastra
+// (dedo o mouse) y al soltarla sale volando hacia ese lado y pasa al fondo; las de atrás asoman el
+// borde de arriba y, al tocarlo, esa carta viene al frente. También con puntos y con las flechas
+// del teclado. Sin JS se ven como grilla.
 // La primera muestra un panel de sistema a medida que se mueve solo; la cuarta lleva a Apps Rosario.
 type Svc = { num: string; k: string; href: string; external?: boolean; title: string; desc: string; cta: string; ctaKey: string;
   visual: 'system' | 'shot' | 'phone'; img?: string; img2?: string; example?: string; tone: string };
@@ -22,15 +24,13 @@ const P = '/images/portfolio/';
 const srcset = (n: string) => `${P}${n}-800.webp 800w, ${P}${n}.webp 1600w`;
 const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 'Desc' ? 'svcAppsText' : `svcApps${part}`) : `${s.k}${part}`);
 ---
-<section id="servicios" class="section svd" aria-labelledby="svc-title" data-deck style={`--n:${services.length}`}>
-  <div class="container-safe svd__runway">
-    <div class="svd__pin">
-      <h2 id="svc-title" class="sr-only"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
-
-      <div class="svd__stage">
-        <ol class="deck">
+<section id="servicios" class="section svd" aria-labelledby="svc-title" data-deck>
+  <div class="container-safe">
+    <h2 id="svc-title" class="sr-only"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
+    <div class="svd__stage" role="region" aria-roledescription="carrusel" aria-label="Servicios">
+        <ol class="deck" data-deck-list>
           {services.map((s, i) => (
-            <li class={`sv ${s.tone}`} style={`--i:${i}`}>
+            <li class={`sv ${s.tone}`} style={`--i:${i}`} data-card={i} aria-roledescription="carta" aria-label={`${i + 1} de ${services.length}: ${s.title}`}>
               <article class="sv__card">
                 <div class="sv__visual" aria-hidden="true">
                   {s.visual === 'system' && (
@@ -55,8 +55,8 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
                   )}
                   {s.visual === 'shot' && (
                     <div class="sv__collage">
-                      <img src={`${P}${s.img2}-800.webp`} srcset={srcset(s.img2!)} sizes="(max-width: 850px) 70vw, 420px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-back" />
-                      <img src={`${P}${s.img}-800.webp`} srcset={srcset(s.img!)} sizes="(max-width: 850px) 90vw, 560px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-front" />
+                      <img src={`${P}${s.img2}-800.webp`} srcset={srcset(s.img2!)} sizes="(max-width: 850px) 70vw, 520px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-back" />
+                      <img src={`${P}${s.img}-800.webp`} srcset={srcset(s.img!)} sizes="(max-width: 850px) 90vw, 660px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-front" />
                     </div>
                   )}
                   {s.visual === 'phone' && (
@@ -77,49 +77,66 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
             </li>
           ))}
         </ol>
-        <p class="svd__count" aria-hidden="true"><b data-deck-now>1</b> <span data-i18n="deckOf">de</span> {services.length}</p>
+      <div class="svd__ctrl">
+        <button type="button" class="svd__arrow" data-deck-prev aria-label="Carta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <div class="svd__dots">
+          {services.map((s, i) => <button type="button" class:list={['svd__dot', i === 0 && 'is-on']} data-deck-go={i} aria-label={s.title} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+        <button type="button" class="svd__arrow" data-deck-next aria-label="Carta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
       </div>
+      <p class="svd__hint" aria-hidden="true"><span class="svd__hand"></span><span data-i18n="deckHint">Deslizá las cartas o tocá una de atrás</span></p>
     </div>
   </div>
 </section>
 
 <style>
-  /* ── Sin mazo (sin JS o «reducir movimiento»): grilla de cartas. ── */
-  .svd__count { display: none; }
+  /* ── Sin JS: grilla de cartas. ── */
+  .svd__ctrl, .svd__hint { display: none; }
   .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
   .deck .sv { min-height: 520px; }
 
   .sv__card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 28px; border: 1px solid #ffffff17; overflow: hidden;
     box-shadow: 0 40px 80px -36px #000e; }
-  .t-a .sv__card { background: linear-gradient(170deg, #12262c 0%, #0f1b22 55%, #0c141b 100%); }
-  .t-b .sv__card { background: linear-gradient(170deg, #145a52 0%, #0f3a37 55%, #0c2627 100%); }
-  .t-c .sv__card { background: linear-gradient(170deg, #26306a 0%, #1a2242 55%, #10161f 100%); }
-  .t-d .sv__card { background: linear-gradient(170deg, #1b6249 0%, #123d33 55%, #0e1d1a 100%); }
+  .t-a .sv__card { background: linear-gradient(160deg, #12262c 0%, #0f1b22 55%, #0c141b 100%); }
+  .t-b .sv__card { background: linear-gradient(160deg, #145a52 0%, #0f3a37 55%, #0c2627 100%); }
+  .t-c .sv__card { background: linear-gradient(160deg, #26306a 0%, #1a2242 55%, #10161f 100%); }
+  .t-d .sv__card { background: linear-gradient(160deg, #1b6249 0%, #123d33 55%, #0e1d1a 100%); }
   /* Sombra que oscurece las cartas de atrás del mazo (solo opacidad: barato de animar). */
-  .sv__card::after { content: ''; position: absolute; inset: 0; background: #070b0f; opacity: var(--shade, 0); pointer-events: none; border-radius: inherit; }
+  .sv__card::after { content: ''; position: absolute; inset: 0; background: #070b0f; opacity: var(--shade, 0); pointer-events: none; border-radius: inherit; transition: opacity .35s; }
 
   /* La imagen manda: ocupa la mayor parte de la carta. */
-  .sv__visual { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px) 0; overflow: hidden; }
+  .sv__visual { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px) 0; overflow: hidden; pointer-events: none; }
   /* Dos capturas superpuestas: una atrás inclinada y la principal adelante, enteras (sin recorte). */
   .sv__collage { position: relative; width: 100%; height: 100%; }
-  .sv__shot { position: absolute; height: auto; border-radius: 12px; outline: 1px solid #ffffff1f; box-shadow: 0 30px 60px -20px #000e; }
+  .sv__shot { position: absolute; height: auto; border-radius: 12px; outline: 1px solid #ffffff1f; box-shadow: 0 30px 60px -20px #000e; user-select: none; -webkit-user-drag: none; }
   .sv__shot.is-back { width: 70%; right: 0; top: 8%; transform: rotate(5deg); opacity: .9; }
   .sv__shot.is-front { width: 88%; left: 0; bottom: 6%; transform: rotate(-2deg); }
   /* Dos apps reales en celular, una al lado de la otra. */
   .sv__phones { position: relative; width: 100%; height: 100%; }
-  .sv__phone { position: absolute; top: 12%; height: 100%; width: auto; border-radius: 26px; outline: 1px solid #ffffff1f; box-shadow: 0 24px 50px -18px #000d; }
+  .sv__phone { position: absolute; top: 12%; height: 100%; width: auto; border-radius: 26px; outline: 1px solid #ffffff1f; box-shadow: 0 24px 50px -18px #000d; user-select: none; -webkit-user-drag: none; }
   .sv__phone.is-a { left: 50%; transform: translateX(-96%) rotate(-5deg); }
   .sv__phone.is-b { left: 50%; transform: translateX(-4%) translateY(6%) rotate(5deg); }
   .sv__example { position: absolute; left: 16px; top: 16px; padding: 4px 11px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
 
-  .sv__copy { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; padding: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px) clamp(20px, 2.6vw, 30px); }
-  .sv__num { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--accent); }
-  .sv__title { font-size: clamp(26px, 2.8vw, 38px); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; color: var(--text); text-wrap: balance; }
-  .sv__desc { grid-column: 1; font-size: 14.5px; line-height: 1.5; color: #b9c4cc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .sv__link { grid-column: 2; grid-row: 2 / span 2; align-self: end; display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; white-space: nowrap;
+  .sv__copy { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 22px 22px; }
+  .sv__num { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--accent); }
+  .sv__title { font-size: clamp(26px, 3vw, 44px); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; color: var(--text); text-wrap: balance; }
+  .sv__desc { font-size: 14.5px; line-height: 1.55; color: #b9c4cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sv__link { display: inline-flex; align-items: center; min-height: 46px; margin-top: 6px; padding: 0 20px; border-radius: 999px; white-space: nowrap;
     border: 1px solid #ffffff4d; font-size: 14px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s; }
   .sv__link:hover { background: #ffffff14; border-color: #ffffff80; }
   .sv__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* PC y tablet ancha: cartas horizontales, imagen a la izquierda y texto a la derecha. */
+  @media (min-width: 851px) {
+    .sv__card { flex-direction: row; }
+    .sv__visual { flex: 1.5 1 0; padding: clamp(24px, 3vw, 40px) 0 clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px); }
+    .sv__copy { flex: 1 1 0; justify-content: center; gap: 12px; padding: clamp(28px, 3.4vw, 52px); }
+    .sv__desc { font-size: 16px; }
+    .sv__shot.is-front { bottom: 8%; }
+    .sv__phone { top: 6%; height: 108%; }
+    .sys { border-radius: 12px; border-bottom: 1px solid #ffffff1f; }
+  }
 
   /* ── Panel de sistema a medida (solo transform y opacidad en las animaciones). ── */
   .sys { position: relative; width: 100%; height: 100%; align-self: end; font-size: clamp(10.5px, 1vw, 13.5px) !important; display: flex; flex-direction: column; border-radius: 12px 12px 0 0; border: 1px solid #ffffff1f; border-bottom: 0;
@@ -153,96 +170,164 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   @keyframes sys-toast { 0%, 40% { opacity: 0; transform: translateY(10px); } 46%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(10px); } }
   .sv__check { flex: none; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #3ddc8426; color: #3ddc84; font-size: 9px; font-weight: 800; }
 
-  /* ── Mazo: la sección queda fija y las cartas se van al costado al bajar. ── */
-  .svd.is-deck { padding-block: 0; overflow-x: clip; }
-  .is-deck .svd__runway { height: calc(100svh - 4.5rem + (var(--n) - 1) * 62svh + 8svh); }
-  .is-deck .svd__pin { position: sticky; top: 4.5rem; height: calc(100svh - 4.5rem); }
-  .is-deck .svd__stage { position: relative; height: 100%; display: grid; place-items: center; padding-block: 22px 44px; }
-  .is-deck .deck { position: relative; display: block; width: min(640px, 100%); height: min(820px, 100%); margin: 0; }
-  .is-deck .sv { position: absolute; inset: 0; z-index: calc(10 - var(--i)); transform-origin: 50% 100%; will-change: transform, opacity; backface-visibility: hidden; }
-  .is-deck .svd__count { display: block; position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
-  .svd__count b { color: var(--text); }
+  /* ── Mazo táctil ── */
+  .svd.is-deck { overflow-x: clip; }
+  .is-deck .svd__stage { position: relative; }
+  /* Las cartas de atrás asoman por arriba: se deja lugar para sus bordes. */
+  .is-deck .deck { --peek: 22px; position: relative; display: block; height: calc(min(560px, 64vh) + var(--peek) * 3); margin: 0 auto; }
+  .is-deck .sv { position: absolute; left: 0; right: 0; bottom: 0; height: min(560px, 64vh); min-height: 420px; z-index: var(--z, 1); transform-origin: 50% 0;
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; will-change: transform; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .is-deck .sv.is-drag { transition: none; cursor: grabbing; }
+  .is-deck .sv.is-front { cursor: grab; }
+  .is-deck .sv:not(.is-front) { cursor: pointer; }
+  .is-deck .sv:not(.is-front):hover { --lift: -10px; }
+  .is-deck .svd__ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+  .svd__arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #ffffff08; color: var(--text); cursor: pointer; transition: background-color .2s, border-color .2s; }
+  .svd__arrow:hover { background: #ffffff14; border-color: #ffffff40; }
+  .svd__arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .svd__dots { display: flex; gap: 4px; }
+  .svd__dot { position: relative; width: 28px; height: 44px; border: 0; background: none; cursor: pointer; }
+  .svd__dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 999px; background: #ffffff38; transition: width .25s, margin .25s, background-color .25s; }
+  .svd__dot.is-on::before { width: 24px; margin-left: -12px; background: var(--accent); }
+  .svd__arrow:focus-visible, .svd__dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
+  .is-deck .svd__hint { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--muted); transition: opacity .4s; }
+  .svd.is-touched .svd__hint { opacity: 0; }
+  .svd__hand { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ffffff59; position: relative; animation: svd-swipe 1.8s ease-in-out infinite; }
+  @keyframes svd-swipe { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
 
   @media (max-width: 850px) {
-    .is-deck .svd__runway { height: calc(100svh - 4.5rem + (var(--n) - 1) * 70svh + 6svh); }
-    .is-deck .svd__stage { padding-block: 14px 40px; }
-    .is-deck .deck { width: calc(100% - 12px); }
+    .is-deck .deck { --peek: 16px; height: calc(min(560px, 72svh) + var(--peek) * 3); }
+    .is-deck .sv { height: min(560px, 72svh); min-height: 460px; }
+    .sv__visual { padding: 16px 16px 0; }
+    .sv__copy { padding: 16px 18px 18px; }
+    .sv__title { font-size: 26px; }
+    .sv__desc { font-size: 14px; -webkit-line-clamp: 2; }
     .sv__collage { height: auto; aspect-ratio: 1; align-self: center; }
     .sv__phone { height: auto; width: 48%; top: 14%; border-radius: 20px; }
     .sv__shot.is-back { top: 2%; width: 80%; }
     .sv__shot.is-front { bottom: 2%; width: 100%; }
-    .sv__copy { grid-template-columns: 1fr; padding: 16px 18px 18px; }
-    .sv__link { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
-    .sv__title { font-size: 26px; }
-    .sv__desc { font-size: 14px; }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    .sys__chart i, .sys__run, .sys__toast { animation: none; }
+    .sys__chart i, .sys__run, .sys__toast, .svd__hand { animation: none; }
+    .is-deck .sv, .sv__card::after { transition: none; }
   }
 </style>
 
 <script>
-  // Mazo de cartas: mientras la sección está fija, el avance del scroll decide qué carta está
-  // arriba. La carta que se va se desliza y gira hacia el costado; las de atrás se asoman.
-  // Solo se tocan transform y opacidad (compositor), una vez por cuadro.
+  // Mazo táctil. El orden (order[0] = la de adelante) define la posición de cada carta.
+  // Arrastrar la de adelante: sigue al dedo; al soltar lejos o rápido sale volando hacia ese lado
+  // y pasa al fondo. Tocar una de atrás la trae al frente. Solo transform y opacidad.
   const root = document.querySelector<HTMLElement>('[data-deck]');
-  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (root) {
     root.classList.add('is-deck');
-    const runway = root.querySelector<HTMLElement>('.svd__runway')!;
-    const pin = root.querySelector<HTMLElement>('.svd__pin')!;
-    const cards = [...root.querySelectorAll<HTMLElement>('.sv')];
-    const now = root.querySelector<HTMLElement>('[data-deck-now]');
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-deck-go]')];
     const N = cards.length;
-    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    // Cada paso tiene un tramo quieto al principio y al final: la carta «se apoya».
-    const ease = (f: number) => { const x = clamp((f - .18) / .64); return x * x * (3 - 2 * x); };
-    const geo = () => {
-      const r = runway.getBoundingClientRect();
-      const top = parseFloat(getComputedStyle(pin).top) || 0;
-      return { r, top, total: Math.max(1, r.height - pin.offsetHeight) };
+    let order = cards.map((_, i) => i);
+    const peek = () => parseFloat(getComputedStyle(root.querySelector('.deck')!).getPropertyValue('--peek')) || 22;
+
+    const place = (c: HTMLElement, k: number) => {
+      const p = peek();
+      c.style.setProperty('--z', String(N - k));
+      c.style.setProperty('--shade', String(Math.min(k * .22, .6)));
+      c.style.transform = k === 0 ? '' : `translate3d(0, calc(${-k * p}px + var(--lift, 0px)), 0) scale(${1 - k * .045})`;
+      c.style.opacity = '1';
     };
-    let cur = -1;
     const render = () => {
-      const { r, top, total } = geo();
-      const t = clamp((top - r.top) / total);
-      const raw = t * (N - 1);
-      const i0 = Math.min(N - 1, Math.floor(raw));
-      const p = i0 + (i0 >= N - 1 ? 0 : ease(raw - i0));
-      cards.forEach((c, i) => {
-        const d = p - i;
-        let tf: string, op = 1, shade = 0;
-        if (d > 0) {
-          // Se va hacia un costado (fuera de pantalla), girando como una carta que se descarta:
-          // las pares a la derecha y las impares a la izquierda. Opaca casi todo el recorrido,
-          // así no se mezcla con la de abajo.
-          const k = Math.min(d, 1);
-          const dir = i % 2 ? -1 : 1;
-          tf = `translate3d(${dir * k * 165}%, ${k * -6}%, 0) rotate(${dir * k * 16}deg)`;
-          op = k < .7 ? 1 : 1 - (k - .7) / .3;
-        } else {
-          // Atrás en el mazo: más abajo, más chica, inclinada y en sombra.
-          const k = Math.min(-d, 3);
-          const tilt = (i % 2 ? 1 : -1) * k * 2.2;
-          tf = `translate3d(0, ${k * 18}px, 0) scale(${1 - k * .055}) rotate(${tilt}deg)`;
-          shade = Math.min(k * .28, .7);
-          op = k > 2.6 ? 0 : 1;
-        }
-        c.style.transform = tf;
-        c.style.opacity = String(op);
-        c.style.setProperty('--shade', shade.toFixed(3));
+      order.forEach((ci, k) => {
+        const c = cards[ci];
+        place(c, k);
+        const front = k === 0;
+        c.classList.toggle('is-front', front);
+        c.setAttribute('aria-hidden', String(!front));
+        c.querySelectorAll('a, button').forEach((el) => { if (front) el.removeAttribute('tabindex'); else el.setAttribute('tabindex', '-1'); });
       });
-      const idx = Math.round(p);
-      if (idx !== cur) {
-        cur = idx;
-        cards.forEach((c, i) => { if (i === idx) c.removeAttribute('inert'); else c.setAttribute('inert', ''); });
-        if (now) now.textContent = String(idx + 1);
-      }
+      dots.forEach((d, i) => { const on = i === order[0]; d.classList.toggle('is-on', on); if (on) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
     };
-    let queued = false;
-    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    const bringToFront = (ci: number) => {
+      if (order[0] === ci) return;
+      // Las que estaban delante pasan al fondo, en el mismo orden.
+      const k = order.indexOf(ci);
+      order = [...order.slice(k), ...order.slice(0, k)];
+      render();
+    };
+    // La de adelante sale volando hacia un lado y después se acomoda al fondo.
+    let busy = false;
+    const fling = (dir: number, fromX = 0) => {
+      if (busy) return;
+      busy = true;
+      const ci = order[0];
+      const c = cards[ci];
+      c.classList.remove('is-drag');
+      c.style.transform = `translate3d(${dir * (innerWidth * .9 + Math.abs(fromX))}px, -30px, 0) rotate(${dir * 18}deg)`;
+      c.style.opacity = '0';
+      window.setTimeout(() => {
+        order = [...order.slice(1), ci];
+        c.style.transition = 'none';
+        render();
+        c.style.opacity = '0';
+        void c.offsetWidth;
+        c.style.transition = '';
+        c.style.opacity = '1';
+        busy = false;
+      }, 300);
+    };
+    const step = (dir: number) => {
+      root.classList.add('is-touched');
+      if (dir > 0) fling(1);
+      else bringToFront(order[N - 1]);
+    };
+
+    // Arrastre con dedo o mouse (horizontal; el scroll vertical de la página sigue andando).
+    let drag: { c: HTMLElement; id: number; x0: number; y0: number; t0: number; dx: number; on: boolean } | null = null;
+    // Momento en que terminó el último arrastre: el clic que el navegador dispara justo después
+    // se ignora (en pantallas táctiles muchas veces no llega, por eso no alcanza con una bandera).
+    let dragEnd = -1e9;
+    cards.forEach((c, ci) => {
+      c.addEventListener('pointerdown', (e) => {
+        if (order[0] !== ci || busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        drag = { c, id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, on: false };
+      });
+      c.addEventListener('click', (e) => {
+        // Un arrastre no cuenta como clic (ni abre el enlace de la carta).
+        if (performance.now() - dragEnd < 350) { e.preventDefault(); e.stopPropagation(); return; }
+        if (order[0] !== ci) { e.preventDefault(); root.classList.add('is-touched'); bringToFront(ci); }
+      }, true);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.on) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 10) drag = null; return; }
+        drag.on = true;
+        drag.c.classList.add('is-drag');
+        try { drag.c.setPointerCapture(e.pointerId); } catch {}
+        root.classList.add('is-touched');
+      }
+      drag.dx = dx;
+      drag.c.style.transform = `translate3d(${dx}px, ${Math.abs(dx) * -.04}px, 0) rotate(${dx * .03}deg)`;
+    });
+    const end = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      if (!d.on) return;
+      dragEnd = performance.now();
+      const v = d.dx / Math.max(1, performance.now() - d.t0);
+      const w = d.c.offsetWidth;
+      if (Math.abs(d.dx) > w * .22 || Math.abs(v) > .6) fling(Math.sign(d.dx) || 1, d.dx);
+      else { d.c.classList.remove('is-drag'); render(); }
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+
+    root.querySelector('[data-deck-next]')?.addEventListener('click', () => step(1));
+    root.querySelector('[data-deck-prev]')?.addEventListener('click', () => step(-1));
+    dots.forEach((d, i) => d.addEventListener('click', () => { root.classList.add('is-touched'); bringToFront(i); }));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+    window.addEventListener('resize', render);
     render();
   }
 </script>
