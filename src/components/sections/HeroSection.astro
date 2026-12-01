@@ -58,7 +58,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
         <label for="hero-message"><span data-i18n="contactMessage">Contanos tu idea</span>
           <textarea id="hero-message" name="message" required rows="3" placeholder="¿Qué necesitás resolver?" data-i18n-placeholder="contactMessagePlaceholder"></textarea>
         </label>
-        <button type="submit" id="hero-submit" class="btn btn-primary btn-lg"><span data-i18n="contactSend">Enviar mensaje</span> <span aria-hidden="true">↗</span></button>
+        <button type="submit" id="hero-submit" class="btn btn-primary btn-lg"><span data-i18n="contactSend">Enviar mensaje</span></button>
         <p id="hero-status" data-ct-status class="hidden" role="status" aria-live="polite"></p>
       </form>
 
@@ -104,7 +104,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero__pills a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px;
     background: #ffffff14; border: 1px solid #ffffff24; color: var(--text); font-size: 14px; font-weight: 550;
     transition: background-color .2s, border-color .2s, color .2s; }
-  .hero__pills a:hover, .hero__pills a:focus-visible { background: var(--accent); border-color: var(--accent); color: #0b1016; }
+  .hero__pills a:hover, .hero__pills a:focus-visible { background: var(--cta-solid); border-color: var(--cta-solid); color: var(--cta-ink); }
   .hero__pills a.is-all { background: transparent; border-color: #ffffff38; }
   .hero__pills a.is-all:hover, .hero__pills a.is-all:focus-visible { background: #ffffff1a; color: var(--text); border-color: #ffffff5c; }
 

@@ -54,8 +54,8 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
                 <div class="proof__inner">
                   <p class="proof__desc" data-i18n={`pf${n}Desc`}>{p.desc.es}</p>
                   <div class="proof__links">
-                    <a href={p.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n={`pf${n}Cta`}>{p.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
-                    {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="proof__app"><BrandIcon name="googleplay" color class="proof__bi" /><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span> <span aria-hidden="true">↗</span></a>}
+                    <a href={p.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n={`pf${n}Cta`}>{p.cta.es}</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
+                    {p.app && <a href={p.app.href} target="_blank" rel="noopener noreferrer" class="proof__app"><BrandIcon name="googleplay" color class="proof__bi" /><span data-i18n={`pf${n}App`}>{p.app.cta.es}</span></a>}
                   </div>
                 </div>
               </div>
@@ -84,7 +84,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
                 ))}
               </dl>
               <div class="proof__links">
-                <a href={cs.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n="csCta">{cs.cta.es}</span> <span aria-hidden="true">↗</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
+                <a href={cs.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n="csCta">{cs.cta.es}</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
               </div>
             </div>
           </div>
@@ -97,7 +97,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       </div>
 
       <div class="proof__ctas">
-        <a href="#contacto" class="proof__btn is-solid"><span data-i18n="proofCta1">Empezar un proyecto</span> <span aria-hidden="true">↗</span></a>
+        <a href="#contacto" class="proof__btn is-solid"><span data-i18n="proofCta1">Empezar un proyecto</span></a>
         <a href={waHref} target="_blank" rel="noopener noreferrer" class="proof__btn" data-i18n="proofCta2">Hablá con nosotros</a>
       </div>
     </div>
@@ -213,10 +213,10 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__btn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #ffffff38; overflow: hidden;
     font-size: 15px; font-weight: 650; color: var(--text); transition: background-color .2s, border-color .2s, transform .2s, box-shadow .2s; }
   .proof__btn:hover { transform: translateY(-2px); background: #ffffff12; border-color: #ffffff5c; }
-  .proof__btn.is-solid { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 30px -10px #79e4d6aa; }
-  .proof__btn.is-solid::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, #ffffff80 50%, transparent 70%); transform: translateX(-120%); animation: proof-sweep 3.6s ease-in-out infinite; }
+  .proof__btn.is-solid { background: var(--cta); border-color: #ffffff1f; color: var(--cta-ink); box-shadow: 0 10px 30px -10px var(--cta-glow); }
+  .proof__btn.is-solid::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, #ffffff38 50%, transparent 70%); transform: translateX(-120%); animation: proof-sweep 3.6s ease-in-out infinite; }
   @keyframes proof-sweep { 60%, 100% { transform: translateX(120%); } }
-  .proof__btn.is-solid:hover { background: #a1f2e8; box-shadow: 0 14px 36px -10px #79e4d6cc; }
+  .proof__btn.is-solid:hover { background: var(--cta); border-color: #ffffff3d; box-shadow: 0 14px 36px -10px var(--cta-glow); }
   .proof__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* Pared 3D de capturas que corre sin fin, en columnas que van en sentidos opuestos. */

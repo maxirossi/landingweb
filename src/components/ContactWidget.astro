@@ -137,16 +137,16 @@ import { WHATSAPP_URL } from '../config/contact';
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: #081e1e;
+    color: #fff;
     cursor: pointer;
     border: none;
-    background: #79e4d6;
+    background: var(--cta);
     box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     transition: transform .2s, background-color .2s;
   }
   .widget-fab:hover {
     transform: translateY(-2px);
-    background: #a1f2e8;
+    box-shadow: 0 10px 26px -8px var(--cta-glow), 0 6px 18px rgba(0,0,0,0.35);
   }
   .widget-fab.is-open {
     background: #1b2731;

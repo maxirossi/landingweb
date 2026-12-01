@@ -7,6 +7,8 @@
   --bg: #0b1016; --surface: #111921; --line: #27323e; --text: #f1f4f5; --muted: #a1adb9;
   --accent: #79e4d6; --accent-ink: #081e1e; --paper: #f3f5f3; --ink: #101922; --ink-muted: #4f5d67;
   --teal-dark: #176b65; --mint: #e6f2ed;
+  /* Botones rellenos: degradé teal profundo con texto blanco (contraste AA ≥ 4,5). */
+  --cta: linear-gradient(135deg, #0e857a, #0b625d); --cta-solid: #0c736b; --cta-ink: #fff; --cta-glow: #14b8a659;
 }
 
 @layer base {
@@ -45,8 +47,8 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 46px; font-weight: 650; border-radius: 7px; border: 1px solid var(--line); color: var(--text); transition: background-color .2s, transform .2s, border-color .2s; }
   .btn:hover { transform: translateY(-2px); background: #1b2731; }
   .btn:active { transform: none; }
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .btn-primary:hover { background: #a1f2e8; }
+  .btn-primary { background: var(--cta); border-color: #ffffff1f; color: var(--cta-ink); box-shadow: 0 8px 22px -12px var(--cta-glow); }
+  .btn-primary:hover { background: var(--cta); border-color: #ffffff3d; box-shadow: 0 12px 30px -10px var(--cta-glow); }
   .btn-secondary { background: transparent; }
   .btn-wa { background: #15803d; border-color: #15803d; color: #fff; }
   .btn-wa:hover { background: #166534; }

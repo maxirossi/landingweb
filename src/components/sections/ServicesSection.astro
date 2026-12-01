@@ -37,7 +37,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc' | 'Result') => (s.k === 'svcApps' ?
               <p class="sv__desc" data-i18n={tKey(s, 'Desc')}>{s.desc}</p>
               <ul class="sv__tags">{s.tags.map((tg, j) => <li>{(tagIcons[tg] ?? []).map((b) => <BrandIcon name={b} color class="sv__tagicon" />)}<span data-i18n={`${s.k}Tag${j}`}>{tg}</span></li>)}</ul>
               {s.result && <p class="sv__result"><span class="sv__result-k" data-i18n="svcResult">Resultado</span> <span data-i18n={tKey(s, 'Result')}>{s.result}</span></p>}
-              <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span> <span aria-hidden="true">↗</span></a>
+              <a href={s.href} class="sv__link" {...(s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={s.ctaKey}>{s.cta}</span></a>
             </div>
 
             <div class="sv__visual" aria-hidden="true">

@@ -30,7 +30,7 @@ import { servicios, recursos, nosotros } from '../config/nav';
       </div>
 
       <!-- CTA -->
-      <a href="/#contacto" class="btn btn-primary btn-sm hidden sm:inline-flex"><span data-i18n="navTalk">Hablemos</span> <span aria-hidden="true">↗</span></a>
+      <a href="/#contacto" class="btn btn-primary btn-sm hidden sm:inline-flex"><span data-i18n="navTalk">Hablemos</span></a>
 
       <!-- Mobile Menu Button -->
       <button id="menu-toggle" type="button" class="lg:hidden grid h-11 w-11 place-items-center rounded-md border border-ink-line text-ink-text hover:text-brand transition-colors duration-200" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
@@ -86,7 +86,7 @@ import { servicios, recursos, nosotros } from '../config/nav';
         <div class="pb-3">{recursos.map((i) => <a class="m mobile-nav-link" href={i.href} {...(i.external ? { target: '_blank', rel: 'noopener' } : {})} data-i18n={i.key}>{i.label}</a>)}</div>
       </details>
       <a class="top mobile-nav-link" href={nosotros.href} data-i18n={nosotros.key}>{nosotros.label}</a>
-      <a class="btn btn-primary btn-lg w-full mt-4 mobile-nav-link" href="/#contacto"><span data-i18n="navTalk">Hablemos</span> <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-primary btn-lg w-full mt-4 mobile-nav-link" href="/#contacto"><span data-i18n="navTalk">Hablemos</span></a>
       <!-- Mobile language switcher -->
       <div class="flex items-center gap-2 mt-3 py-3 border-t border-ink-line">
         <Icon name="globe" class="w-5 h-5 text-ink-muted" />
