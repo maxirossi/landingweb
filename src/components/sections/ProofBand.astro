@@ -18,10 +18,10 @@ const nameOf: Record<string, string> = Object.fromEntries(portfolio.map((p) => [
 nameOf.persianasrosario = cs.name;
 const appHref = portfolio.find((p) => p.id === 'mateturnos')?.app?.href;
 // La captura del celular de MateTurnos lleva a la app en Google Play.
-const t = (id: string, src: string, phone = false) => ({ id, src: `${P}${src}`, phone, href: (phone && appHref) || hrefOf[id], name: nameOf[id] });
+const t = (id: string, src: string, phone = false) => ({ id, src: `${P}${src}`, phone, href: (phone && id === 'mateturnos' && appHref) || hrefOf[id], name: nameOf[id] });
 const cols = [
   [t('eymate', 'eymate-800.webp'), t('matepay', 'matepay-800.webp'), t('quericorosario', 'quericorosario-800.webp'), t('matesbot', 'matesbot-800.webp'), t('persianasrosario', 'persianasrosario-800.webp')],
-  [t('mateturnos', 'mateturnos-app.webp', true), t('matehelp', 'matehelp-800.webp'), t('octomatelabs', 'octomatelabs-800.webp'), t('matepresupuestos', 'matepresupuestos-800.webp')],
+  [t('mateturnos', 'mateturnos-app.webp', true), t('matehelp', 'matehelp-800.webp'), t('quericorosario', 'quericorosario-app.webp', true), t('octomatelabs', 'octomatelabs-800.webp'), t('matepresupuestos', 'matepresupuestos-800.webp')],
   [t('matepresupuestos', 'matepresupuestos-800.webp'), t('mateturnos', 'mateturnos-web-800.webp'), t('matesbot', 'matesbot-800.webp'), t('eymate', 'eymate-800.webp'), t('matehelp', 'matehelp-800.webp'), t('persianasrosario', 'persianasrosario-800.webp')],
 ];
 const N = portfolio.length;

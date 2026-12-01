@@ -9,7 +9,7 @@ const services: Svc[] = [
   { num: '01 / DEV', k: 'svc1', href: '/servicios/desarrollo-de-software-a-medida/', title: 'Software a medida', desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'system', tone: 't-a' },
   { num: '02 / WEB', k: 'svc2', href: '/servicios/plataformas-web-y-saas/', title: 'Plataformas web y SaaS', desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: 'eymate', img2: 'matepay', example: 'eyMate · MatePay', tone: 't-b' },
   { num: '03 / AI', k: 'svc3', href: '/servicios/integracion-de-inteligencia-artificial/', title: 'IA y automatización', desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', cta: 'Ver el servicio', ctaKey: 'svcMore', visual: 'shot', img: 'octomatelabs', img2: 'matesbot', example: 'OctoMateLabs · MatesBot', tone: 't-c' },
-  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', example: 'MateTurnos (Android)', tone: 't-d' },
+  { num: '04 / APPS', k: 'svcApps', href: 'https://desarrolloappsrosario.com/', external: true, title: '¿Necesitás una app móvil?', desc: 'El desarrollo de apps para Android, iOS y web, y la integración de sistemas, lo hacemos desde Apps Rosario.', cta: 'Ir a Apps Rosario', ctaKey: 'svcAppsCta', visual: 'phone', img: '/images/portfolio/mateturnos-app.webp', img2: '/images/portfolio/quericorosario-app.webp', example: 'MateTurnos · QuericoRosario', tone: 't-d' },
 ];
 // Panel de ejemplo (ilustrativo): pedidos que entran y cambian de estado.
 const sysNav = ['Pedidos', 'Stock', 'Clientes', 'Reportes'];
@@ -59,7 +59,12 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
                       <img src={`${P}${s.img}-800.webp`} srcset={srcset(s.img!)} sizes="(max-width: 850px) 90vw, 560px" alt="" width="800" height="500" loading="lazy" decoding="async" class="sv__shot is-front" />
                     </div>
                   )}
-                  {s.visual === 'phone' && <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone" />}
+                  {s.visual === 'phone' && (
+                    <div class="sv__phones">
+                      <img src={s.img2} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone is-b" />
+                      <img src={s.img} alt="" width="432" height="960" loading="lazy" decoding="async" class="sv__phone is-a" />
+                    </div>
+                  )}
                   {s.example && <span class="sv__example"><span data-i18n="svcExample">Ejemplo real:</span> {s.example}</span>}
                 </div>
                 <div class="sv__copy">
@@ -100,7 +105,11 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   .sv__shot { position: absolute; height: auto; border-radius: 12px; outline: 1px solid #ffffff1f; box-shadow: 0 30px 60px -20px #000e; }
   .sv__shot.is-back { width: 70%; right: 0; top: 8%; transform: rotate(5deg); opacity: .9; }
   .sv__shot.is-front { width: 88%; left: 0; bottom: 6%; transform: rotate(-2deg); }
-  .sv__phone { height: 112%; width: auto; border-radius: 26px; box-shadow: 0 24px 50px -18px #000d; transform: rotate(4deg) translateY(6%); align-self: start; }
+  /* Dos apps reales en celular, una al lado de la otra. */
+  .sv__phones { position: relative; width: 100%; height: 100%; }
+  .sv__phone { position: absolute; top: 12%; height: 100%; width: auto; border-radius: 26px; outline: 1px solid #ffffff1f; box-shadow: 0 24px 50px -18px #000d; }
+  .sv__phone.is-a { left: 50%; transform: translateX(-96%) rotate(-5deg); }
+  .sv__phone.is-b { left: 50%; transform: translateX(-4%) translateY(6%) rotate(5deg); }
   .sv__example { position: absolute; left: 16px; top: 16px; padding: 4px 11px; border-radius: 999px; background: #0b1016cc; border: 1px solid #ffffff1f; font-size: 12px; color: #d5dde2; }
 
   .sv__copy { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; padding: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px) clamp(20px, 2.6vw, 30px); }
@@ -159,6 +168,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
     .is-deck .svd__stage { padding-block: 14px 40px; }
     .is-deck .deck { width: calc(100% - 12px); }
     .sv__collage { height: auto; aspect-ratio: 1; align-self: center; }
+    .sv__phone { height: auto; width: 48%; top: 14%; border-radius: 20px; }
     .sv__shot.is-back { top: 2%; width: 80%; }
     .sv__shot.is-front { bottom: 2%; width: 100%; }
     .sv__copy { grid-template-columns: 1fr; padding: 16px 18px 18px; }
