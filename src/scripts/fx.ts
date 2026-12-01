@@ -25,7 +25,7 @@ if (still || !('IntersectionObserver' in window)) {
       e.target.classList.add('is-visible');
       io.unobserve(e.target);
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  }, { rootMargin: '0px 0px 6% 0px', threshold: 0 }); // arranca apenas asoma: entra junto con su escena
   reveals.forEach((el) => io.observe(el));
   // Al terminar la aparición se suelta el retraso escalonado (para que los hover respondan al instante).
   reveals.forEach((el) => {
@@ -41,9 +41,10 @@ if (still || !('IntersectionObserver' in window)) {
 // ── Escenas: la sección que llega es la protagonista ──
 // Cada sección de la home (y el pie) es una escena. Ligado al avance del scroll, en las dos
 // direcciones:
-//  • la que LLEGA sube como una hoja redondeada por encima de la anterior y crece de 86 % a 100 %;
-//  • la que SE VA queda atrás: baja más lento que el scroll, se achica y se apaga mientras la
-//    nueva la tapa.
+//  • la que LLEGA sube como una hoja redondeada por encima de la anterior: entra inclinada hacia
+//    atrás en 3D, más abajo y al 74 %, y se endereza y crece hasta ocupar todo;
+//  • la que SE VA queda atrás: baja más lento que el scroll, se inclina, se achica a 76 % y se
+//    apaga casi del todo mientras la nueva la tapa.
 // Las posiciones se miden una vez (offsetTop, que no cambia con los transform) y se vuelven a
 // medir solo si cambia el alto de la página: en cada cuadro no se lee el layout.
 // Celular: misma idea con menos amplitud. «Reducir movimiento»: nada.
@@ -61,28 +62,31 @@ if (!still && scenes.length > 1 && document.querySelector('main > .hero')) {
   const smooth = (x: number) => x * x * (3 - 2 * x);
   onScroll(({ y, vh }) => {
     const small = isCompact();
-    const s0 = small ? .93 : .86;           // escala con la que llega
-    const out = small ? .06 : .14;          // cuánto se achica al irse
-    const lag = small ? .22 : .5;           // cuánto se queda atrás al irse
+    const s0 = small ? .84 : .74;           // escala con la que llega
+    const tilt0 = small ? 10 : 18;          // inclinación 3D con la que llega (grados)
+    const rise = small ? 50 : 120;          // cuánto más abajo arranca (px)
+    const out = small ? .14 : .24;          // cuánto se achica al irse
+    const tiltOut = small ? 4 : 8;          // inclinación al irse
+    const lag = small ? .35 : .65;          // cuánto se queda atrás al irse
     const vals = scenes.map((el, i) => {
       const top = tops[i] - y;
       if (top > vh * 1.05 || top + hs[i] < -vh * .5) return null;
       // Llega: de abajo de la pantalla hasta el 15 % superior.
       const a = ease3(Math.min(1, Math.max(0, (vh - top) / (vh * .85))));
-      let scale = s0 + (1 - s0) * a, ty = 0, op = 1;
+      let scale = s0 + (1 - s0) * a, ty = (1 - a) * rise, rx = (1 - a) * tilt0, op = 1;
       // Se va: mientras la siguiente sube desde abajo hasta arriba de todo.
       const nTop = i + 1 < scenes.length ? tops[i + 1] - y : Infinity;
       const b = smooth(Math.min(1, Math.max(0, (vh - nTop) / vh)));
-      if (b > 0) { ty = b * Math.min(hs[i], vh) * lag; scale *= 1 - b * out; op = 1 - b * .7; }
-      return [el, scale, ty, op] as const;
+      if (b > 0) { ty += b * Math.min(hs[i], vh) * lag; scale *= 1 - b * out; rx -= b * tiltOut; op = 1 - b * .85; }
+      return [el, scale, ty, rx, op, a < .999] as const;
     });
     return () => vals.forEach((v) => {
       if (!v) return;
-      const [el, sc, ty, op] = v;
-      const rest = sc > .9995 && ty < .5;
-      el.style.transform = rest ? '' : `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      const [el, sc, ty, rx, op, entering] = v;
+      const rest = sc > .9995 && Math.abs(ty) < .5 && Math.abs(rx) < .05;
+      el.style.transform = rest ? '' : `perspective(1400px) translate3d(0, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       el.style.opacity = op > .999 ? '' : op.toFixed(3);
-      el.classList.toggle('is-entering', sc < .9995 && ty < .5);
+      el.classList.toggle('is-entering', entering);
     });
   });
 }
