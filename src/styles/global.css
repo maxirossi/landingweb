@@ -159,22 +159,19 @@
 }
 
 /* Botón «Hablemos» del header: entra deslizándose desde el costado al cargar; al pasar el mouse
-   un relleno claro barre de izquierda a derecha y una flecha aparece desde el costado. */
-.hdr-cta { position: relative; overflow: hidden; isolation: isolate; gap: 0; padding-inline: 1.1rem; transition: padding .35s cubic-bezier(.2,.8,.2,1), box-shadow .3s, transform .2s; }
+   un relleno claro barre de izquierda a derecha. */
+.hdr-cta { position: relative; overflow: hidden; isolation: isolate; gap: 0; padding-inline: 1.1rem; transition: box-shadow .3s, transform .2s; }
 .hdr-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #2fb79a, #5cccb3); transform: translateX(-101%); transition: transform .45s cubic-bezier(.65,.05,.25,1); }
 .hdr-cta__txt { transition: color .3s; }
-.hdr-cta__arrow { width: 0; height: 15px; opacity: 0; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  transform: translateX(-10px); transition: width .35s cubic-bezier(.2,.8,.2,1), margin .35s, opacity .25s, transform .35s cubic-bezier(.2,.8,.2,1); }
 .hdr-cta:hover, .hdr-cta:focus-visible { color: #062420; box-shadow: 0 10px 28px -10px #2fb79acc; transform: none; }
 .hdr-cta:hover::before, .hdr-cta:focus-visible::before { transform: none; }
-.hdr-cta:hover .hdr-cta__arrow, .hdr-cta:focus-visible .hdr-cta__arrow { width: 15px; margin-left: .45rem; opacity: 1; transform: none; transition-delay: .08s; }
 @media (prefers-reduced-motion: no-preference) {
   .hdr-cta { animation: hdr-cta-in .8s cubic-bezier(.2,.8,.2,1) .35s both; }
   .hdr-cta .hdr-cta__txt { display: inline-block; animation: hdr-cta-txt .7s cubic-bezier(.2,.8,.2,1) .55s both; }
 }
 @keyframes hdr-cta-in { from { opacity: 0; transform: translateX(40px); clip-path: inset(0 0 0 100% round 999px); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 999px); } }
 @keyframes hdr-cta-txt { from { opacity: 0; transform: translateX(14px); } }
-@media (prefers-reduced-motion: reduce) { .hdr-cta, .hdr-cta::before, .hdr-cta__arrow { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hdr-cta, .hdr-cta::before { transition: none; } }
 
 /* Menús expandibles del header */
 .dnav__link, .dnav__trigger { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .35rem; padding: 0 .85rem; border-radius: .4rem; font-size: 14px; color: var(--muted); background: none; border: 0; cursor: pointer; transition: color .2s, background-color .2s; white-space: nowrap; font-family: inherit; }
