@@ -91,6 +91,12 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   .xp__url { display: flex; align-items: center; gap: 6px; flex: 0 1 min(62%, 340px); min-width: 0; height: 20px; padding: 0 10px; border-radius: 6px; background: #3a4047;
     font: 500 11.5px/1 system-ui, -apple-system, sans-serif; color: #e8eaed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .xp__url svg { width: 11px; height: 11px; flex: none; fill: none; stroke: #c9ced4; stroke-width: 1.5; }
+  /* Ventana un poco inclinada en 3D (girada hacia la izquierda, como apoyada); al pasar el mouse
+     se endereza. En celular, inclinación menor. */
+  .xp__stage { perspective: 1600px; }
+  .xp__browser { transform: rotateY(-11deg) rotateX(4deg) rotateZ(-1deg) scale(.93); transform-origin: 60% 50%;
+    box-shadow: 0 0 0 1px #ffffff26, -28px 36px 70px -22px #000, 0 0 60px -20px #2fb79a40; transition: transform .8s var(--ease); }
+  @media (hover: hover) { .xp__item.is-open:hover .xp__browser { transform: rotateY(-4deg) rotateX(2deg) scale(.96); } }
   .xp__browser img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 
   /* Tapa de las franjas cerradas: en vez de mostrar un pedazo cortado del sitio, un panel con el
@@ -157,7 +163,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
     .xp__item.is-open { height: 520px; }
     .xp { --text-h: 168px; }
     .xp__stage { left: 10px; right: 10px; top: 46px; }
-    .xp__browser { --bar: 24px; border-radius: 9px; }
+    .xp__browser { --bar: 24px; border-radius: 9px; transform: rotateY(-8deg) rotateX(3deg) scale(.94); }
     .xp__bar { gap: 10px; padding: 0 9px; }
     .xp__lights i { width: 8px; height: 8px; }
     .xp__url { height: 16px; font-size: 10px; flex-basis: 70%; }
@@ -177,7 +183,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
 
   /* Sin JS: todo legible (la primera abierta; las demás muestran su título). */
   @media (prefers-reduced-motion: reduce) {
-    .xp__item, .xp__img, .xp__shade, .xp__num, .xp__icon, .xp__inner > *, .xp__stage { transition: none !important; }
+    .xp__item, .xp__img, .xp__shade, .xp__num, .xp__icon, .xp__inner > *, .xp__stage, .xp__browser { transition: none !important; }
   }
 </style>
 
