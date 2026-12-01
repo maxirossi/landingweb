@@ -4,6 +4,7 @@
 // franjas verticales con su número arriba y su ícono abajo. Tocar una franja la abre y cierra
 // la anterior: transición de flex-grow (750 ms), el texto aparece con un fundido escalonado y la
 // imagen se reencuadra (zoom suave). Celular: acordeón vertical, una abierta por vez.
+// En PC con mouse también se abre al pasar el cursor.
 // Accesible: cada tarjeta es un botón con aria-expanded; flechas, Inicio y Fin para moverse.
 // Sin JS la primera queda abierta y el resto muestra su título; con «reducir movimiento», sin animación.
 import Icon from './Icon.astro';
@@ -157,6 +158,22 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
         it.querySelectorAll<HTMLElement>('.xp__body a').forEach((a) => { if (on) a.removeAttribute('tabindex'); else a.setAttribute('tabindex', '-1'); });
       });
     };
+    // PC con mouse: se abre al pasar el cursor (con una pausa corta para no abrir todas al
+    // cruzar la fila de largo). Al salir de la galería queda abierta la última.
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let timer = 0;
+    items.forEach((it, i) => {
+      // pointermove con movimiento real: si la tarjeta queda bajo el cursor quieto porque las
+      // otras cambiaron de ancho, no se abre sola.
+      it.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || !hover.matches || it.classList.contains('is-open')) return;
+        if (!e.movementX && !e.movementY) return;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => open(i), 110);
+      });
+      it.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+    list.addEventListener('pointerleave', () => clearTimeout(timer));
     btns.forEach((b, i) => {
       b.addEventListener('click', () => open(i));
       b.addEventListener('keydown', (e) => {

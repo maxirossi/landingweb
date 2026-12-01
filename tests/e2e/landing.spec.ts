@@ -307,3 +307,15 @@ test('sin flechas ↗, sin pastillas en el hero y sin el menta viejo', async ({ 
   const html = await page.content();
   expect(html.toLowerCase()).not.toContain('#79e4d6');
 });
+
+test('paneles: en PC se abren al pasar el mouse', async ({ page }) => {
+  test.skip(isMobile(page), 'solo con mouse');
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('.xp')!.scrollIntoView({ block: 'center' }); });
+  const it = page.locator('#servicios .xp__item').nth(2);
+  const bx = (await it.boundingBox())!;
+  await page.mouse.move(bx.x + bx.width / 2 - 8, bx.y + bx.height / 2);
+  await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2);
+  await expect(it).toHaveClass(/is-open/);
+  await expect(page.locator('#servicios .xp__item.is-open')).toHaveCount(1);
+});
