@@ -6,13 +6,13 @@ import { needs } from '../../config/home';
   <span class="ambient amb-needs" data-parallax="0.18" aria-hidden="true"></span>
   <div class="container-safe">
     <div class="sectionhead">
-      <div data-reveal="up">
+      <div data-reveal="blur">
         <p class="eyebrow" data-i18n="ndEyebrow">03 / Por dónde empezar</p>
         <h2 id="nd-title" class="display mt-3.5" data-i18n="ndTitle">¿Qué necesitás resolver?</h2>
       </div>
       <p data-reveal="up" style="--rd:1" data-i18n="ndSubtitle">Elegí lo que más se parece a tu caso y te llevamos al producto o servicio indicado.</p>
     </div>
-    <ul class="nd-list" data-reveal-stagger data-grow="0.88">
+    <ul class="nd-list" data-reveal-stagger>
       {needs.map((n, i) => (
         <li data-reveal="up">
           <a href={n.href} class="nd" {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>

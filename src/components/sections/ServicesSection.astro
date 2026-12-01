@@ -28,7 +28,7 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
   <span class="ambient amb-svc" data-parallax="0.22" aria-hidden="true"></span>
   <div class="container-safe">
     <h2 id="svc-title" class="sr-only"><span data-i18n="servicesTitleA">Ingeniería al servicio</span> <span class="dim" data-i18n="servicesTitleB">de tu negocio.</span></h2>
-    <div class="svd__stage" role="region" aria-roledescription="carrusel" aria-label="Servicios" data-grow="0.82">
+    <div class="svd__stage" role="region" aria-roledescription="carrusel" aria-label="Servicios">
         <ol class="deck" data-deck-list>
           {services.map((s, i) => (
             <li class={`sv ${s.tone}`} style={`--i:${i}`} data-card={i} aria-roledescription="carta" aria-label={`${i + 1} de ${services.length}: ${s.title}`}>

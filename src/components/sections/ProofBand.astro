@@ -28,7 +28,7 @@ const N = portfolio.length;
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
 <section id="portfolio" class="proof" aria-labelledby="proof-title">
-  <div class="proof__card" data-proof data-grow="0.84">
+  <div class="proof__card" data-proof>
     <div class="proof__fx" aria-hidden="true"><span class="proof__grid"></span></div>
 
     <div class="proof__copy">
@@ -289,8 +289,8 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 <script>
   import { onScroll, clamp, reducedMotion, isCompact } from '../../scripts/scrollFx';
   const card = document.querySelector<HTMLElement>('[data-proof]');
-  // Expansión ligada al scroll: mientras sube sobre el hero, la tarjeta crece de 84 % a 100 %
-  // (data-grow, en fx.ts) y la pared de capturas se corre desde la derecha y sube a su lugar.
+  // Mientras la sección sube (escenas, en fx.ts), la pared de capturas se corre desde la
+  // derecha y sube a su lugar.
   if (card && !reducedMotion()) {
     const wall = card.querySelector<HTMLElement>('.proof__wall');
     onScroll(({ vh }) => {

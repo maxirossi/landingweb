@@ -15,7 +15,7 @@ test.describe('rutas', () => {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`https://matelabs.site${path}$`));
       for (const raw of await page.locator('script[type="application/ld+json"]').allTextContents()) expect(() => JSON.parse(raw)).not.toThrow();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth) - page.viewportSize()!.width; // ancho real de la pantalla
       expect(overflow).toBeLessThanOrEqual(0);
       expect(errors).toEqual([]);
     });
@@ -256,7 +256,7 @@ test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
   await expect(page.locator('.caps__list[aria-hidden="true"]')).toHaveCount(1);
   await expect(page.locator('#svc-title .dim')).toHaveText('de tu negocio.');
   await expect(page.locator('#servicios .sv__tags')).toHaveCount(0); // cartas visuales: sin etiquetas
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width); // contra el ancho real (en celular innerWidth se agranda si algo desborda)
   await page.locator('.ft-top').scrollIntoViewIfNeeded();
   await page.locator('.ft-top').click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
@@ -288,8 +288,8 @@ test('servicios como mazo táctil: se arrastra, se toca una de atrás y se elige
   await page.waitForTimeout(600);
   await expect.poll(front).toBe('1');
   // tocar el borde de la carta de más atrás la trae al frente
-  const back = await page.evaluate(() => { const cs = [...document.querySelectorAll<HTMLElement>('#servicios .sv')]; const z = cs.map((c) => +getComputedStyle(c).zIndex); const i = z.indexOf(Math.min(...z)); const r = cs[i].getBoundingClientRect(); return { i: String(i), x: r.x + r.width / 2, y: r.y + 5 }; });
   await page.waitForTimeout(500);
+  const back = await page.evaluate(() => { const cs = [...document.querySelectorAll<HTMLElement>('#servicios .sv')]; const z = cs.map((c) => +getComputedStyle(c).zIndex); const i = z.indexOf(Math.min(...z)); const r = cs[i].getBoundingClientRect(); return { i: String(i), x: r.x + r.width / 2, y: r.y + 5 }; });
   await page.mouse.click(back.x, back.y);
   await expect.poll(front).toBe(back.i);
   // puntos y flecha
@@ -298,7 +298,7 @@ test('servicios como mazo táctil: se arrastra, se toca una de atrás y se elige
   await expect(root.locator('[data-deck-go="3"]')).toHaveAttribute('aria-current', 'true');
   await root.locator('[data-deck-next]').click();
   await expect.poll(front).toBe('0');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width); // contra el ancho real (en celular innerWidth se agranda si algo desborda)
 });
 
 test('pared de productos: cada captura lleva a su sitio y no hay halo que siga al cursor', async ({ page }) => {

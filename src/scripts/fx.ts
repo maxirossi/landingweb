@@ -38,33 +38,51 @@ if (still || !('IntersectionObserver' in window)) {
   });
 }
 
-// ── Crecer con el scroll ──
-// [data-grow="0.86"] = escala inicial. El bloque crece hasta 100 % a medida que sube por la
-// pantalla (ligado al scroll, no a un temporizador) y se aclara desde 45 % de opacidad.
-// En celular la amplitud es menor. Se mide el contenedor (que no se escala).
-const growers = [...document.querySelectorAll<HTMLElement>('[data-grow]')];
-if (!still && growers.length) {
-  const visible = new Set<HTMLElement>();
-  // Se observa el contenedor (no cambia de tamaño) y se traduce al bloque que crece.
-  const byParent = new Map(growers.map((el) => [el.parentElement ?? el, el]));
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { const el = byParent.get(e.target as HTMLElement)!; if (e.isIntersecting) visible.add(el); else visible.delete(el); });
-  }, { rootMargin: '10% 0px' });
-  byParent.forEach((_, parent) => io.observe(parent));
-  onScroll(({ vh }) => {
-    if (!visible.size) return;
+// ── Escenas: la sección que llega es la protagonista ──
+// Cada sección de la home (y el pie) es una escena. Ligado al avance del scroll, en las dos
+// direcciones:
+//  • la que LLEGA sube como una hoja redondeada por encima de la anterior y crece de 86 % a 100 %;
+//  • la que SE VA queda atrás: baja más lento que el scroll, se achica y se apaga mientras la
+//    nueva la tapa.
+// Las posiciones se miden una vez (offsetTop, que no cambia con los transform) y se vuelven a
+// medir solo si cambia el alto de la página: en cada cuadro no se lee el layout.
+// Celular: misma idea con menos amplitud. «Reducir movimiento»: nada.
+import { requestFrame } from './scrollFx';
+const scenes = [...document.querySelectorAll<HTMLElement>('main > :not(.hero), body > footer')];
+if (!still && scenes.length > 1 && document.querySelector('main > .hero')) {
+  document.documentElement.classList.add('has-scenes');
+  scenes.forEach((el, i) => { el.classList.add('scene'); el.style.zIndex = String(i + 2); });
+  let tops: number[] = [], hs: number[] = [];
+  const docTop = (el: HTMLElement) => { let y = 0, n: HTMLElement | null = el; while (n) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return y; };
+  const measure = () => { tops = scenes.map(docTop); hs = scenes.map((el) => el.offsetHeight); };
+  measure();
+  new ResizeObserver(() => { measure(); requestFrame(); }).observe(document.body);
+  const ease3 = (x: number) => 1 - Math.pow(1 - x, 3);
+  const smooth = (x: number) => x * x * (3 - 2 * x);
+  onScroll(({ y, vh }) => {
     const small = isCompact();
-    const reads = [...visible].map((el) => {
-      const top = (el.parentElement ?? el).getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, (vh - top) / (vh * .75)));
-      const s0 = parseFloat(el.dataset.grow || '.9');
-      const from = small ? 1 - (1 - s0) * .6 : s0;
-      return [el, p, from] as const;
+    const s0 = small ? .93 : .86;           // escala con la que llega
+    const out = small ? .06 : .14;          // cuánto se achica al irse
+    const lag = small ? .22 : .5;           // cuánto se queda atrás al irse
+    const vals = scenes.map((el, i) => {
+      const top = tops[i] - y;
+      if (top > vh * 1.05 || top + hs[i] < -vh * .5) return null;
+      // Llega: de abajo de la pantalla hasta el 15 % superior.
+      const a = ease3(Math.min(1, Math.max(0, (vh - top) / (vh * .85))));
+      let scale = s0 + (1 - s0) * a, ty = 0, op = 1;
+      // Se va: mientras la siguiente sube desde abajo hasta arriba de todo.
+      const nTop = i + 1 < scenes.length ? tops[i + 1] - y : Infinity;
+      const b = smooth(Math.min(1, Math.max(0, (vh - nTop) / vh)));
+      if (b > 0) { ty = b * Math.min(hs[i], vh) * lag; scale *= 1 - b * out; op = 1 - b * .7; }
+      return [el, scale, ty, op] as const;
     });
-    return () => reads.forEach(([el, p, from]) => {
-      const e = 1 - Math.pow(1 - p, 2); // frena al final
-      el.style.transform = p >= 1 ? '' : `scale(${(from + (1 - from) * e).toFixed(4)})`;
-      el.style.opacity = p >= 1 ? '' : String(+(.45 + .55 * Math.min(1, e * 1.4)).toFixed(3));
+    return () => vals.forEach((v) => {
+      if (!v) return;
+      const [el, sc, ty, op] = v;
+      const rest = sc > .9995 && ty < .5;
+      el.style.transform = rest ? '' : `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      el.style.opacity = op > .999 ? '' : op.toFixed(3);
+      el.classList.toggle('is-entering', sc < .9995 && ty < .5);
     });
   });
 }
