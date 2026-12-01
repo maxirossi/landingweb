@@ -4,7 +4,6 @@
 import { marquee, marqueeIcons } from '../../config/home';
 import BrandIcon from '../BrandIcon.astro';
 import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../../config/contact';
-import Icon from '../Icon.astro';
 // Cada video tiene versión vertical liviana (540×720, ~0,9 MB) para celular.
 const videos = ['equipo', 'diseno', 'oficina'].map((n) => `/videos/hero-${n}`);
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
@@ -53,7 +52,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
       </form>
 
       <p class="hero-ct__or"><span data-i18n="heroCtOr">o directo</span></p>
-      <a href={waHref} target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-lg hero-ct__wa" aria-label={`Escribir por WhatsApp al ${WHATSAPP_DISPLAY}`} title="Escribir por WhatsApp"><Icon name="whatsapp" class="w-6 h-6" /></a>
+      <a href={waHref} target="_blank" rel="noopener noreferrer" class="hero-ct__wa" aria-label={`Escribir por WhatsApp al ${WHATSAPP_DISPLAY}`} title="Escribir por WhatsApp"><BrandIcon name="whatsapp" color class="hero-ct__wai" /></a>
     </aside>
   </div>
 </section>
@@ -107,8 +106,11 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero-ct__form .btn[disabled] { opacity: .7; cursor: progress; }
   .hero-ct__or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; font-size: 12px; color: var(--muted); }
   .hero-ct__or::before, .hero-ct__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-  /* Solo el ícono de WhatsApp, centrado. */
-  .hero-ct__wa { display: flex; width: 100%; padding-inline: 0; }
+  /* Solo el logo verde de WhatsApp (como el de la app del celular), centrado, sin botón. */
+  .hero-ct__wa { display: grid; place-items: center; width: 56px; height: 56px; margin-inline: auto; border-radius: 50%; transition: transform .2s; }
+  .hero-ct__wa:hover { transform: scale(1.08); }
+  .hero-ct__wa:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  :global(.hero-ct__wai) { width: 44px; height: 44px; }
 
   /* Cinta infinita: dos copias iguales que se desplazan la mitad del ancho. */
   .caps { overflow: hidden; border-bottom: 1px solid var(--line); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
