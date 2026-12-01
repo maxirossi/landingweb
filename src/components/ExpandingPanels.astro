@@ -47,11 +47,11 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
 </ul>
 
 <style>
-  .xp { --ease: cubic-bezier(.65, .05, .25, 1); --dur: .75s; --gap: 12px; --h: clamp(440px, 64vh, 620px);
+  .xp { --ease: cubic-bezier(.65, .05, .25, 1); --dur: .75s; --gap: 12px; --h: clamp(480px, 72vh, 700px);
     display: flex; gap: var(--gap); height: var(--h); margin: 0; padding: 0; list-style: none; }
   .xp__item { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; isolation: isolate; border-radius: var(--r-lg, 22px);
     background: #0b1016; border: 1px solid #ffffff14; transition: flex-grow var(--dur) var(--ease), border-color .4s; }
-  .xp__item.is-open { flex-grow: 6.2; border-color: #2fb79a40; }
+  .xp__item.is-open { flex-grow: 7.5; border-color: #2fb79a40; }
 
   /* Imagen a pantalla completa: más acercada en la franja, se reencuadra al abrirse. */
   /* Tratamiento cinematográfico: las capturas son interfaces claras; se oscurecen y se tiñen de
@@ -67,8 +67,8 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
     background: linear-gradient(180deg, #05080be6 0%, #05080b80 22%, #05080b66 55%, #05080bf2 100%); }
   .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b00 0%, #05080b00 50%, #05080bd9 72%, #05080b 100%); }
   /* Captura completa (sin recorte), arriba, con esquinas redondeadas; el texto va debajo. */
-  .xp__full { position: absolute; z-index: 0; left: 24px; right: 24px; top: 52px; bottom: var(--text-h, 256px); width: calc(100% - 48px); height: auto;
-    max-height: calc(100% - 60px - var(--text-h, 256px)); margin: 0 auto; object-fit: contain; object-position: center top; pointer-events: none;
+  .xp__full { position: absolute; z-index: 0; left: 14px; right: 14px; top: 46px; bottom: var(--text-h, 226px); width: calc(100% - 28px); height: auto;
+    max-height: calc(100% - 52px - var(--text-h, 226px)); margin: 0 auto; object-fit: contain; object-position: center top; pointer-events: none;
     opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .3s, transform .3s; }
   .xp__item.is-open .xp__full { opacity: 1; transform: none; transition: opacity .6s ease .28s, transform .75s var(--ease) .22s; }
   .xp__full { border-radius: 12px; filter: drop-shadow(0 24px 40px #000c); }
@@ -106,7 +106,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
 
   /* Contenido: ancho fijo para que no se reacomode mientras la tarjeta crece; aparece escalonado. */
   .xp__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none; }
-  .xp__inner { width: min(560px, 52vw); padding: 0 24px 24px; display: grid; gap: 12px; }
+  .xp__inner { width: min(600px, 56vw); padding: 0 24px 22px; display: grid; gap: 10px; }
   .xp__inner > * { opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .3s; }
   .xp__item.is-open .xp__body { pointer-events: auto; }
   .xp__item.is-open .xp__inner > * { opacity: 1; transform: none; transition: opacity .55s ease, transform .6s var(--ease); }
@@ -132,9 +132,9 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   @media (max-width: 760px) {
     .xp { flex-direction: column; height: auto; --gap: 10px; }
     .xp__item { flex: none; height: 76px; transition: height var(--dur) var(--ease), border-color .4s; }
-    .xp__item.is-open { height: 500px; }
-    .xp { --text-h: 226px; }
-    .xp__full { left: 14px; right: 14px; width: calc(100% - 28px); top: 48px; }
+    .xp__item.is-open { height: 520px; }
+    .xp { --text-h: 218px; }
+    .xp__full { left: 8px; right: 8px; width: calc(100% - 16px); top: 44px; }
     .xp__img { object-position: top center; }
     .xp__num { left: 18px; right: auto; top: 50%; translate: 0 -50%; transition: top var(--dur) var(--ease), translate var(--dur) var(--ease); }
     .xp__item.is-open .xp__num { left: 18px; top: 18px; translate: 0 0; }
