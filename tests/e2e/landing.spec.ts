@@ -282,6 +282,10 @@ test('servicios como mazo: al bajar, la carta de arriba se va al costado y apare
   await expect(root.locator('[data-deck-now]')).toHaveText('2');
   await expect.poll(() => cards.nth(0).evaluate((el) => el.getBoundingClientRect().left)).toBeGreaterThan(page.viewportSize()!.width * .9);
   await expect(cards.nth(1)).not.toHaveAttribute('inert', '');
+  await goTo(2 / 3);
+  await expect(root.locator('[data-deck-now]')).toHaveText('3');
+  // las cartas se van alternando: la primera a la derecha, la segunda a la izquierda
+  await expect.poll(() => cards.nth(1).evaluate((el) => el.getBoundingClientRect().right)).toBeLessThan(page.viewportSize()!.width * .1);
   await goTo(1);
   await expect(root.locator('[data-deck-now]')).toHaveText('4');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

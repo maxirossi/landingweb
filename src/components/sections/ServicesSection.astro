@@ -213,10 +213,12 @@ const tKey = (s: Svc, part: 'Title' | 'Desc') => (s.k === 'svcApps' ? (part === 
         const d = p - i;
         let tf: string, op = 1, shade = 0;
         if (d > 0) {
-          // Se va hacia el costado (derecha, fuera de pantalla), girando como una carta que se
-          // descarta. Opaca casi todo el recorrido: así no se mezcla con la de abajo.
+          // Se va hacia un costado (fuera de pantalla), girando como una carta que se descarta:
+          // las pares a la derecha y las impares a la izquierda. Opaca casi todo el recorrido,
+          // así no se mezcla con la de abajo.
           const k = Math.min(d, 1);
-          tf = `translate3d(${k * 165}%, ${k * -6}%, 0) rotate(${k * 16}deg)`;
+          const dir = i % 2 ? -1 : 1;
+          tf = `translate3d(${dir * k * 165}%, ${k * -6}%, 0) rotate(${dir * k * 16}deg)`;
           op = k < .7 ? 1 : 1 - (k - .7) / .3;
         } else {
           // Atrás en el mazo: más abajo, más chica, inclinada y en sombra.
