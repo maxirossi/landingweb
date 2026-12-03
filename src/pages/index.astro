@@ -6,18 +6,15 @@ import HeroSection from '../components/sections/HeroSection.astro';
 import ProofBand from '../components/sections/ProofBand.astro';
 import ServicesSection from '../components/sections/ServicesSection.astro';
 import ProcessSection from '../components/sections/ProcessSection.astro';
-import NeedsSection from '../components/sections/NeedsSection.astro';
-import FaqSection from '../components/sections/FaqSection.astro';
 import ContactSection from '../components/sections/ContactSection.astro';
-import { homeJsonLd, faqPage } from '../lib/structuredData';
-import { faqs } from '../config/home';
+import { homeJsonLd } from '../lib/structuredData';
 import ContactWidget from '../components/ContactWidget.astro';
 ---
 
 <Layout
   title="MateLabs — Software a medida, productos digitales e inteligencia artificial"
   description="Estudio de software en Rosario, Argentina. Desarrollo web, plataformas SaaS, integración de IA y automatización para negocios reales."
-  jsonLd={[homeJsonLd(), { '@context': 'https://schema.org', ...faqPage(faqs.map((f) => [f.q.es, f.a.es])) }]}
+  jsonLd={[homeJsonLd()]}
 >
   <Header />
 
@@ -25,9 +22,7 @@ import ContactWidget from '../components/ContactWidget.astro';
     <HeroSection />
     <ProofBand />
     <ServicesSection />
-    <NeedsSection />
     <ProcessSection />
-    <FaqSection />
     <ContactSection />
   </main>
 

@@ -1,44 +1,113 @@
 ---
+// «Cómo trabajamos» animado: al llegar a la sección, la línea se dibuja de izquierda a derecha y
+// cada paso se enciende cuando la línea lo alcanza (punto que late, número, título y texto que
+// suben). Cada paso tiene un ícono SVG animado en loop (ProcessIcons.astro + process-icons.css):
+// Entender = lupa que barre líneas · Diseñar = wireframe que se arma · Desarrollar = código que
+// se tipea · Evolucionar = barras que crecen. Sin JS o con «reducir
+// movimiento» se ve todo quieto y completo.
 const steps = [
-  { n: '01', k: 1, title: 'Entender', desc: 'Definimos el problema, el contexto del negocio y los objetivos antes de escribir código.' },
-  { n: '02', k: 2, title: 'Diseñar', desc: 'Armamos la experiencia, el alcance y la arquitectura, con foco en lo simple.' },
-  { n: '03', k: 3, title: 'Desarrollar', desc: 'Construimos, probamos y publicamos en entregas cortas que podés usar.' },
-  { n: '04', k: 4, title: 'Evolucionar', desc: 'Medimos el uso real y mejoramos el producto a partir de los resultados.' },
+  { n: '01', k: 1, v: 'find', title: 'Entender', desc: 'Definimos el problema, el contexto del negocio y los objetivos antes de escribir código.' },
+  { n: '02', k: 2, v: 'design', title: 'Diseñar', desc: 'Armamos la experiencia, el alcance y la arquitectura, con foco en lo simple.' },
+  { n: '03', k: 3, v: 'code', title: 'Desarrollar', desc: 'Construimos, probamos y publicamos en entregas cortas que podés usar.' },
+  { n: '04', k: 4, v: 'grow', title: 'Evolucionar', desc: 'Medimos el uso real y mejoramos el producto a partir de los resultados.' },
 ];
+import ProcessIcon from '../ProcessIcons.astro';
+import '../../styles/process-icons.css';
 ---
-<section id="proceso" class="section process" aria-labelledby="pr-title">
+<section id="proceso" class="section process" aria-labelledby="pr-title" data-process>
   <div class="container-safe">
     <div class="sectionhead">
       <div>
-        <p class="eyebrow" data-i18n="processEyebrow">04 / Cómo trabajamos</p>
+        <p class="eyebrow" data-i18n="processEyebrow">03 / Cómo trabajamos</p>
         <h2 id="pr-title" class="display mt-3.5" ><span data-i18n="processTitleA">De la idea</span> <span class="dim" data-i18n="processTitleB">a producción.</span></h2>
       </div>
       <p data-i18n="processSubtitle">Un proceso claro, entregas concretas y evolución continua.</p>
     </div>
-    <ol class="steps">
-      {steps.map((s) => (
-        <li class="step">
-          <span class="num">{s.n}</span>
-          <h3 class="step__title" data-i18n={`step${s.k}Title`}>{s.title}</h3>
-          <p class="step__desc" data-i18n={`step${s.k}Desc`}>{s.desc}</p>
-        </li>
-      ))}
-    </ol>
+    <div class="steps-wrap">
+      <span class="steps__line" aria-hidden="true"></span>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step" style={`--i:${i}`}>
+            <span class="step__dot" aria-hidden="true"></span>
+            <div class="viz"><ProcessIcon name={s.v} /></div>
+            <span class="num">{s.n}</span>
+            <h3 class="step__title" data-i18n={`step${s.k}Title`}>{s.title}</h3>
+            <p class="step__desc" data-i18n={`step${s.k}Desc`}>{s.desc}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
   .process { background: #101820; border-block: 1px solid var(--line); }
+  .steps-wrap { position: relative; }
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; }
-  .step { position: relative; padding-top: 20px; border-top: 2px solid #384c55; }
-  .step::before { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-  .step__title { margin: 10px 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+  /* Línea de base y línea de progreso (se dibuja al entrar en pantalla). */
+  .steps-wrap::before, .steps__line { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .steps-wrap::before { background: #2a3a43; }
+  .steps__line { z-index: 1; background: linear-gradient(90deg, #0e857a, #2fb79a); transform-origin: left; }
+  .step { position: relative; padding-top: 26px; }
+  .step__dot { position: absolute; top: -5px; left: 0; z-index: 2; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .step__dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; }
+  .step__title { margin: 8px 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
   .step__desc { font-size: 14px; color: var(--muted); }
-  @media (max-width: 850px) { .steps { grid-template-columns: 1fr 1fr; gap: 28px 20px; } }
+
+  /* Recuadro del ícono (~180×100). */
+  .viz { position: relative; width: min(100%, 180px); aspect-ratio: 9 / 5; margin-bottom: 16px; padding: 4px; border-radius: 12px; border: 1px solid #2a3a43; background: #141c23; transition: border-color .3s; }
+  .step:hover .viz { border-color: #2fb79a66; }
+
+  /* Animación (solo con JS y sin «reducir movimiento»): .is-armed oculta; .is-on reproduce. */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-armed .steps__line { transform: scaleX(0); }
+    .is-on .steps__line { transform: scaleX(1); transition: transform 2.4s cubic-bezier(.45, 0, .2, 1) .1s; }
+    .is-armed .step__dot { transform: scale(0); }
+    .is-on .step__dot { transform: scale(1); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1) calc(.2s + var(--i) * .6s); }
+    .is-on .step__dot::after { animation: pr-ping 2.4s ease-out calc(.5s + var(--i) * .6s) infinite; }
+    .is-armed .step > :not(.step__dot) { opacity: 0; transform: translateY(18px); }
+    .is-on .step > :not(.step__dot) { opacity: 1; transform: none; transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1), border-color .3s; }
+    .is-on .step > .viz { transition-delay: calc(.3s + var(--i) * .6s); }
+    .is-on .step > .num { transition-delay: calc(.38s + var(--i) * .6s); }
+    .is-on .step > .step__title { transition-delay: calc(.44s + var(--i) * .6s); }
+    .is-on .step > .step__desc { transition-delay: calc(.5s + var(--i) * .6s); }
+
+  }
+  @keyframes pr-ping { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(3); opacity: 0; } }
+
+  /* Tablet: dos columnas, sin línea horizontal. */
+  @media (max-width: 850px) {
+    .steps { grid-template-columns: 1fr 1fr; gap: 34px 20px; }
+    .steps-wrap::before, .steps__line { display: none; }
+    .step { padding-top: 0; }
+    .step__dot { display: none; }
+  }
+  /* Celular: línea vertical a la izquierda que se dibuja de arriba hacia abajo. */
   @media (max-width: 480px) {
     .steps { grid-template-columns: 1fr; gap: 0; }
-    .step { border-top: 0; border-left: 2px solid #384c55; padding: 0 0 26px 22px; }
-    .step::before { top: 2px; left: -6px; }
+    .steps-wrap::before, .steps__line { display: block; top: 0; bottom: 30px; left: 0; right: auto; width: 2px; height: auto; }
+    .steps__line { transform-origin: top; }
+    .step { padding: 0 0 30px 22px; }
+    .step__dot { display: block; top: 0; left: -5px; }
+    .viz { width: min(100%, 220px); }
     .step__title { margin-top: 4px; font-size: 19px; }
   }
+  @media (max-width: 480px) and (prefers-reduced-motion: no-preference) {
+    .is-armed .steps__line { transform: scaleY(0); }
+    .is-on .steps__line { transform: scaleY(1); }
+  }
 </style>
+
+<script>
+  // Al llegar a la sección (una sola vez), arranca la secuencia.
+  const sec = document.querySelector<HTMLElement>('[data-process]');
+  if (sec && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    sec.classList.add('is-armed');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      sec.classList.add('is-on');
+    }, { threshold: .3 });
+    io.observe(sec);
+  }
+</script>

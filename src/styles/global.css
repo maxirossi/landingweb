@@ -158,6 +158,21 @@
   .navbar-glass .btn-sm { border-radius: 999px; }
 }
 
+/* Botón «Hablemos» del header: entra deslizándose desde el costado al cargar; al pasar el mouse
+   un relleno claro barre de izquierda a derecha. */
+.hdr-cta { position: relative; overflow: hidden; isolation: isolate; gap: 0; padding-inline: 1.1rem; transition: box-shadow .3s, transform .2s; }
+.hdr-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #2fb79a, #5cccb3); transform: translateX(-101%); transition: transform .45s cubic-bezier(.65,.05,.25,1); }
+.hdr-cta__txt { transition: color .3s; }
+.hdr-cta:hover, .hdr-cta:focus-visible { color: #062420; box-shadow: 0 10px 28px -10px #2fb79acc; transform: none; }
+.hdr-cta:hover::before, .hdr-cta:focus-visible::before { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hdr-cta { animation: hdr-cta-in .8s cubic-bezier(.2,.8,.2,1) .35s both; }
+  .hdr-cta .hdr-cta__txt { display: inline-block; animation: hdr-cta-txt .7s cubic-bezier(.2,.8,.2,1) .55s both; }
+}
+@keyframes hdr-cta-in { from { opacity: 0; transform: translateX(40px); clip-path: inset(0 0 0 100% round 999px); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes hdr-cta-txt { from { opacity: 0; transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { .hdr-cta, .hdr-cta::before { transition: none; } }
+
 /* Menús expandibles del header */
 .dnav__link, .dnav__trigger { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .35rem; padding: 0 .85rem; border-radius: .4rem; font-size: 14px; color: var(--muted); background: none; border: 0; cursor: pointer; transition: color .2s, background-color .2s; white-space: nowrap; font-family: inherit; }
 .dnav__link:hover, .dnav__trigger:hover, .dnav__trigger[aria-expanded="true"] { color: var(--accent); background: transparent; }
@@ -165,7 +180,8 @@
 .dnav__trigger svg { width: .9rem; height: .9rem; transition: transform .15s; }
 .dnav__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 .dnav__nojs { display: none; }
-.mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px -20px rgba(0,0,0,.7); max-height: calc(100vh - 4rem); overflow-y: auto; }
+/* Submenú más oscuro que el header para distinguirlo, separado por una línea arriba. */
+.mega { position: absolute; left: 0; right: 0; top: 100%; background: #05080b; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: 0 30px 50px -20px rgba(0,0,0,.85); max-height: calc(100vh - 4rem); overflow-y: auto; }
 .mega[hidden] { display: none; }
 .mega__inner { display: grid; gap: 2rem; padding-block: 1.75rem; }
 .mega__cols-servicios { grid-template-columns: 3fr 2fr; }
@@ -173,7 +189,7 @@
 .mega__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
 .mega__list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mega__opt { display: flex; gap: .85rem; padding: .85rem; border-radius: .6rem; text-decoration: none; color: inherit; transition: background-color .2s; }
-.mega__opt:hover { background: var(--surface); }
+.mega__opt:hover { background: #111921; }
 .mega__opt strong { display: block; font-weight: 600; color: var(--text); }
 .mega__opt span.d { display: block; margin-top: .125rem; font-size: .875rem; line-height: 1.45; color: var(--muted); }
 .mega__icon { display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: .6rem; background: rgb(47 183 154 / 8%); border: 1px solid var(--line); color: var(--accent); }
@@ -186,7 +202,7 @@
 .mega a:focus-visible, .mega button:focus-visible, .dnav__trigger:focus-visible, .dnav__link:focus-visible { outline: 2px solid #2fb79a; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .mega:not([hidden]) { animation: mega-in .15s ease-out; } }
 @keyframes mega-in { from { opacity: 0; transform: translateY(-4px); } }
-.mnav { border-top: 1px solid var(--line); background: var(--bg); max-height: calc(100vh - 4rem); overflow-y: auto; }
+.mnav { border-top: 1px solid var(--line); background: #05080b; max-height: calc(100vh - 4rem); overflow-y: auto; }
 .mnav details { border-bottom: 1px solid var(--line); }
 .mnav summary { display: flex; min-height: 3rem; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; color: var(--text); }
 .mnav summary::-webkit-details-marker { display: none; }

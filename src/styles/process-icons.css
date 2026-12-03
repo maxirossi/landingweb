@@ -1,0 +1,128 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Íconos animados de «Cómo trabajamos» (01 Entender · 02 Diseñar · 03 Desarrollar
+   · 04 Evolucionar). SVG inline + CSS puro, sin librerías.
+
+   · Cada ícono es independiente: su bloque de CSS solo usa clases con su prefijo
+     (.pi-find, .pi-design, .pi-code, .pi-grow) y las variables de abajo.
+   · Solo se animan transform y opacity (nada de width/height/top/left).
+   · viewBox fijo 0 0 180 100: sin saltos de diseño.
+   · Los cuatro loops están desfasados con --pi-delay para que no se vean robóticos.
+   · prefers-reduced-motion: quedan quietos en su estado final (completo).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pi {
+  --pi-accent: #2fb79a;      /* teal de MateLabs */
+  --pi-violet: #7c8cff;
+  --pi-yellow: #f5b742;
+  --pi-line: #2a3a43;        /* trazos apagados */
+  --pi-line-2: #3a4d58;
+  display: block; width: 100%; height: auto; overflow: visible;
+}
+/* Los transform se calculan sobre la propia figura (no sobre el SVG entero). */
+.pi * { transform-box: fill-box; }
+
+/* ── 01 Entender: la lupa barre las líneas y una se ilumina en teal. Ciclo 3 s. ── */
+.pi-find { --pi-delay: 0s; }
+.pi-find .t { fill: var(--pi-line); }
+.pi-find .hl { fill: var(--pi-accent); opacity: 0; animation: pi-find-hl 3s ease var(--pi-delay) infinite; }
+.pi-find .lens { animation: pi-find-lens 3s ease-in-out var(--pi-delay) infinite; }
+.pi-find .lens circle { fill: #0b1117cc; stroke: var(--pi-accent); stroke-width: 3; }
+.pi-find .lens path { stroke: var(--pi-accent); stroke-width: 4; stroke-linecap: round; fill: none; }
+/* Barrido de 1,2 s (0–40 %), queda quieta mientras la línea brilla, vuelve. */
+@keyframes pi-find-lens {
+  0%       { transform: translateX(0); }
+  40%, 82% { transform: translateX(78px); }
+  100%     { transform: translateX(0); }
+}
+/* La línea se ilumina al terminar el barrido (0,3 s) y se apaga al final. */
+@keyframes pi-find-hl {
+  0%, 40%  { opacity: 0; }
+  50%, 82% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+/* ── 02 Diseñar: los bloques del wireframe caen de a uno, encajan con un rebote
+      suave, se quedan 1 s y se desvanecen. Ciclo 3,5 s, escalonado 0,15 s. ── */
+.pi-design { --pi-delay: .7s; }
+.pi-design .b { fill: #1b2a33; stroke: var(--pi-line-2); stroke-width: 1.5; opacity: 0;
+  animation: pi-design-drop 3.5s var(--pi-delay) infinite; animation-delay: calc(var(--pi-delay) + var(--i, 0) * .15s); }
+.pi-design .b.main { fill: #2fb79a33; stroke: var(--pi-accent); }
+@keyframes pi-design-drop {
+  0%       { opacity: 0; transform: translateY(-26px); animation-timing-function: cubic-bezier(.34, 1.5, .64, 1); } /* overshoot leve */
+  16%      { opacity: 1; transform: translateY(0); }
+  70%      { opacity: 1; transform: translateY(0); animation-timing-function: ease-in; }
+  84%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+/* ── 03 Desarrollar: las líneas de código se tipean una tras otra (scaleX en
+      pasos, como teclas), el cursor parpadea 2 veces al final, fade y reinicio.
+      Ciclo 4 s. Cada barra tiene su tramo del ciclo para que se escriban en orden
+      y se borren todas juntas. ── */
+.pi-code { --pi-delay: 1.4s; }
+.pi-code .c { transform-origin: left center; transform: scaleX(0); }
+.pi-code .c1 { fill: var(--pi-violet); animation: pi-code-1 4s var(--pi-delay) infinite; }
+.pi-code .c2 { fill: var(--pi-accent); animation: pi-code-2 4s var(--pi-delay) infinite; }
+.pi-code .c3 { fill: var(--pi-yellow); animation: pi-code-3 4s var(--pi-delay) infinite; }
+.pi-code .c4 { fill: var(--pi-violet); animation: pi-code-4 4s var(--pi-delay) infinite; }
+.pi-code .caret { fill: #e9eff2; opacity: 0; animation: pi-code-caret 4s var(--pi-delay) infinite; }
+.pi-code .gutter { fill: var(--pi-line); }
+/* Tramos: barra 1 0–12 %, 2 12–25 %, 3 25–36 %, 4 36–46 %; quietas hasta 80 %; fade 80–90 %. */
+@keyframes pi-code-1 { 0% { transform: scaleX(0); opacity: 1; animation-timing-function: steps(7, end); } 12%, 80% { transform: scaleX(1); opacity: 1; } 90%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes pi-code-2 { 0%, 12% { transform: scaleX(0); opacity: 1; animation-timing-function: steps(9, end); } 25%, 80% { transform: scaleX(1); opacity: 1; } 90%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes pi-code-3 { 0%, 25% { transform: scaleX(0); opacity: 1; animation-timing-function: steps(6, end); } 36%, 80% { transform: scaleX(1); opacity: 1; } 90%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes pi-code-4 { 0%, 36% { transform: scaleX(0); opacity: 1; animation-timing-function: steps(5, end); } 46%, 80% { transform: scaleX(1); opacity: 1; } 90%, 100% { transform: scaleX(1); opacity: 0; } }
+/* Cursor: aparece al terminar la última barra y parpadea 2 veces (0,5 s cada una). */
+@keyframes pi-code-caret {
+  0%, 46%   { opacity: 0; }
+  47%, 52%  { opacity: 1; }
+  53%, 58%  { opacity: 0; }
+  59%, 64%  { opacity: 1; }
+  65%, 70%  { opacity: 0; }
+  71%, 80%  { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+
+/* ── 04 Evolucionar: las barras crecen desde abajo con rebote elástico; la última
+      (teal) se pasa un 10 % y vuelve, con un brillo al completarse. En el ciclo
+      siguiente todas crecen más alto (dos niveles alternados = evolución
+      continua). Cada nivel dura 3,5 s → animación de 7 s. ── */
+.pi-grow { --pi-delay: 2.1s; }
+.pi-grow .g { fill: #26424a; transform-origin: center bottom; transform: scaleY(.8);
+  animation: pi-grow-bar 7s var(--pi-delay) infinite; animation-delay: calc(var(--pi-delay) + var(--i, 0) * .08s); }
+.pi-grow .g.top { fill: var(--pi-accent); animation-name: pi-grow-top; }
+.pi-grow .glow { fill: var(--pi-accent); opacity: 0; filter: blur(6px); animation: pi-grow-glow 7s var(--pi-delay) infinite; animation-delay: calc(var(--pi-delay) + .32s); }
+.pi-grow .base { stroke: var(--pi-line-2); stroke-width: 1.5; }
+@keyframes pi-grow-bar {
+  0%        { transform: scaleY(0); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  13%, 42%  { transform: scaleY(.8); animation-timing-function: ease-in; }
+  50%       { transform: scaleY(0); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  63%, 92%  { transform: scaleY(1); animation-timing-function: ease-in; }
+  100%      { transform: scaleY(0); }
+}
+@keyframes pi-grow-top {
+  0%        { transform: scaleY(0); animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  9%        { transform: scaleY(.88); }           /* overshoot +10 % */
+  15%, 42%  { transform: scaleY(.8); animation-timing-function: ease-in; }
+  50%       { transform: scaleY(0); animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  59%       { transform: scaleY(1.1); }           /* overshoot +10 % */
+  65%, 92%  { transform: scaleY(1); animation-timing-function: ease-in; }
+  100%      { transform: scaleY(0); }
+}
+@keyframes pi-grow-glow {
+  0%, 12%   { opacity: 0; }
+  18%, 36%  { opacity: .45; }
+  44%, 62%  { opacity: 0; }
+  68%, 86%  { opacity: .7; }
+  94%, 100% { opacity: 0; }
+}
+
+/* Sin animación: cada ícono queda completo y quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .pi *, .pi .lens { animation: none !important; }
+  .pi-find .hl { opacity: 1; }
+  .pi-design .b { opacity: 1; }
+  .pi-code .c { transform: none; }
+  .pi-code .caret { opacity: 1; }
+  .pi-grow .g { transform: none; }
+  .pi-grow .glow { opacity: .5; }
+}

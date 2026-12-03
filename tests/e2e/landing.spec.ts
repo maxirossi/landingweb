@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const ROUTES = ['/', '/servicios/', '/servicios/desarrollo-de-software-a-medida/', '/servicios/plataformas-web-y-saas/', '/servicios/integracion-de-inteligencia-artificial/', '/nosotros/'];
-const ANCHORS = ['portfolio', 'eymate', 'mateturnos', 'mateturnos-web', 'mateturnos-app', 'quericorosario', 'octomatelabs', 'servicios', 'necesitas', 'caso', 'proceso', 'preguntas', 'contacto'];
+const ANCHORS = ['portfolio', 'eymate', 'mateturnos', 'mateturnos-web', 'mateturnos-app', 'quericorosario', 'octomatelabs', 'servicios', 'caso', 'proceso', 'contacto'];
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1024;
 
 test.describe('rutas', () => {
@@ -227,7 +227,7 @@ test('productos: la lista se abre de a uno, marca la pared y los enlaces del her
   const items = page.locator('[data-proof-item]');
   await expect(items).toHaveCount(9); // 8 productos + el sitio de cliente
   await expect(page.locator('[data-proof-num]')).toHaveAttribute('data-n', '8');
-  await expect(page.locator('.proof__inside li')).toHaveCount(2);
+  await expect(page.locator('.proof__inside')).toHaveCount(0);
   await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(0);
   await page.locator('#octomatelabs .proof__item').click();
   await expect(page.locator('#octomatelabs .proof__item')).toHaveAttribute('aria-expanded', 'true');
@@ -246,7 +246,7 @@ test('productos: la lista se abre de a uno, marca la pared y los enlaces del her
 test('franja de productos y servicios apilados están en la home', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#proof-title')).toBeVisible();
-  await expect(page.locator('#servicios .sv')).toHaveCount(4);
+  await expect(page.locator('#servicios .xp__item')).toHaveCount(5);
   await expect(page.locator('#servicios a[href="https://desarrolloappsrosario.com/"]')).toHaveAttribute('rel', /noopener/);
 });
 
