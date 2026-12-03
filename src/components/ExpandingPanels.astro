@@ -26,7 +26,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
 <ul class="xp" data-xp aria-label={label}>
   {panels.map((p, i) => (
     <li class:list={['xp__item', i === open && 'is-open']} style={`--i:${i}`}>
-      <img class="xp__img" src={p.img} alt="" loading="lazy" decoding="async" width="800" height="500"
+      <img class="xp__img" src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 100vw, 60vw" alt="" loading="lazy" decoding="async" width="800" height="500"
         style={p.imgPos ? `object-position:${p.imgPos}` : undefined} />
       <span class="xp__shade" aria-hidden="true"></span>
       <div class="xp__stage" aria-hidden="true">
@@ -38,7 +38,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
           <img src={p.img} srcset={p.imgSrcset} sizes="(max-width: 760px) 92vw, 760px" alt="" loading="lazy" decoding="async" width="800" height="500" />
         </div>
       </div>
-      <span class="xp__cover" aria-hidden="true"><span class="xp__vtitle" data-i18n={p.titleKey}>{p.title}</span></span>
+      <span class="xp__cover" aria-hidden="true"><span class="xp__vtitle">{p.title}</span></span>
       <button type="button" class="xp__toggle" id={`${id}-btn-${i}`} aria-expanded={i === open ? 'true' : 'false'} aria-controls={`${id}-body-${i}`}>
         <span class="xp__num">{p.num}</span>
         <span class="xp__icon" aria-hidden="true"><Icon name={p.icon} /></span>
@@ -49,7 +49,7 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
           {p.tag && <p class="xp__tag" data-i18n={p.tagKey}>{p.tag}</p>}
           <p class="xp__desc" data-i18n={p.descKey}>{p.desc}</p>
           <p class="xp__title"><span class="xp__ticon" aria-hidden="true"><Icon name={p.icon} /></span><span data-i18n={p.titleKey}>{p.title}</span></p>
-          <a href={p.href} class="xp__cta" {...(p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={p.ctaKey}>{p.cta}</span>{p.external && <span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span>}</a>
+          <a href={p.href} class="xp__cta" {...(p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><span data-i18n={p.ctaKey}>{p.cta}</span>{p.external && <span class="sr-only">(se abre en una pestaña nueva)</span>}</a>
         </div>
       </div>
     </li>
@@ -153,24 +153,20 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
   .xp__cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   /* Tablet: menos alto y franjas un poco más anchas. */
-  @media (max-width: 1100px) { .xp__desc { display: block; overflow: visible; }  .xp { --h: clamp(420px, 58vh, 540px); --gap: 10px; } .xp__item.is-open { flex-grow: 4.6; } .xp__inner { width: min(560px, 60vw); } }
+  @media (max-width: 1100px) { .xp { --h: clamp(420px, 58vh, 540px); --gap: 10px; } .xp__item.is-open { flex-grow: 4.6; } .xp__inner { width: min(560px, 60vw); } }
 
   /* Celular: acordeón vertical. Franjas horizontales de 76 px con número, título e ícono; la
      abierta muestra imagen, descripción y botón. */
   @media (max-width: 760px) {
     .xp { flex-direction: column; height: auto; --gap: 10px; }
     .xp__item { flex: none; height: 76px; transition: height var(--dur) var(--ease), border-color .4s; }
-    /* El texto va completo (hasta 4 líneas a 320 px), sin cortarlo con puntos suspensivos. */
-    .xp__item.is-open { height: 560px; }
-    .xp { --text-h: 208px; }
-    .xp__desc { display: block; overflow: visible; font-size: 15px; }
-    .xp__tag { font-size: 12px; letter-spacing: .08em; }
-    .xp__cta { min-height: 44px; }
+    .xp__item.is-open { height: 520px; }
+    .xp { --text-h: 168px; }
     .xp__stage { left: 10px; right: 10px; top: 46px; }
     .xp__browser { --bar: 24px; border-radius: 9px; transform: rotateY(-8deg) rotateX(3deg) scale(.94); }
     .xp__bar { gap: 10px; padding: 0 9px; }
     .xp__lights i { width: 8px; height: 8px; }
-    .xp__url { height: 18px; font-size: 12px; flex-basis: 70%; }
+    .xp__url { height: 16px; font-size: 10px; flex-basis: 70%; }
     .xp__img { object-position: top center; }
     .xp__num { left: 18px; right: auto; top: 50%; translate: 0 -50%; transition: top var(--dur) var(--ease), translate var(--dur) var(--ease); }
     .xp__item.is-open .xp__num { left: 18px; top: 18px; translate: 0 0; }
@@ -185,7 +181,6 @@ const { panels, label, id = 'xp', open = 0 } = Astro.props;
     .xp__item.is-open .xp__shade { background: linear-gradient(180deg, #05080b66 0%, #05080b00 20%, #05080bcc calc(100% - var(--text-h) - 6px), #070b0f calc(100% - var(--text-h) + 24px)); }
   }
 
-  @media (max-width: 359px) { .xp { --text-h: 240px; } .xp__item.is-open { height: 590px; } }
   /* Sin JS: todo legible (la primera abierta; las demás muestran su título). */
   @media (prefers-reduced-motion: reduce) {
     .xp__item, .xp__img, .xp__shade, .xp__num, .xp__icon, .xp__inner > *, .xp__stage, .xp__browser { transition: none !important; }

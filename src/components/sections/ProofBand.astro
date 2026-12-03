@@ -7,7 +7,7 @@
 // y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde.
 // Debajo, en su propio grupo, el sitio de cliente (Persianas Rosario, #caso): no suma al número.
 // Cada captura de la pared es un enlace al sitio (pausa al apuntar). Sin cifras inventadas: el número sale de portfolio.ts (productos con sitio público).
-import { portfolio } from '../../config/portfolio';
+import { portfolio, internals } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
 import { caseStudy as cs } from '../../config/home';
 import BrandIcon from '../BrandIcon.astro';
@@ -109,7 +109,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
           <div class={`proof__col c${c}`}>
             <div class="proof__run">
               {[0, 1].map(() => col.map((s) => (
-                <a href={s.href} target="_blank" rel="noopener noreferrer" tabindex="-1" class:list={['proof__shot', s.phone && 'is-phone']} data-p={s.id} data-name={s.name} aria-label={`${s.name} (se abre en una pestaña nueva)`}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" tabindex="-1" class:list={['proof__shot', s.phone && 'is-phone']} data-p={s.id} aria-label={`${s.name} (se abre en una pestaña nueva)`}>
                   <img src={s.src} alt="" loading="lazy" decoding="async" draggable="false" />
                   <span class="proof__tag" aria-hidden="true">{s.name}</span>
                 </a>
@@ -138,14 +138,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 </section>
 
 <style>
-  /* A todo el ancho y sin esquinas redondeadas, como el resto de las secciones. */
-  .proof { padding: 0; background: var(--bg); }
+  .proof { padding: clamp(16px, 2.4vw, 28px) clamp(12px, 2vw, 24px) 0; background: var(--bg); }
   .proof__card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: center; gap: clamp(24px, 4vw, 64px); min-height: clamp(560px, 46vw, 680px); padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) max(28px, calc((100% - 1180px) / 2));
-    border-radius: 0; color: var(--text);
+    align-items: center; gap: clamp(24px, 4vw, 64px); min-height: clamp(560px, 46vw, 680px); padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) clamp(24px, 5vw, 80px);
+    border-radius: clamp(20px, 2.6vw, 32px); color: var(--text);
     background: radial-gradient(80% 90% at 85% 50%, #2fb79a17 0%, transparent 60%), linear-gradient(160deg, #121c25 0%, #0d151c 100%); }
   /* Borde fijo (el brillo que giraba repintaba la tarjeta entera en cada cuadro). */
-  .proof__card::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-bottom: 1px solid var(--line); }
+  .proof__card::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; border: 1px solid #ffffff17; }
 
   .proof__fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   .proof__grid { position: absolute; inset: 0; background-image: radial-gradient(#ffffff1c 1px, transparent 1.2px); background-size: 22px 22px;
@@ -161,8 +160,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 
   .proof__title { position: relative; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); margin: 22px 0 0; }
   .proof__num { flex: none; font-size: clamp(110px, 13vw, 190px); line-height: .8; font-weight: 800; letter-spacing: -.08em;
-    /* El espaciado negativo achica la caja y cortaba el borde derecho del número. */
-    padding-right: .1em; margin-right: -.1em;
     background: linear-gradient(160deg, #7fd9c3 0%, #2fb79a 45%, #0e857a 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent; }
   .proof__words { font-size: clamp(26px, 2.9vw, 42px); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
@@ -251,7 +248,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .proof__card.is-focus .proof__shot.is-hit { opacity: 1; transform: scale(1.04); outline: 2px solid var(--accent); }
 
   .proof__mascot { position: absolute; right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 36px); z-index: 4; display: grid; justify-items: end; gap: 8px; animation: proof-bob 4.5s ease-in-out infinite; pointer-events: none; will-change: transform; }
-  .proof__mascot img { width: clamp(96px, 9vw, 132px); height: auto; filter: drop-shadow(0 16px 26px #000a); }
+  .proof__mascot img { width: clamp(96px, 9vw, 132px); filter: drop-shadow(0 16px 26px #000a); }
   .proof__bubble { padding: 8px 13px; border-radius: 14px 14px 4px 14px; background: var(--text); color: #0b1016; font-size: 13px; font-weight: 700; white-space: nowrap;
     box-shadow: 0 10px 24px -8px #000c; transform-origin: 100% 100%; animation: proof-pop 4.5s ease-in-out infinite; }
   @keyframes proof-bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
