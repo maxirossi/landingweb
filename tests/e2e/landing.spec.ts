@@ -34,7 +34,7 @@ test('enlaces externos abren en pestaña nueva con rel noopener y apuntan a los 
   const set = new Set(hrefs.map(([h]) => h));
   for (const h of ['https://eymate.site/', 'https://mateturnos.site/', 'https://play.google.com/store/apps/details?id=site.mateturnos.app', 'https://quericorosario.com/', 'https://octomatelabs.site/']) expect(set.has(h), h).toBe(true);
   await expect(page.locator('a[href="https://desarrolloappsrosario.com/"]').first()).toBeAttached();
-  await expect(page.locator('a[href^="mailto:contactomatelabs@gmail.com"]').first()).toBeAttached();
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0); // sin email público: contacto por formulario y WhatsApp
   await expect(page.locator('a[href^="https://wa.me/5493417443288"]').first()).toBeAttached();
   await expect(page.locator('a[href*="matelabs.com.ar"]')).toHaveCount(0);
   await expect(page.locator('a[href*="instagram.com"]')).toHaveCount(0);
@@ -191,7 +191,7 @@ test.describe('hero con contacto a la derecha', () => {
 
   test('la tarjeta queda a la derecha en escritorio y el WhatsApp es el real', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.hero-ct .btn-wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/5493417443288/);
+    await expect(page.locator('.hero-ct .hero-ct__wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/5493417443288/);
     if (!isMobile(page)) {
       const h1 = await page.locator('#hero-title').boundingBox();
       const card = await page.locator('.hero-ct').boundingBox();
@@ -255,9 +255,66 @@ test('cinta, títulos en dos tonos y volver arriba', async ({ page }) => {
   await expect(page.locator('.caps__list').first().locator('li')).toHaveCount(10);
   await expect(page.locator('.caps__list[aria-hidden="true"]')).toHaveCount(1);
   await expect(page.locator('#svc-title .dim')).toHaveText('de tu negocio.');
-  await expect(page.locator('#servicios .sv__tags').first().locator('li')).toHaveCount(5);
+  await expect(page.locator('#servicios .sv__tags')).toHaveCount(0); // cartas visuales: sin etiquetas
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('.ft-top').scrollIntoViewIfNeeded();
   await page.locator('.ft-top').click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+});
+
+test('servicios como mazo táctil: se arrastra, se toca una de atrás y se elige con los puntos', async ({ page }) => {
+  await page.goto('/');
+  const root = page.locator('#servicios');
+  await expect(root).toHaveClass(/is-deck/);
+  const cards = root.locator('.sv');
+  await expect(cards).toHaveCount(4);
+  await expect(root.locator('.sys')).toHaveCount(1); // panel de sistema a medida (ya no el diagrama de API)
+  const front = () => root.locator('.sv.is-front').getAttribute('data-card');
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#servicios .deck')!.scrollIntoView({ block: 'center' }); });
+  await expect.poll(front).toBe('0');
+  // arrastrar la de adelante hacia la izquierda: sale y queda la siguiente
+  const bx = (await root.locator('.sv.is-front').boundingBox())!;
+  const x = bx.x + bx.width / 2, y = bx.y + bx.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (let i = 1; i <= 15; i++) await page.mouse.move(x - i * 30, y);
+  await page.mouse.up();
+  await expect.poll(front).toBe('1');
+  await expect(page).toHaveURL(/\/$/); // arrastrar no abre el enlace de la carta
+  // un arrastre corto vuelve a su lugar
+  // (lento: un movimiento corto pero rápido cuenta como tirón y la hace salir igual)
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (let i = 1; i <= 6; i++) { await page.mouse.move(x + i * 6, y); await page.waitForTimeout(40); }
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  await expect.poll(front).toBe('1');
+  // tocar el borde de la carta de más atrás la trae al frente
+  const back = await page.evaluate(() => { const cs = [...document.querySelectorAll<HTMLElement>('#servicios .sv')]; const z = cs.map((c) => +getComputedStyle(c).zIndex); const i = z.indexOf(Math.min(...z)); const r = cs[i].getBoundingClientRect(); return { i: String(i), x: r.x + r.width / 2, y: r.y + 5 }; });
+  await page.waitForTimeout(500);
+  await page.mouse.click(back.x, back.y);
+  await expect.poll(front).toBe(back.i);
+  // puntos y flecha
+  await root.locator('[data-deck-go="3"]').click();
+  await expect.poll(front).toBe('3');
+  await expect(root.locator('[data-deck-go="3"]')).toHaveAttribute('aria-current', 'true');
+  await root.locator('[data-deck-next]').click();
+  await expect.poll(front).toBe('0');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('pared de productos: cada captura lleva a su sitio y no hay halo que siga al cursor', async ({ page }) => {
+  await page.goto('/#portfolio');
+  const shots = page.locator('.proof__wall a.proof__shot');
+  expect(await shots.count()).toBeGreaterThan(10);
+  const hrefs = await shots.evaluateAll((as) => as.map((a) => [a.getAttribute('data-p'), a.getAttribute('href'), a.getAttribute('target')]));
+  for (const [id, href, target] of hrefs) { expect(href, id!).toMatch(/^https:\/\//); expect(target).toBe('_blank'); }
+  expect(hrefs.find(([id]) => id === 'persianasrosario')?.[1]).toContain('persianas');
+  await expect(page.locator('.proof__spot')).toHaveCount(0);
+});
+
+test('sin flechas ↗, sin pastillas en el hero y sin el menta viejo', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.locator('body').innerText()).not.toContain('↗');
+  await expect(page.locator('.hero__pills')).toHaveCount(0);
+  const html = await page.content();
+  expect(html.toLowerCase()).not.toContain('#79e4d6');
 });

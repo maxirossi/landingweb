@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import BrandIcon from './BrandIcon.astro';
 import { servicios } from '../config/nav';
 import { portfolio } from '../config/portfolio';
-import { CONTACT_EMAIL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../config/contact';
+import { WHATSAPP_URL, WHATSAPP_DISPLAY } from '../config/contact';
 
 const currentYear = new Date().getFullYear();
 
@@ -17,7 +17,6 @@ const currentYear = new Date().getFullYear();
         <Logo />
         <p class="ft-desc" data-i18n="footerDesc">Estudio de tecnología y productos digitales. Software a medida e inteligencia artificial aplicada a negocios reales.</p>
         <ul class="ft-contact">
-          <li><BrandIcon name="gmail" color class="w-4 h-4" /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
           <li><BrandIcon name="whatsapp" color class="w-4 h-4" /><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${WHATSAPP_DISPLAY}`}>{WHATSAPP_DISPLAY}</a></li>
           <li><Icon name="pin" class="w-4 h-4" /><span>Rosario, Argentina</span></li>
         </ul>

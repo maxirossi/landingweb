@@ -6,9 +6,8 @@ export const organization = {
   name: 'MateLabs',
   url: `${SITE}/`,
   logo: `${SITE}/images/mascota.webp`,
-  email: 'contactomatelabs@gmail.com',
   telephone: '+5493417443288',
-  contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: 'contactomatelabs@gmail.com', telephone: '+5493417443288', availableLanguage: ['es', 'en'] },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: '+5493417443288', availableLanguage: ['es', 'en'] },
   sameAs: ['https://www.linkedin.com/company/matelabsar/', 'https://www.facebook.com/matelabs.ok'],
   address: { '@type': 'PostalAddress', addressLocality: 'Rosario', addressRegion: 'Santa Fe', addressCountry: 'AR' },
 };
