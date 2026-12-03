@@ -173,6 +173,7 @@ test.describe('formulario de contacto (API simulada)', () => {
 
 test.describe('hero con contacto a la derecha', () => {
   test('el formulario del hero valida y envía con origen «hero»', async ({ page }) => {
+    test.skip(isMobile(page), 'en celular el hero no lleva formulario');
     let body: any = null;
     await page.route('**/api/contact', async (r) => { body = r.request().postDataJSON(); await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
     await page.goto('/');
@@ -192,7 +193,14 @@ test.describe('hero con contacto a la derecha', () => {
   test('la tarjeta queda a la derecha en escritorio y el WhatsApp es el real', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.hero-ct .hero-ct__wa')).toHaveAttribute('href', /^https:\/\/wa\.me\/5493417443288/);
-    if (!isMobile(page)) {
+    if (isMobile(page)) {
+      // Celular: sin tarjeta, para no tapar el video; el botón lleva al formulario de contacto.
+      await expect(page.locator('.hero-ct')).toBeHidden();
+      await expect(page.locator('.hero__cta')).toBeVisible();
+      await expect(page.locator('.hero__cta')).toHaveAttribute('href', '#contact-form');
+      await expect(page.locator('#contact-form')).toBeVisible();
+    } else {
+      await expect(page.locator('.hero__cta')).toBeHidden();
       const h1 = await page.locator('#hero-title').boundingBox();
       const card = await page.locator('.hero-ct').boundingBox();
       expect(card!.x).toBeGreaterThan(h1!.x + h1!.width / 2);
@@ -298,6 +306,82 @@ test('pared de productos: cada captura lleva a su sitio y no hay halo que siga a
   for (const [id, href, target] of hrefs) { expect(href, id!).toMatch(/^https:\/\//); expect(target).toBe('_blank'); }
   expect(hrefs.find(([id]) => id === 'persianasrosario')?.[1]).toContain('persianas');
   await expect(page.locator('.proof__spot')).toHaveCount(0);
+});
+
+test('pared de productos: tocar una captura avisa antes de salir del sitio', async ({ page, context }) => {
+  // Nada sale a los sitios reales durante la prueba.
+  await context.route((u) => u.hostname !== 'localhost', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }));
+  await page.goto('/#portfolio');
+  const dlg = page.locator('[data-leave]');
+  const shot = page.locator('.proof__shot[data-p="eymate"]').first();
+  const href = await shot.evaluate((a: HTMLAnchorElement) => a.href);
+  const tap = () => shot.evaluate((a: HTMLElement) => a.click());
+  await expect(dlg).toBeHidden();
+  await tap();
+  await expect(dlg).toBeVisible();
+  await expect(dlg).toContainText('eyMate');
+  await expect(page.locator('[data-leave-go]')).toHaveAttribute('href', href);
+  expect(context.pages()).toHaveLength(1);
+  await page.locator('[data-leave-stay]').click();
+  await expect(dlg).toBeHidden();
+  await tap();
+  await page.keyboard.press('Escape');
+  await expect(dlg).toBeHidden();
+  await tap();
+  await page.mouse.click(5, 5);
+  await expect(dlg).toBeHidden();
+  await tap();
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('[data-leave-go]').click()]);
+  expect(popup.url()).toContain(new URL(href).hostname);
+  await expect(dlg).toBeHidden();
+});
+
+test('celular: textos completos, campos de 16 px y enlaces fáciles de tocar', async ({ page }) => {
+  test.skip(!isMobile(page), 'solo celular');
+  await page.goto('/');
+  const cut = await page.locator('.xp__desc').evaluateAll((ps) => ps.filter((p) => p.scrollHeight > p.clientHeight + 2).length);
+  expect(cut).toBe(0);
+  const sizes = await page.locator('#contact-form :is(input, select, textarea), .widget-input').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  const low = await page.locator('.ft-col ul a').evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height < 44).length);
+  expect(low).toBe(0);
+  for (const id of ['widget-name', 'widget-email', 'widget-message']) await expect(page.locator(`label[for="${id}"]`)).toHaveCount(1);
+});
+
+test.describe('EN traduce todas las páginas', () => {
+  for (const path of ROUTES) {
+    test(path, async ({ page }) => {
+      // Todos los textos y etiquetas, también los ocultos.
+      const snap = () => page.evaluate(() => {
+        const out: string[] = [];
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) {
+          const n = w.currentNode as Text;
+          if (n.parentElement!.closest('script, style, noscript, [data-rotate]')) continue;
+          const t = n.data.trim().replace(/\s+/g, ' ');
+          if (t.length > 2) out.push(t);
+        }
+        document.querySelectorAll('[aria-label], [title]').forEach((e) => ['aria-label', 'title'].forEach((a) => { const v = e.getAttribute(a); if (v) out.push(v); }));
+        return out;
+      });
+      const setLang = (l: string) => page.evaluate((x) => (document.querySelector(`[data-lang-switch="${x}"]`) as HTMLElement).click(), l);
+      await page.goto(path);
+      const es = await snap();
+      const title = await page.title();
+      await setLang('en');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      const en = new Set(await snap());
+      expect(await page.title()).not.toBe(title);
+      // Iguales en los dos idiomas: marcas, dominios y datos.
+      const same = /^(MateLabs|eyMate|MateTurnos|QuericoRosario|OctoMateLabs|MatePay|MateHelp|MatePresupuestos|MatesBot|Persianas Rosario|Apps Rosario|Email|English|Rosario, Argentina|© \d+ MateLabs\.|(WhatsApp )?\+54.*|[\w.]+\.(com|site))$/;
+      // Se completan por código al usarlos.
+      const dynamic = ['Mensaje enviado correctamente!'];
+      expect([...new Set(es)].filter((t) => en.has(t) && !same.test(t) && !dynamic.includes(t))).toEqual([]);
+      await setLang('es');
+      expect(await snap()).toEqual(es);
+      expect(await page.title()).toBe(title);
+    });
+  }
 });
 
 test('sin flechas ↗, sin pastillas en el hero y sin el menta viejo', async ({ page }) => {

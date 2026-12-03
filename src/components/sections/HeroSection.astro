@@ -27,6 +27,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
           data-words-en="technology.|your store.|your calendar.|your app.|AI that answers."><span data-rotate-word>tecnología.</span></em>
       </h1>
       <p class="hero__lead" data-i18n="heroSubtitle">Creamos software a medida, productos digitales propios y soluciones con inteligencia artificial para negocios que quieren avanzar.</p>
+      <a href="#contact-form" class="btn btn-primary btn-lg hero__cta"><span data-i18n="heroCta1">Empezar un proyecto</span></a>
     </div>
 
     <aside class="hero-ct" aria-labelledby="hero-ct-title">
@@ -88,6 +89,9 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   .hero__lead { max-width: 540px; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: #c3ccd4; }
 
 
+  /* Solo en celular/tablet, donde la tarjeta de contacto no se muestra. */
+  .hero__copy .hero__cta { display: none; }
+
   .hero-ct { padding: 22px; border: 1px solid #ffffff1f; border-radius: 14px; background: #0f171feb; box-shadow: 0 24px 60px #0008; }
   .hero-ct__head { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
   .hero-ct__title { font-size: 20px; font-weight: 680; letter-spacing: -.02em; color: var(--text); }
@@ -122,18 +126,20 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   @keyframes caps-run { to { transform: translateX(-50%); } }
 
   @media (max-width: 980px) {
-    .hero { min-height: 0; }
-    .hero__grid { grid-template-columns: 1fr; }
-    .hero-ct { max-width: 560px; }
-    /* En celular el hero es alto (título + formulario): el video ocupa solo la parte de
-       arriba, detrás del título, y se funde con el fondo antes del formulario. Así no se
-       estira ni se ve pixelado. */
-    .hero__bg { bottom: auto; height: min(100%, max(560px, 78svh)); -webkit-mask: linear-gradient(180deg, #000 70%, transparent); mask: linear-gradient(180deg, #000 70%, transparent); }
-    .hero__veil { background: linear-gradient(180deg, #0b1016b8 0%, #0b101680 35%, #0b1016a6 70%, #0b1016 100%); }
+    /* Sin tarjeta de contacto, para no tapar el video (el formulario está en #contacto):
+       el video ocupa todo el hero y el texto va centrado en altura. */
+    .hero { min-height: min(88svh, 980px); align-items: center; }
+    .hero__grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-ct { display: none; }
+    .hero__copy .hero__cta { display: inline-flex; margin-top: 1.5rem; }
+    .hero__copy .eyebrow { color: #f2f6f8; text-shadow: 0 1px 2px #000c, 0 0 14px #000c; }
+    .hero__title { text-shadow: 0 1px 18px #000a; }
+    /* La bajada no se lee bien sobre el video: en celular queda solo el título y el botón. */
+    .hero__lead { display: none; }
+    .hero__veil { background: linear-gradient(180deg, #0b101666 0%, #0b10168c 28%, #0b1016a6 60%, #0b1016 100%); }
   }
   @media (max-width: 560px) {
     .hero__grid { width: min(1180px, 100% - 32px); }
-    .hero-ct { padding: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__vid { transition: none; }

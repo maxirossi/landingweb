@@ -8,6 +8,7 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
     pfTitleA: 'Construimos lo que', pfTitleB: 'imaginamos.', servicesTitleA: 'Ingeniería al servicio', servicesTitleB: 'de tu negocio.',
     processTitleA: 'De la idea', processTitleB: 'a producción.', fqTitleA: 'Lo que nos preguntan', fqTitleB: 'antes de empezar.', contactKicker: 'Hablemos —',
     backToTop: 'Volver arriba',
+    leaveTitle: 'Vas a salir de MateLabs', leaveText: 'Se va a abrir en una pestaña nueva:', leaveStay: 'Quedarme', leaveGo: 'Ir al sitio',
     proofTitleA: 'productos propios', proofLive: 'En producción ahora mismo', proofClients: 'Y para clientes', proofCsCat: 'Sitio web + Google Ads', proofInside: 'Y por dentro, servicios propios que los conectan:', proofBubble: '¡Probalos, son reales!', proofTitleB: 'funcionando todos los días',
     proofSub: 'Los diseñamos, los construimos y los mantenemos nosotros. Con esa misma experiencia hacemos el tuyo.',
     proofCta1: 'Empezar un proyecto', proofCta2: 'Hablá con nosotros',
@@ -45,6 +46,7 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
     footerProjects: 'Productos', footerCompany: 'Empresa', footerServices: 'Servicios',
   },
   en: {
+    leaveTitle: 'You are leaving MateLabs', leaveText: 'This will open in a new tab:', leaveStay: 'Stay here', leaveGo: 'Go to site',
     svc1Tag0: 'Internal systems', svc1Tag1: 'APIs', svc1Tag2: 'Integrations', svc1Tag3: 'Admin panels', svc1Tag4: 'Automated processes',
     svc2Tag0: 'Product design', svc2Tag1: 'Web frontend', svc2Tag2: 'Backend', svc2Tag3: 'Accounts and roles', svc2Tag4: 'Billing',
     svc3Tag0: 'Assistants', svc3Tag1: 'Agents', svc3Tag2: 'AI on your data', svc3Tag3: 'WhatsApp support', svc3Tag4: 'Automation',
