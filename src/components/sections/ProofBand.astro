@@ -7,7 +7,7 @@
 // y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde.
 // Debajo, en su propio grupo, el sitio de cliente (Persianas Rosario, #caso): no suma al número.
 // Cada captura de la pared es un enlace al sitio (pausa al apuntar). Sin cifras inventadas: el número sale de portfolio.ts (productos con sitio público).
-import { portfolio } from '../../config/portfolio';
+import { portfolio, internals } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
 import { caseStudy as cs } from '../../config/home';
 import BrandIcon from '../BrandIcon.astro';
@@ -127,14 +127,13 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 </section>
 
 <style>
-  /* A todo el ancho y sin esquinas redondeadas, como el resto de las secciones. */
-  .proof { padding: 0; background: var(--bg); }
+  .proof { padding: clamp(16px, 2.4vw, 28px) clamp(12px, 2vw, 24px) 0; background: var(--bg); }
   .proof__card { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: center; gap: clamp(24px, 4vw, 64px); min-height: clamp(560px, 46vw, 680px); padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) max(28px, calc((100% - 1180px) / 2));
-    border-radius: 0; color: var(--text);
+    align-items: center; gap: clamp(24px, 4vw, 64px); min-height: clamp(560px, 46vw, 680px); padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 72px) clamp(24px, 5vw, 80px);
+    border-radius: clamp(20px, 2.6vw, 32px); color: var(--text);
     background: radial-gradient(80% 90% at 85% 50%, #2fb79a17 0%, transparent 60%), linear-gradient(160deg, #121c25 0%, #0d151c 100%); }
   /* Borde fijo (el brillo que giraba repintaba la tarjeta entera en cada cuadro). */
-  .proof__card::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-bottom: 1px solid var(--line); }
+  .proof__card::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; border: 1px solid #ffffff17; }
 
   .proof__fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   .proof__grid { position: absolute; inset: 0; background-image: radial-gradient(#ffffff1c 1px, transparent 1.2px); background-size: 22px 22px;
