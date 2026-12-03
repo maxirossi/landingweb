@@ -1,10 +1,11 @@
 ---
 import { translations } from '../i18n/translations';
+import { pagesEn, labelsEn } from '../i18n/pages';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Páginas con texto propio en español: el selector de idioma no debe pisar título ni metadatos. */
+  /** Páginas con texto propio: su inglés (título incluido) sale de i18n/pages.ts, no de las claves de la home. */
   staticMeta?: boolean;
   jsonLd?: object | object[];
 }
@@ -63,7 +64,7 @@ const ogImage = new URL('/og/og-home.png', Astro.site).href;
   <a href="#main" class="skip-link" data-i18n="skipLink">Ir al contenido</a>
   <slot />
 
-  <script define:vars={{ translations }}>
+  <script define:vars={{ translations, pagesEn: staticMeta ? pagesEn : {}, labelsEn }}>
     (function () {
       const MESSAGES = translations;
       const LOCALES = ['es', 'en'];
@@ -72,12 +73,58 @@ const ogImage = new URL('/og/og-home.png', Astro.site).href;
         return LOCALES.includes(locale) ? locale : 'es';
       }
 
+      // Páginas internas: cada texto de <main> se reemplaza por su inglés, guardando el original.
+      const original = new WeakMap();
+      const key = (t) => t.trim().replace(/\s+/g, ' ');
+      function applyPageTexts(lang) {
+        const main = document.getElementById('main');
+        if (!main) return;
+        const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!original.has(node)) original.set(node, node.data);
+          const es = original.get(node);
+          const en = pagesEn[key(es)];
+          if (en) node.data = lang === 'en' ? es.match(/^\s*/)[0] + en + es.match(/\s*$/)[0] : es;
+        }
+        const set = (el, attr) => {
+          if (!el) return;
+          const k = 'es:' + attr;
+          if (!original.has(el)) original.set(el, {});
+          const bag = original.get(el);
+          if (bag[k] === undefined) bag[k] = attr === 'text' ? el.textContent : el.getAttribute(attr);
+          const v = (lang === 'en' && pagesEn[key(bag[k])]) || bag[k];
+          if (attr === 'text') document.title = v; else el.setAttribute(attr, v);
+        };
+        set(document.querySelector('title'), 'text');
+        document.querySelectorAll('[data-i18n-meta]').forEach((m) => set(m, 'content'));
+      }
+
+      // Etiquetas para lectores de pantalla.
+      const tabEs = ' (se abre en una pestaña nueva)';
+      function labelEn(es) {
+        if (es.endsWith(tabEs)) { const n = es.slice(0, -tabEs.length); return (labelsEn[n] || n) + ' (opens in a new tab)'; }
+        return labelsEn[es] || es.replace('Escribir por WhatsApp al', 'Message us on WhatsApp at');
+      }
+      function applyLabels(lang) {
+        document.querySelectorAll('[aria-label], [title]').forEach((el) => {
+          ['aria-label', 'title'].forEach((attr) => {
+            const now = el.getAttribute(attr);
+            if (!now) return;
+            const saved = 'data-es-' + attr;
+            if (!el.hasAttribute(saved)) el.setAttribute(saved, now);
+            const es = el.getAttribute(saved);
+            el.setAttribute(attr, lang === 'en' ? labelEn(es) : es);
+          });
+        });
+      }
+
       function applyLocale(locale) {
         const lang = normalize(locale);
         const dict = MESSAGES[lang];
         if (!dict) return;
 
-        if (!document.documentElement.hasAttribute('data-static-meta')) document.documentElement.lang = lang;
+        document.documentElement.lang = lang;
 
         // Text content
         document.querySelectorAll('[data-i18n]').forEach((node) => {
@@ -105,6 +152,9 @@ const ogImage = new URL('/og/og-home.png', Astro.site).href;
           const meta = document.querySelector(`[data-i18n-meta="${k}"]`);
           if (meta && v) meta.setAttribute('content', v);
         });
+
+        if (staticMeta) applyPageTexts(lang);
+        applyLabels(lang);
 
         // Language switcher active state
         document.querySelectorAll('[data-lang-switch]').forEach((btn) => {

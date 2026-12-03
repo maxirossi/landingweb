@@ -64,14 +64,23 @@ const currentYear = new Date().getFullYear();
   .ft-contact a { display: inline-flex; align-items: center; min-height: 32px; }
   .site-footer a:hover { color: var(--accent); }
   /* Marca gigante al pie (idea de utility.agency). */
-  .ft-word { margin: 44px 0 -6px; font-size: clamp(64px, 17.5vw, 250px); line-height: .8; font-weight: 750; letter-spacing: -.07em; color: #1b2934; user-select: none; white-space: nowrap; }
-  .ft-word span { color: #1f4f4b; }
+  .ft-word { margin: 44px 0 -6px; font-size: clamp(64px, 17.5vw, 250px); line-height: .8; font-weight: 750; letter-spacing: -.07em; color: #566572; user-select: none; white-space: nowrap; }
+  .ft-word span { color: #1c7f72; }
   .ft-top { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-left: auto; color: var(--muted); }
   .ft-copy { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 35px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
   .ft-social { display: flex; gap: 4px; }
   .ft-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; color: var(--muted); }
   .ft-social a:hover { background: var(--surface); }
   @media (max-width: 900px) { .ft-grid { grid-template-columns: 1fr 1fr; } }
+  /* Celular y tablet: cada enlace mide 44 px de alto para tocarlo cómodo. */
+  @media (max-width: 980px) {
+    .ft-col ul { gap: 0; }
+    .ft-col ul a, .ft-col h2 a, .ft-contact a, .ft-top { display: inline-flex; align-items: center; min-height: 44px; }
+    .ft-col ul a, .ft-contact a, .ft-desc { font-size: 14px; }
+    .ft-col h2 { margin-bottom: 4px; font-size: 14px; }
+    .ft-social a { width: 44px; height: 44px; }
+    .ft-copy { font-size: 13px; }
+  }
   @media (max-width: 520px) { .ft-grid { grid-template-columns: 1fr; } .ft-copy { flex-direction: column; align-items: flex-start; } }
 </style>
 

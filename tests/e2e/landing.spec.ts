@@ -173,6 +173,7 @@ test.describe('formulario de contacto (API simulada)', () => {
 
 test.describe('hero con contacto a la derecha', () => {
   test('el formulario del hero valida y envía con origen «hero»', async ({ page }) => {
+    test.skip(isMobile(page), 'en celular el hero no lleva formulario');
     let body: any = null;
     await page.route('**/api/contact', async (r) => { body = r.request().postDataJSON(); await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
     await page.goto('/');

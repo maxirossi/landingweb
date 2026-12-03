@@ -105,7 +105,10 @@ import { servicios, recursos, nosotros } from '../config/nav';
     const setOpen = (open) => {
       menu.classList.toggle('hidden', !open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      const es = open ? 'Cerrar menú' : 'Abrir menú';
+      // data-es-aria-label es el original que usa el cambio de idioma (Layout).
+      toggle.setAttribute('data-es-aria-label', es);
+      toggle.setAttribute('aria-label', document.documentElement.lang === 'en' ? (open ? 'Close menu' : 'Open menu') : es);
       toggle.querySelector('.menu-open')?.classList.toggle('hidden', open);
       toggle.querySelector('.menu-close')?.classList.toggle('hidden', !open);
     };
