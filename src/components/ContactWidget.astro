@@ -362,6 +362,7 @@ import { WHATSAPP_URL } from '../config/contact';
               ? 'Message sent successfully!'
               : 'Mensaje enviado correctamente!';
           }
+          (window as Window & { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_location: 'widget' });
           showView('success');
           form.reset();
 

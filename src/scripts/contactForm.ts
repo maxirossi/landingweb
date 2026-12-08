@@ -44,6 +44,7 @@ export function initContactForms() {
         if (res.ok) {
           status.textContent = en ? 'Message sent successfully!' : 'Mensaje enviado correctamente!';
           status.className = 'ct-status is-ok';
+          (window as Window & { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_location: source });
           form.reset();
           fields.forEach((f) => f.removeAttribute('aria-invalid'));
         } else if (res.status === 429) {
