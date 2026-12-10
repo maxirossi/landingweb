@@ -247,7 +247,7 @@ test('productos: la lista se abre de a uno, marca la pared y los enlaces del her
 test('franja de productos y servicios apilados están en la home', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#proof-title')).toBeVisible();
-  await expect(page.locator('#servicios .xp__item')).toHaveCount(5);
+  await expect(page.locator('#servicios .sv')).toHaveCount(4);
   await expect(page.locator('#servicios a[href="https://desarrolloappsrosario.com/"]')).toHaveAttribute('rel', /noopener/);
 });
 
