@@ -10,6 +10,9 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 ---
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__bg" aria-hidden="true">
+    <!-- Fondo animado de respaldo: se ve mientras no hay video reproduciéndose
+         (carga, ahorro de datos, reproducción bloqueada o error) y se funde al arrancar el video. -->
+    <div class="hero__aurora"><span></span><span></span><span></span><canvas class="hero__waves" data-hero-waves></canvas></div>
     {videos.map((v, i) => (
       <video class:list={['hero__vid', i === 0 && 'is-on']} data-hero-vid data-base={v} muted playsinline preload="none" disablepictureinpicture></video>
     ))}
@@ -74,6 +77,27 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   /* Videos de fondo: uno visible a la vez, fundido de 1,2 s al pasar al siguiente. */
   .hero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: saturate(.85); }
   .hero__vid.is-on { opacity: 1; }
+  .hero:not(.has-video) .hero__vid { opacity: 0; }
+
+  /* Respaldo animado: manchas de luz jade que derivan lento sobre el fondo oscuro.
+     Solo se anima transform (gradientes sin filter: blur), así no recarga el render. */
+  .hero__aurora { position: absolute; inset: 0; overflow: hidden; background: #0b1016; transition: opacity 1.2s ease; }
+  .hero.has-video .hero__aurora { opacity: 0; }
+  /* Sin video, el velo pesa menos para que el movimiento se note (el texto sigue sobre fondo oscuro). */
+  .hero:not(.has-video) .hero__veil { background: linear-gradient(90deg, #0b1016b3 0%, #0b101666 50%, #0b101626 100%), linear-gradient(0deg, #0b1016 0, transparent 24%); }
+  .hero.has-video .hero__aurora span, .hero.is-off .hero__aurora span { animation-play-state: paused; }
+  .hero__aurora span { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform;
+    animation: hero-drift 22s ease-in-out infinite alternate; }
+  /* Malla de puntos en perspectiva que ondula como un mar (dibujada en canvas, ver script). */
+  .hero__waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero__aurora span:nth-child(1) { top: -30vmax; right: -20vmax; background: radial-gradient(closest-side, #2fb79aa6, transparent); }
+  .hero__aurora span:nth-child(2) { bottom: -40vmax; left: -25vmax; background: radial-gradient(closest-side, #1f7f9c99, transparent); animation-duration: 28s; animation-delay: -9s; }
+  .hero__aurora span:nth-child(3) { top: 10%; left: 30%; width: 45vmax; height: 45vmax; background: radial-gradient(closest-side, #3fd0ae66, transparent); animation-duration: 18s; animation-delay: -5s; }
+  @keyframes hero-drift {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-8vmax, 6vmax, 0) scale(1.15); }
+    100% { transform: translate3d(6vmax, -4vmax, 0) scale(.9); }
+  }
   .hero__veil { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, #0b1016f2 0%, #0b1016c4 42%, #0b101699 66%, #0b1016cc 100%), linear-gradient(0deg, #0b1016 0, transparent 24%),
       radial-gradient(60% 70% at 75% 40%, #2fb79a1a, transparent 70%); }
@@ -139,6 +163,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__vid { transition: none; }
+    .hero__aurora span { animation: none; }
     .hero__rot::after { display: none; }
     .caps__track { animation: none; }
     .caps__track { width: auto; }
@@ -176,18 +201,25 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 
   // Fondo: los tres videos se reproducen uno tras otro en bucle, con fundido entre ellos.
   // Cada uno se descarga recién cuando hace falta; se pausa fuera de pantalla o con la
-  // pestaña oculta. Con reduced-motion o ahorro de datos queda la primera imagen fija.
+  // pestaña oculta. Con ahorro de datos no se descargan y queda el fondo animado; con
+  // reduced-motion se reproduce igual (es un fondo lento) pero sin fundido (ver CSS).
   const hero = document.querySelector<HTMLElement>('.hero');
   const vids = [...(hero?.querySelectorAll<HTMLVideoElement>('[data-hero-vid]') ?? [])];
   if (hero && vids.length) {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    const still = !!conn?.saveData;
     // Celular (pantalla angosta y vertical): versión recortada en vertical, más nítida y liviana.
     const sfx = matchMedia('(max-width: 980px) and (orientation: portrait)').matches ? '-m' : '';
     vids.forEach((v) => { v.poster = `${v.dataset.base}${sfx}.webp`; });
     let cur = 0, visible = true;
     const load = (v: HTMLVideoElement) => { if (!v.getAttribute('src')) { v.src = `${v.dataset.base}${sfx}.mp4`; v.preload = 'auto'; } };
-    const play = (v: HTMLVideoElement) => { v.muted = true; v.play().catch(() => {}); };
+    // Si el navegador bloquea la reproducción automática (p. ej. iPhone en bajo consumo),
+    // se reintenta con el primer toque, clic, tecla o scroll de la persona.
+    const gestures = ['pointerdown', 'touchstart', 'keydown', 'scroll'] as const;
+    const unlock = () => { gestures.forEach((g) => removeEventListener(g, unlock)); resume(); };
+    const waitGesture = () => gestures.forEach((g) => addEventListener(g, unlock, { passive: true }));
+    const play = (v: HTMLVideoElement) => { v.muted = true; v.play().catch((e) => { if (e?.name === 'NotAllowedError') { hero.classList.remove('has-video'); waitGesture(); } }); };
+    const resume = () => { hero.classList.toggle('is-off', !visible || document.hidden); if (still) return; if (visible && !document.hidden) play(vids[cur]); else vids[cur].pause(); };
     const next = () => {
       const from = vids[cur];
       cur = (cur + 1) % vids.length;
@@ -203,14 +235,68 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
         if (v.currentTime > v.duration / 2) load(vids[(i + 1) % vids.length]);
         if (v.duration - v.currentTime < 1.2 && !v.dataset.leaving) { v.dataset.leaving = '1'; next(); }
       });
-      v.addEventListener('playing', () => { delete v.dataset.leaving; });
+      v.addEventListener('playing', () => { delete v.dataset.leaving; if (i === cur) hero.classList.add('has-video'); });
+      // Respaldo: si el aviso de 1,2 s antes del final no llegó a dispararse, pasa al siguiente al terminar.
+      v.addEventListener('ended', () => { if (i === cur && !v.dataset.leaving) { v.dataset.leaving = '1'; next(); } });
+      // Si la descarga falla (corte de red), un reintento a los 2 s.
+      v.addEventListener('error', () => {
+        if (v.dataset.retried) { if (vids[cur] === v) hero.classList.remove('has-video'); return; }
+        v.dataset.retried = '1';
+        setTimeout(() => { v.removeAttribute('src'); v.load(); load(v); if (vids[cur] === v) resume(); }, 2000);
+      });
     });
-    if (!still) {
-      load(vids[0]);
-      const resume = () => { if (visible && !document.hidden) play(vids[cur]); else vids[cur].pause(); };
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(hero);
-      document.addEventListener('visibilitychange', resume);
-      resume();
+    if (!still) load(vids[0]);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume(); }).observe(hero);
+    document.addEventListener('visibilitychange', resume);
+    resume();
+
+    // Respaldo animado: mar de puntos jade. Solo dibuja mientras no hay video, el hero está
+    // en pantalla y la pestaña visible; con reduced-motion queda un cuadro fijo.
+    const cv = hero.querySelector<HTMLCanvasElement>('[data-hero-waves]');
+    const ctx = cv?.getContext('2d');
+    if (cv && ctx) {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const COLS = 96, ROWS = 40;
+      let w = 0, h = 0, raf = 0, t0 = performance.now();
+      const size = () => {
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        w = cv.clientWidth; h = cv.clientHeight;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      const draw = (t: number) => {
+        ctx.clearRect(0, 0, w, h);
+        const horizon = h * 0.36, spread = Math.max(w, 700);
+        for (let r = ROWS - 1; r >= 0; r--) {            // de atrás hacia adelante
+          const z = r / (ROWS - 1);                         // 0 = cerca, 1 = lejos
+          const d = 0.55 + z * 2.6;                         // profundidad
+          const fade = (1 - z) ** 1.3;
+          for (let c = 0; c < COLS; c++) {
+            const x = (c / (COLS - 1)) * 5 - 2.5;
+            const y = Math.sin(x * 2.6 + t * 0.55) * 0.55
+              + Math.sin(z * 7 - t * 0.8 + x) * 0.35
+              + Math.sin((x - z) * 4.2 + t * 0.4) * 0.2;   // entre -1,1 y 1,1
+            const sx = w / 2 + (x * spread * 0.5) / d;
+            const sy = horizon + (h * 0.34 * (1 - y * 0.3)) / d;
+            if (sx < -4 || sx > w + 4 || sy > h + 4) continue;
+            const crest = (y + 1.1) / 2.2;                  // 0 valle, 1 cresta
+            ctx.globalAlpha = Math.min(1, (0.15 + fade * 0.85) * (0.3 + crest * 0.9));
+            ctx.fillStyle = crest > 0.78 ? '#a6f5df' : '#2fb79a';
+            const rad = (2.3 / d) * (0.7 + crest * 0.6);
+            ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 6.283); ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      };
+      const frame = (now: number) => { draw((now - t0) / 1000); raf = requestAnimationFrame(frame); };
+      const sync = () => {
+        const on = !hero.classList.contains('has-video') && !hero.classList.contains('is-off');
+        if (on && !raf) { size(); if (calm) draw(4); else raf = requestAnimationFrame(frame); }
+        else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      };
+      new MutationObserver(sync).observe(hero, { attributes: true, attributeFilter: ['class'] });
+      addEventListener('resize', () => { if (raf || calm) { size(); if (calm) draw(4); } }, { passive: true });
+      sync();
     }
   }
 </script>

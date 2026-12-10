@@ -1,6 +1,7 @@
 ---
 import { translations } from '../i18n/translations';
 import { pagesEn, labelsEn } from '../i18n/pages';
+import Analytics from '../components/Analytics.astro';
 
 interface Props {
   title?: string;
@@ -52,6 +53,7 @@ const ogImage = new URL('/og/og-home.png', Astro.site).href;
   <meta name="twitter:description" content={description} data-i18n-meta="twitter:description" />
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <Analytics />
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
   <style is:global>
