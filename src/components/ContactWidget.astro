@@ -90,6 +90,21 @@ import { WHATSAPP_URL } from '../config/contact';
           />
         </div>
         <div>
+          <label class="widget-label" for="widget-whatsapp" data-i18n="contactWhatsapp">WhatsApp</label>
+          <input
+            id="widget-whatsapp"
+            autocomplete="tel"
+            inputmode="tel"
+            type="tel"
+            name="whatsapp"
+            required
+            pattern="[\d\s\(\)+.\-]{8,25}"
+            class="widget-input"
+            placeholder="+54 9 341 123-4567"
+            data-i18n-placeholder="contactWhatsappPlaceholder"
+          />
+        </div>
+        <div>
           <label class="widget-label" for="widget-message" data-i18n="contactMessage">Contanos tu idea</label>
           <textarea
             id="widget-message"
@@ -330,10 +345,24 @@ import { WHATSAPP_URL } from '../config/contact';
       });
     });
 
+    // Al corregir el WhatsApp se borra el error, si no el navegador bloquea el envío.
+    form?.querySelector('[name="whatsapp"]')?.addEventListener('input', (ev) => (ev.target as HTMLInputElement).setCustomValidity(''));
+
     // Form submit
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!submitBtn || !statusEl) return;
+
+      // WhatsApp: misma regla que el resto de los formularios (8 a 15 dígitos).
+      const wa = form.querySelector('[name="whatsapp"]') as HTMLInputElement | null;
+      if (wa) {
+        const digits = wa.value.replace(/\D/g, '').length;
+        const ok = /^[\d\s()+\-.]+$/.test(wa.value.trim()) && digits >= 8 && digits <= 15;
+        wa.setCustomValidity(ok ? '' : document.documentElement.lang === 'en'
+          ? 'Enter a valid WhatsApp number, with area code.'
+          : 'Ingresá un WhatsApp válido, con código de área.');
+        if (!ok) { wa.reportValidity(); return; }
+      }
 
       submitBtn.setAttribute('disabled', '');
       const origHTML = submitBtn.innerHTML;
@@ -343,6 +372,7 @@ import { WHATSAPP_URL } from '../config/contact';
       const body = {
         name: (form.querySelector('[name="name"]') as HTMLInputElement)?.value,
         email: (form.querySelector('[name="email"]') as HTMLInputElement)?.value,
+        whatsapp: (form.querySelector('[name="whatsapp"]') as HTMLInputElement)?.value,
         message: (form.querySelector('[name="message"]') as HTMLTextAreaElement)?.value,
         topic: topicInput?.value || '',
         source: 'widget',

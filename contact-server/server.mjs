@@ -8,7 +8,11 @@ const PORT = Number(process.env.PORT || 8011);
 const MM_URL = process.env.MATEMESSAGING_URL || 'http://127.0.0.1:8060';
 const MM_KEY = process.env.MATEMESSAGING_API_KEY || '';
 const FROM = process.env.MATEMESSAGING_EMAIL_FROM || 'MateLabs Landing <noreply@matelabs.site>';
-const TO = process.env.CONTACT_EMAIL || 'contactomatelabs@gmail.com';
+// Destinatarios del formulario, separados por coma (CONTACT_EMAILS en .env pisa el valor por defecto).
+const TO = (process.env.CONTACT_EMAILS || process.env.CONTACT_EMAIL || 'rossi.maxi@gmail.com,fabriciotasca1@gmail.com')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -55,7 +59,7 @@ function readBody(req, max = 16 * 1024) {
   });
 }
 
-async function sendMail({ name, email, message, topic, source }) {
+async function sendMail({ name, email, whatsapp, message, topic, source }) {
   const topicText = TOPICS[topic] || topic || 'Contacto';
   // Sin saltos de línea: el asunto lleva texto del visitante.
   const subject = `[MateLabs] ${topicText} — ${name}`.replace(/\s+/g, ' ').slice(0, 200);
@@ -63,28 +67,37 @@ async function sendMail({ name, email, message, topic, source }) {
     `<h2>Nuevo contacto desde la landing</h2>` +
     `<p><strong>Nombre:</strong> ${esc(name)}</p>` +
     `<p><strong>Email:</strong> ${esc(email)}</p>` +
+    `<p><strong>WhatsApp:</strong> <a href="https://wa.me/${whatsapp.replace(/\D/g, '')}">${esc(whatsapp)}</a></p>` +
     `<p><strong>Tema:</strong> ${esc(topicText)}</p>` +
     `<p><strong>Origen:</strong> ${esc(source)}</p><hr>` +
     `<p style="white-space:pre-wrap">${esc(message)}</p>`;
 
-  const resp = await fetch(`${MM_URL}/api/v1/messages`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${MM_KEY}` },
-    body: JSON.stringify({
-      channel: 'email',
-      recipient: TO,
-      subject,
-      message: html,
-      from_email: FROM,
-      reply_to: email,
+  // Un mensaje por destinatario: si falla uno, los demás igual salen.
+  const results = await Promise.allSettled(
+    TO.map(async (recipient) => {
+      const resp = await fetch(`${MM_URL}/api/v1/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${MM_KEY}` },
+        body: JSON.stringify({
+          channel: 'email',
+          recipient,
+          subject,
+          message: html,
+          from_email: FROM,
+          reply_to: email,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (resp.status !== 200 && resp.status !== 202) {
+        throw new Error(`${resp.status} ${(await resp.text()).slice(0, 200)}`);
+      }
     }),
-    signal: AbortSignal.timeout(8000),
+  );
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') console.error(`MateMessaging rechazó el mail a ${TO[i]}:`, r.reason?.message || r.reason);
   });
-  if (resp.status !== 200 && resp.status !== 202) {
-    console.error('MateMessaging rechazó el mail:', resp.status, (await resp.text()).slice(0, 200));
-    return false;
-  }
-  return true;
+  // OK si llegó al menos a uno: así el visitante no reintenta y duplica el mail a los demás.
+  return results.some((r) => r.status === 'fulfilled');
 }
 
 http
@@ -106,11 +119,15 @@ http
     const data = {
       name: clean(body.name, 120),
       email: clean(body.email, 254),
+      whatsapp: clean(body.whatsapp, 30),
       message: clean(body.message, 5000),
       topic: clean(body.topic, 20),
       source: clean(body.source, 40) || 'landing',
     };
-    if (!data.name || !data.email || !data.message) return json(res, 400, { error: 'missing_fields' });
+    if (!data.name || !data.email || !data.whatsapp || !data.message) return json(res, 400, { error: 'missing_fields' });
+    if (!/^[\d\s()+\-.]+$/.test(data.whatsapp) || !/^\d{8,15}$/.test(data.whatsapp.replace(/\D/g, ''))) {
+      return json(res, 400, { error: 'invalid_whatsapp' });
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return json(res, 400, { error: 'invalid_email' });
     if (!MM_KEY) {
       console.error('MATEMESSAGING_API_KEY no configurada');
