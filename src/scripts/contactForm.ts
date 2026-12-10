@@ -1,6 +1,9 @@
 // Envío del formulario de contacto al endpoint existente (/api/contact).
 // Sirve para todos los formularios con [data-contact-form] (hero y sección #contacto).
 // Solo muestra «enviado» si el servidor responde OK.
+// Número con código de país opcional: solo dígitos, espacios, +, guiones, puntos y paréntesis; 8 a 15 dígitos.
+const validPhone = (v: string) => /^[\d\s()+\-.]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, ''));
+
 export function initContactForms() {
   document.querySelectorAll<HTMLFormElement>('form[data-contact-form]').forEach((form) => {
     const status = form.querySelector<HTMLElement>('[data-ct-status]')!;
@@ -12,16 +15,19 @@ export function initContactForms() {
       status.classList.add('hidden');
       const en = document.documentElement.lang === 'en';
       const get = (n: string) => form.querySelector<HTMLInputElement>(`[name="${n}"]`);
-      const fields = ['name', 'email', 'message'].map(get).filter(Boolean) as HTMLInputElement[];
+      const fields = ['name', 'email', 'whatsapp', 'message'].map(get).filter(Boolean) as HTMLInputElement[];
       let firstBad: HTMLInputElement | null = null;
       fields.forEach((f) => {
         const v = f.value.trim();
-        const bad = !v || (f.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+        const bad =
+          !v ||
+          (f.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) ||
+          (f.name === 'whatsapp' && !validPhone(v));
         f.setAttribute('aria-invalid', String(bad));
         if (bad && !firstBad) firstBad = f;
       });
       if (firstBad) {
-        status.textContent = en ? 'Please complete your name, a valid email and your message.' : 'Completá tu nombre, un email válido y tu mensaje.';
+        status.textContent = en ? 'Please complete your name, a valid email, your WhatsApp number and your message.' : 'Completá tu nombre, un email válido, tu WhatsApp y tu mensaje.';
         status.className = 'ct-status is-error';
         (firstBad as HTMLInputElement).setAttribute('aria-describedby', status.id);
         (firstBad as HTMLInputElement).focus();
@@ -34,6 +40,7 @@ export function initContactForms() {
       const body = {
         name: get('name')!.value,
         email: get('email')!.value,
+        whatsapp: get('whatsapp')!.value,
         message: get('message')!.value,
         topic: get('topic')?.value || '',
         source,

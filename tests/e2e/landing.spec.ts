@@ -141,20 +141,27 @@ test.describe('formulario de contacto (API simulada)', () => {
     await page.fill('#contact-message', 'Hola');
     await page.locator('#contact-submit').click();
     await expect(page.locator('#contact-email')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#contact-whatsapp')).toHaveAttribute('aria-invalid', 'true');
+    await page.fill('#contact-email', 'prueba@example.com');
+    await page.fill('#contact-whatsapp', '123');
+    await page.locator('#contact-submit').click();
+    await expect(page.locator('#contact-whatsapp')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#contact-whatsapp')).toBeFocused();
     expect(calls).toBe(0);
   });
 
-  test('envía nombre, email, tipo de proyecto y mensaje, y muestra éxito solo con 200', async ({ page }) => {
+  test('envía nombre, email, WhatsApp, tipo de proyecto y mensaje, y muestra éxito solo con 200', async ({ page }) => {
     let body: any = null;
     await page.route('**/api/contact', async (r) => { body = r.request().postDataJSON(); await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
     await page.goto('/#contacto');
     await page.fill('#contact-name', 'Prueba E2E');
     await page.fill('#contact-email', 'prueba@example.com');
+    await page.fill('#contact-whatsapp', '+54 9 341 555-1234');
     await page.selectOption('#contact-topic', 'IA y automatización');
     await page.fill('#contact-message', 'Mensaje de prueba');
     await page.locator('#contact-submit').click();
     await expect(page.locator('#contact-status')).toContainText('Mensaje enviado');
-    expect(body).toMatchObject({ name: 'Prueba E2E', email: 'prueba@example.com', topic: 'IA y automatización', message: 'Mensaje de prueba', source: 'formulario' });
+    expect(body).toMatchObject({ name: 'Prueba E2E', email: 'prueba@example.com', whatsapp: '+54 9 341 555-1234', topic: 'IA y automatización', message: 'Mensaje de prueba', source: 'formulario' });
     await expect(page.locator('#contact-name')).toHaveValue('');
   });
 
@@ -163,6 +170,7 @@ test.describe('formulario de contacto (API simulada)', () => {
     await page.goto('/#contacto');
     await page.fill('#contact-name', 'Prueba');
     await page.fill('#contact-email', 'prueba@example.com');
+    await page.fill('#contact-whatsapp', '+54 9 341 555-1234');
     await page.fill('#contact-message', 'Hola');
     await page.locator('#contact-submit').click();
     await expect(page.locator('#contact-status')).toContainText('Algo salió mal');
@@ -183,10 +191,11 @@ test.describe('hero con contacto a la derecha', () => {
     expect(body).toBeNull();
     await page.fill('#hero-name', 'Hero E2E');
     await page.fill('#hero-email', 'hero@example.com');
+    await page.fill('#hero-whatsapp', '+54 9 341 555-1234');
     await page.fill('#hero-message', 'Desde el hero');
     await page.locator('#hero-submit').click();
     await expect(page.locator('#hero-status')).toContainText('Mensaje enviado');
-    expect(body).toMatchObject({ name: 'Hero E2E', email: 'hero@example.com', message: 'Desde el hero', source: 'hero' });
+    expect(body).toMatchObject({ name: 'Hero E2E', email: 'hero@example.com', whatsapp: '+54 9 341 555-1234', message: 'Desde el hero', source: 'hero' });
     await expect(page.locator('#contact-status')).toBeHidden();
   });
 

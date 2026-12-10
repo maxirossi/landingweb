@@ -28,6 +28,9 @@ const topics = [
       <label for="contact-email"><span data-i18n="contactEmail">Email</span>
         <input type="email" id="contact-email" name="email" required autocomplete="email" placeholder="tu@email.com" data-i18n-placeholder="contactEmailPlaceholder" />
       </label>
+      <label for="contact-whatsapp"><span data-i18n="contactWhatsapp">WhatsApp</span>
+        <input type="tel" id="contact-whatsapp" name="whatsapp" required autocomplete="tel" inputmode="tel" placeholder="+54 9 341 123-4567" data-i18n-placeholder="contactWhatsappPlaceholder" />
+      </label>
       <label for="contact-topic"><span data-i18n="contactTopic">Tipo de proyecto</span>
         <select id="contact-topic" name="topic">
           {topics.map(([v, k, l]) => <option value={v} data-i18n={k}>{l}</option>)}
