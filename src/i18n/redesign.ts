@@ -1,7 +1,7 @@
 // Textos del rediseño 2026. Se aplican al final de cada idioma y pisan claves anteriores.
 export const redesign: Record<'es' | 'en', Record<string, string>> = {
   es: {
-    svc1Tag0: 'Sistemas internos', svc1Tag1: 'APIs', svc1Tag2: 'Integraciones', svc1Tag3: 'Paneles de gestión', svc1Tag4: 'Procesos automáticos',
+    svc1Tag0: 'Sistemas internos', svc1Tag1: 'Reportes', svc1Tag2: 'Integraciones', svc1Tag3: 'Paneles de gestión', svc1Tag4: 'Procesos automáticos',
     svc2Tag0: 'Diseño de producto', svc2Tag1: 'Frontend web', svc2Tag2: 'Backend', svc2Tag3: 'Cuentas y permisos', svc2Tag4: 'Cobros',
     svc3Tag0: 'Asistentes', svc3Tag1: 'Agentes', svc3Tag2: 'IA con tus datos', svc3Tag3: 'Atención por WhatsApp', svc3Tag4: 'Automatización',
     svcAppsTag0: 'Android', svcAppsTag1: 'iOS', svcAppsTag2: 'Web', svcAppsTag3: 'Notificaciones', svcAppsTag4: 'Publicación en tiendas',
@@ -22,7 +22,7 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
     pfSubtitle: 'Productos propios en producción: entrá y probalos. Cada plataforma resuelve un problema concreto, con su identidad y su experiencia.',
     servicesEyebrow: '02 / Lo que hacemos', servicesTitle: 'Ingeniería al servicio de tu negocio.',
     servicesSubtitle: 'Desde una primera idea hasta un sistema en producción, con tecnología pensada alrededor de lo que necesitás.',
-    svc1Title: 'Software a medida', svc1Desc: 'Sistemas internos, APIs e integraciones que se adaptan a tu operación.', svc1Result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.',
+    svc1Title: 'Software a medida', svc1Desc: 'Sistemas internos e integraciones que se adaptan a tu operación.', svc1Result: 'Menos planillas y tareas manuales: un sistema que hace lo que tu negocio necesita.',
     svc2Title: 'Plataformas web y SaaS', svc2Desc: 'Productos web completos, de la idea a producción, con una base sólida para crecer.', svc2Result: 'Una plataforma lista para tus clientes, con usuarios, pagos y panel de gestión.',
     svc3Title: 'IA y automatización', svc3Desc: 'Agentes, asistentes e integraciones inteligentes aplicadas a procesos reales.', svc3Result: 'Respuestas y tareas repetitivas resueltas solas, conectadas a tus datos.',
     svcResult: 'Resultado', svcMore: 'Ver el servicio',
@@ -47,7 +47,7 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
   },
   en: {
     leaveTitle: 'You are leaving MateLabs', leaveText: 'This will open in a new tab:', leaveStay: 'Stay here', leaveGo: 'Go to site',
-    svc1Tag0: 'Internal systems', svc1Tag1: 'APIs', svc1Tag2: 'Integrations', svc1Tag3: 'Admin panels', svc1Tag4: 'Automated processes',
+    svc1Tag0: 'Internal systems', svc1Tag1: 'Reports', svc1Tag2: 'Integrations', svc1Tag3: 'Admin panels', svc1Tag4: 'Automated processes',
     svc2Tag0: 'Product design', svc2Tag1: 'Web frontend', svc2Tag2: 'Backend', svc2Tag3: 'Accounts and roles', svc2Tag4: 'Billing',
     svc3Tag0: 'Assistants', svc3Tag1: 'Agents', svc3Tag2: 'AI on your data', svc3Tag3: 'WhatsApp support', svc3Tag4: 'Automation',
     svcAppsTag0: 'Android', svcAppsTag1: 'iOS', svcAppsTag2: 'Web', svcAppsTag3: 'Notifications', svcAppsTag4: 'App store publishing',
@@ -67,7 +67,7 @@ export const redesign: Record<'es' | 'en', Record<string, string>> = {
     pfSubtitle: 'Our own products, live in production: go ahead and try them. Each platform solves a concrete problem with its own identity and experience.',
     servicesEyebrow: '02 / What we do', servicesTitle: 'Engineering that serves your business.',
     servicesSubtitle: 'From a first idea to a system in production, with technology designed around what you need.',
-    svc1Title: 'Custom software', svc1Desc: 'Internal systems, APIs and integrations that fit how you operate.', svc1Result: 'Fewer spreadsheets and manual tasks: a system that does what your business needs.',
+    svc1Title: 'Custom software', svc1Desc: 'Internal systems and integrations that fit how you operate.', svc1Result: 'Fewer spreadsheets and manual tasks: a system that does what your business needs.',
     svc2Title: 'Web platforms and SaaS', svc2Desc: 'Complete web products, from idea to production, on a solid base to grow.', svc2Result: 'A platform ready for your customers, with accounts, payments and an admin panel.',
     svc3Title: 'AI and automation', svc3Desc: 'Agents, assistants and smart integrations applied to real processes.', svc3Result: 'Repetitive questions and tasks handled automatically, connected to your data.',
     svcResult: 'Outcome', svcMore: 'See the service',

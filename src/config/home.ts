@@ -28,7 +28,7 @@ export const marquee: L[] = [
   t('Plataformas SaaS', 'SaaS platforms'),
   t('Apps para Android e iOS', 'Android and iOS apps'),
   t('Inteligencia artificial', 'Artificial intelligence'),
-  t('Integraciones y APIs', 'Integrations and APIs'),
+  t('Integraciones con otros sistemas', 'Integrations with other systems'),
   t('Pagos online', 'Online payments'),
   t('Automatización', 'Automation'),
   t('Mapas interactivos', 'Interactive maps'),
