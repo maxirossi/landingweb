@@ -124,7 +124,12 @@ test('caso de cliente: va en la lista de productos, en su grupo, y #caso lo abre
   await expect(page.locator('#caso')).toHaveClass(/is-open/);
   await expect(page.locator('#caso .proof__go')).toHaveAttribute('href', 'https://persianasrosario.com/');
   await expect(page.locator('#caso .proof__steps dd')).toHaveCount(3);
-  await expect(page.locator('[data-proof-num]')).toHaveAttribute('data-n', '8');
+  await expect(page.locator('[data-proof-num]')).toHaveCount(0); // sin número grande
+  // Clientes: QuericoRosario y DayZeroHub van en el grupo de clientes, no en productos propios.
+  const clients = page.locator('.proof__list.is-clients [data-proof-item]');
+  await expect(clients).toHaveCount(3);
+  await expect(page.locator('.proof__list.is-clients #quericorosario')).toHaveCount(1);
+  await expect(page.locator('.proof__list.is-clients #dayzerohub .proof__go')).toHaveAttribute('href', 'https://dayzerohub.site/es/');
 });
 
 test.describe('formulario de contacto (API simulada)', () => {
@@ -235,8 +240,7 @@ test('el enlace para saltar al contenido lleva a main', async ({ page }) => {
 test('productos: la lista se abre de a uno, marca la pared y los enlaces del hero abren el suyo', async ({ page }) => {
   await page.goto('/#portfolio');
   const items = page.locator('[data-proof-item]');
-  await expect(items).toHaveCount(9); // 8 productos + el sitio de cliente
-  await expect(page.locator('[data-proof-num]')).toHaveAttribute('data-n', '8');
+  await expect(items).toHaveCount(10); // 7 productos + 3 clientes
   await expect(page.locator('.proof__inside')).toHaveCount(0);
   await expect(page.locator('#portfolio .proof__li.is-open')).toHaveCount(0);
   await page.locator('#octomatelabs .proof__item').click();

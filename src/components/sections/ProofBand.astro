@@ -1,30 +1,29 @@
 ---
 // Sección de productos (#portfolio). Reemplaza a la vieja vitrina para no repetir la lista.
-// Franja «N productos propios»: a la izquierda la afirmación con el número gigante que cuenta
-// al aparecer y la lista de productos (cada uno con su punto «en línea»); a la derecha una
+// Franja «Productos propios»: a la izquierda la afirmación y la lista de productos (cada uno con su punto «en línea»); a la derecha una
 // pared 3D inclinada de capturas reales que sube y baja sin fin. Al apuntar un producto de
 // la lista, la pared resalta sus capturas; al tocarlo se abre con su descripción y enlaces
 // y queda marcado en la pared. Los enlaces #eymate, #mateturnos… abren el que corresponde.
-// Debajo, en su propio grupo, el sitio de cliente (Persianas Rosario, #caso): no suma al número.
-// Cada captura de la pared es un enlace al sitio (pausa al apuntar). Sin cifras inventadas: el número sale de portfolio.ts (productos con sitio público).
-import { portfolio, internals } from '../../config/portfolio';
+// Debajo, en su propio grupo «Clientes»: los sitios de clients (portfolio.ts) y el caso Persianas Rosario (#caso).
+// Cada captura de la pared es un enlace al sitio (pausa al apuntar). Sin número: el usuario pidió sacarlo (14/12, «parece poco»).
+import { portfolio, clients } from '../../config/portfolio';
 import { WHATSAPP_URL } from '../../config/contact';
 import { caseStudy as cs } from '../../config/home';
 import BrandIcon from '../BrandIcon.astro';
 const P = '/images/portfolio/';
-const hrefOf: Record<string, string> = Object.fromEntries(portfolio.map((p) => [p.id, p.href]));
+const all = [...portfolio, ...clients];
+const hrefOf: Record<string, string> = Object.fromEntries(all.map((p) => [p.id, p.href]));
 hrefOf.persianasrosario = cs.href;
-const nameOf: Record<string, string> = Object.fromEntries(portfolio.map((p) => [p.id, p.name]));
+const nameOf: Record<string, string> = Object.fromEntries(all.map((p) => [p.id, p.name]));
 nameOf.persianasrosario = cs.name;
 const appHref = portfolio.find((p) => p.id === 'mateturnos')?.app?.href;
 // La captura del celular de MateTurnos lleva a la app en Google Play.
 const t = (id: string, src: string, phone = false) => ({ id, src: `${P}${src}`, phone, href: (phone && id === 'mateturnos' && appHref) || hrefOf[id], name: nameOf[id] });
 const cols = [
   [t('eymate', 'eymate-800.webp'), t('matepay', 'matepay-800.webp'), t('quericorosario', 'quericorosario-800.webp'), t('matesbot', 'matesbot-800.webp'), t('persianasrosario', 'persianasrosario-800.webp')],
-  [t('mateturnos', 'mateturnos-app.webp', true), t('matehelp', 'matehelp-800.webp'), t('quericorosario', 'quericorosario-app.webp', true), t('octomatelabs', 'octomatelabs-800.webp'), t('matepresupuestos', 'matepresupuestos-800.webp')],
+  [t('mateturnos', 'mateturnos-app.webp', true), t('matehelp', 'matehelp-800.webp'), t('quericorosario', 'quericorosario-app.webp', true), t('octomatelabs', 'octomatelabs-800.webp'), t('dayzerohub', 'dayzerohub-800.webp')],
   [t('matepresupuestos', 'matepresupuestos-800.webp'), t('mateturnos', 'mateturnos-web-800.webp'), t('matesbot', 'matesbot-800.webp'), t('eymate', 'eymate-800.webp'), t('matehelp', 'matehelp-800.webp'), t('persianasrosario', 'persianasrosario-800.webp')],
 ];
-const N = portfolio.length;
 const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero consultar por un proyecto.')}`;
 ---
 <section id="portfolio" class="proof" aria-labelledby="proof-title">
@@ -37,7 +36,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
         <p class="proof__live"><span class="proof__dot"></span><span data-i18n="proofLive">En producción ahora mismo</span></p>
       </div>
       <h2 id="proof-title" class="proof__title">
-        <span class="proof__num" data-proof-num data-n={N}>{N}</span>
         <span class="proof__words"><span data-i18n="proofTitleA">productos propios</span> <em data-i18n="proofTitleB">funcionando todos los días</em></span>
       </h2>
       <p class="proof__sub" data-i18n="proofSub">Los diseñamos, los construimos y los mantenemos nosotros. Con esa misma experiencia hacemos el tuyo.</p>
@@ -72,6 +70,29 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
 
       <p class="proof__group" data-i18n="proofClients">Y para clientes</p>
       <ul class="proof__list is-clients">
+        {clients.map((p, i) => {
+          const n = i + 1;
+          return (
+            <li id={p.id} class="proof__li is-client" style={`--d:${i}`} data-proof-item={p.id}>
+              <h3 class="proof__h">
+                <button type="button" class="proof__item" data-proof-p={p.id} aria-expanded="false" aria-controls={`proof-panel-cl${n}`} id={`proof-btn-cl${n}`}>
+                  <span class="proof__pulse" aria-hidden="true"></span>
+                  <span class="proof__name">{p.name}</span>
+                  <span class="proof__cat" data-i18n={`cl${n}Cat`}>{p.cat.es}</span>
+                  <span class="proof__plus" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="proof__panel" id={`proof-panel-cl${n}`} role="region" aria-labelledby={`proof-btn-cl${n}`}>
+                <div class="proof__inner">
+                  <p class="proof__desc" data-i18n={`cl${n}Desc`}>{p.desc.es}</p>
+                  <div class="proof__links">
+                    <a href={p.href} target="_blank" rel="noopener noreferrer" class="proof__go"><span data-i18n={`cl${n}Cta`}>{p.cta.es}</span><span class="sr-only" data-i18n="pfNewTab">(se abre en una pestaña nueva)</span></a>
+                  </div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
         <li id="caso" class="proof__li is-client" data-proof-item="persianasrosario">
           <h3 class="proof__h">
             <button type="button" class="proof__item" data-proof-p="persianasrosario" aria-expanded="false" aria-controls="proof-panel-cs" id="proof-btn-cs">
@@ -159,9 +180,6 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   @keyframes proof-ping { 70%, 100% { transform: scale(2.8); opacity: 0; } }
 
   .proof__title { position: relative; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); margin: 22px 0 0; }
-  .proof__num { flex: none; font-size: clamp(110px, 13vw, 190px); line-height: .8; font-weight: 800; letter-spacing: -.08em;
-    background: linear-gradient(160deg, #7fd9c3 0%, #2fb79a 45%, #0e857a 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent; }
   .proof__words { font-size: clamp(26px, 2.9vw, 42px); line-height: 1.04; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
   .proof__words > span:first-child { display: block; }
   .proof__words em { display: block; font-style: normal; font-weight: 500; color: #8593a0; }
@@ -291,8 +309,7 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
     .proof__links { gap: 0 18px; padding-block: 4px 8px; }
   }
   @media (max-width: 480px) {
-    .proof__num { font-size: 104px; }
-    .proof__words { font-size: 25px; }
+      .proof__words { font-size: 25px; }
     .proof__cat { display: none; }
     .proof__item { grid-template-columns: auto 1fr auto; }
     .proof__desc, .proof__links { padding-left: 26px; }
@@ -311,16 +328,14 @@ const waHref = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola MateLabs, quiero
   const card = document.querySelector<HTMLElement>('[data-proof]');
   if (card) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const num = card.querySelector<HTMLElement>('[data-proof-num]');
 
-    // Entrada: aparece al llegar a la sección y el «4» cuenta desde 0.
+    // Entrada: aparece al llegar a la sección.
     if (!still && 'IntersectionObserver' in window) {
       card.classList.add('is-pre');
       const io = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
         card.classList.remove('is-pre');
-        if (num) { const end = Number(num.dataset.n) || 0; let n = 0; num.textContent = '0'; const tick = () => { num.textContent = String(++n); if (n < end) setTimeout(tick, 600 / end); }; setTimeout(tick, 120); }
       }, { threshold: .25 });
       io.observe(card);
     }

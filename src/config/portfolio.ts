@@ -1,5 +1,6 @@
 // Fuente única del portfolio: la usan la sección #portfolio, el footer y el header.
-// 8 productos propios con sitio público, más los servicios internos que los conectan.
+// Productos propios con sitio público, más los servicios internos que los conectan.
+// Aparte, los sitios que hicimos para clientes (clients). Persianas Rosario va como caso en home.ts.
 // La app Android de MateTurnos va como enlace aparte dentro de MateTurnos.
 // Capturas reales de las home públicas (sin datos privados).
 
@@ -39,13 +40,6 @@ export const portfolio: PortfolioItem[] = [
     app: { href: 'https://play.google.com/store/apps/details?id=site.mateturnos.app', cta: t('App para Android en Google Play', 'Android app on Google Play') },
   },
   {
-    id: 'quericorosario', name: 'QuericoRosario', href: 'https://quericorosario.com/', host: 'quericorosario.com', img: '/images/portfolio/quericorosario.webp', imgW: 1600, imgH: 1000, tone: 'sand',
-    cat: t('Guía gastronómica · Mapa', 'Dining guide · Map'),
-    desc: t('Descubrí bares, cafés y restaurantes de Rosario en un mapa interactivo, con fotos, cartas y contacto directo.', 'Discover bars, cafés and restaurants in Rosario on an interactive map, with photos, menus and direct contact.'),
-    cta: t('Explorar QuericoRosario', 'Explore QuericoRosario'),
-    alt: t('Página de inicio de QuericoRosario: «¿Dónde comemos hoy?», con buscador y mapa de Rosario', 'QuericoRosario home page: «¿Dónde comemos hoy?», with search and a map of Rosario'),
-  },
-  {
     id: 'octomatelabs', name: 'OctoMateLabs', href: 'https://octomatelabs.site/', host: 'octomatelabs.site', img: '/images/portfolio/octomatelabs.webp', imgW: 1600, imgH: 1000, tone: 'night',
     cat: t('Plataforma de inteligencia artificial', 'AI platform'),
     desc: t('Distintos modelos de IA, conversaciones y agentes especializados desde una misma cuenta, con pago en pesos.', 'Multiple AI models, conversations and specialized agents from one account, payable in Argentine pesos.'),
@@ -82,6 +76,24 @@ export const portfolio: PortfolioItem[] = [
   },
 ];
 
+// Sitios hechos para clientes.
+export const clients: PortfolioItem[] = [
+  {
+    id: 'quericorosario', name: 'QuericoRosario', href: 'https://quericorosario.com/', host: 'quericorosario.com', img: '/images/portfolio/quericorosario.webp', imgW: 1600, imgH: 1000, tone: 'sand',
+    cat: t('Guía gastronómica · Mapa', 'Dining guide · Map'),
+    desc: t('Descubrí bares, cafés y restaurantes de Rosario en un mapa interactivo, con fotos, cartas y contacto directo.', 'Discover bars, cafés and restaurants in Rosario on an interactive map, with photos, menus and direct contact.'),
+    cta: t('Explorar QuericoRosario', 'Explore QuericoRosario'),
+    alt: t('Página de inicio de QuericoRosario: «¿Dónde comemos hoy?», con buscador y mapa de Rosario', 'QuericoRosario home page: «¿Dónde comemos hoy?», with search and a map of Rosario'),
+  },
+  {
+    id: 'dayzerohub', name: 'DayZeroHub', href: 'https://dayzerohub.site/es/', host: 'dayzerohub.site', img: '/images/portfolio/dayzerohub.webp', imgW: 1600, imgH: 1000, tone: 'night',
+    cat: t('Avisos de seguridad', 'Security advisories'),
+    desc: t('Reúne los avisos de vulnerabilidades de fuentes oficiales, los resume en español e inglés y avisa por email, Telegram o Slack cuando afectan lo que usás.', 'Collects vulnerability advisories from official sources, summarizes them in Spanish and English, and alerts you by email, Telegram or Slack when they affect what you use.'),
+    cta: t('Conocer DayZeroHub', 'Explore DayZeroHub'),
+    alt: t('Página de inicio de DayZeroHub: «Vulnerabilidades publicadas. Contexto para decidir.»', 'DayZeroHub home page: «Published vulnerabilities. Context to act.»'),
+  },
+];
+
 // Servicios internos: no tienen sitio público, los usan los productos por dentro.
 export const internals: { name: string; desc: L }[] = [
   { name: 'MateMessaging', desc: t('Envía los emails y mensajes de todos los productos desde un solo lugar.', 'Sends the emails and messages of every product from one place.') },
@@ -95,6 +107,10 @@ export function portfolioTranslations(lang: 'es' | 'en'): Record<string, string>
     const n = i + 1;
     out[`pf${n}Cat`] = p.cat[lang]; out[`pf${n}Desc`] = p.desc[lang]; out[`pf${n}Cta`] = p.cta[lang];
     if (p.app) out[`pf${n}App`] = p.app.cta[lang];
+  });
+  clients.forEach((p, i) => {
+    const n = i + 1;
+    out[`cl${n}Cat`] = p.cat[lang]; out[`cl${n}Desc`] = p.desc[lang]; out[`cl${n}Cta`] = p.cta[lang];
   });
   internals.forEach((x, i) => { out[`pfIn${i}Desc`] = x.desc[lang]; });
   return out;

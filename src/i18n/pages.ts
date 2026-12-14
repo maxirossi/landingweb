@@ -15,7 +15,7 @@ export const pagesEn: Record<string, string> = {
 
   // Nosotros
   'Nosotros: estudio de software en Rosario | MateLabs': 'About us: software studio in Rosario | MateLabs',
-  'MateLabs es un estudio de software de Rosario, Argentina: software a medida, plataformas web, inteligencia artificial y productos propios como eyMate, MateTurnos, QuericoRosario, OctoMateLabs, MatePay y MateHelp.': 'MateLabs is a software studio from Rosario, Argentina: custom software, web platforms, artificial intelligence and our own products such as eyMate, MateTurnos, QuericoRosario, OctoMateLabs, MatePay and MateHelp.',
+  'MateLabs es un estudio de software de Rosario, Argentina: software a medida, plataformas web, inteligencia artificial y productos propios como eyMate, MateTurnos, OctoMateLabs, MatePay y MateHelp.': 'MateLabs is a software studio from Rosario, Argentina: custom software, web platforms, artificial intelligence and our own products such as eyMate, MateTurnos, OctoMateLabs, MatePay and MateHelp.',
   'Un estudio de tecnología de Rosario': 'A technology studio from Rosario',
   'MateLabs diseña y construye software a medida, plataformas web y soluciones con inteligencia artificial para negocios reales. Combinamos mentalidad de producto, foco técnico y ejecución concreta.': 'MateLabs designs and builds custom software, web platforms and artificial intelligence solutions for real businesses. We combine a product mindset, technical focus and concrete execution.',
   'Cómo pensamos el trabajo': 'How we think about our work',
@@ -35,6 +35,9 @@ export const pagesEn: Record<string, string> = {
   'ficha publicada en Google Play': 'listing published on Google Play',
   'para la app de Android.': 'for the Android app.',
   ': guía gastronómica de Rosario con mapa interactivo.': ': food guide to Rosario with an interactive map.',
+  'Clientes': 'Clients',
+  ': avisos de vulnerabilidades de fuentes oficiales, resumidos en español e inglés.': ': vulnerability advisories from official sources, summarized in Spanish and English.',
+  ': sitio web y campañas de Google Ads.': ': website and Google Ads campaigns.',
   ': plataforma de IA con distintos modelos y agentes especializados.': ': AI platform with different models and specialized agents.',
   ': cobros recurrentes, suscripciones y links de pago.': ': recurring payments, subscriptions and payment links.',
   ': soporte integrado dentro de otros productos, con tickets y bandeja compartida.': ': support built into other products, with tickets and a shared inbox.',
