@@ -11,9 +11,9 @@ export const services: Service[] = [
     name: 'Desarrollo de software a medida',
     icon: 'code',
     metaTitle: 'Desarrollo de software a medida en Rosario | MateLabs',
-    metaDescription: 'Diseñamos y construimos sistemas, APIs y plataformas a medida para empresas y emprendedores. Estudio de software en Rosario, Argentina.',
+    metaDescription: 'Diseñamos y construimos sistemas y plataformas a medida para empresas y emprendedores. Estudio de software en Rosario, Argentina.',
     h1: 'Desarrollo de software a medida en Rosario',
-    lead: 'Cuando una planilla, un sistema genérico o una suma de herramientas ya no alcanza, construimos el software que tu operación necesita: sistemas internos, APIs y plataformas pensadas para crecer.',
+    lead: 'Cuando una planilla, un sistema genérico o una suma de herramientas ya no alcanza, construimos el software que tu operación necesita: sistemas internos y plataformas pensadas para crecer.',
     sections: [
       {
         h2: 'Cuándo conviene un desarrollo a medida',
@@ -32,7 +32,7 @@ export const services: Service[] = [
         h2: 'Qué construimos',
         p: ['Trabajamos de punta a punta: relevamiento, diseño de la solución, desarrollo y puesta en producción.'],
         bullets: [
-          'Sistemas backend y APIs que centralizan la lógica de negocio.',
+          'Sistemas que reúnen en un solo lugar cómo funciona tu negocio.',
           'Paneles de gestión y herramientas internas.',
           'Integraciones con servicios de terceros, pagos, mensajería y sistemas de gestión.',
           'Procesos automáticos: tareas programadas, notificaciones y sincronización de datos.',
@@ -76,7 +76,7 @@ export const services: Service[] = [
         bullets: [
           'Diseño de la experiencia y de las pantallas principales.',
           'Frontend web adaptado a computadora y celular.',
-          'Backend, base de datos y APIs.',
+          'Backend y base de datos.',
           'Cuentas de usuario, roles y permisos.',
           'Integración con medios de pago, correo y otros servicios cuando el producto los necesita.',
           'Publicación en un entorno de producción y base para el mantenimiento posterior.',

@@ -1,7 +1,7 @@
 export interface NavItem { label: string; href: string; desc?: string; icon?: 'code' | 'stack' | 'sparkle'; external?: boolean; key?: string; descKey?: string }
 
 export const servicios: NavItem[] = [
-  { label: 'Desarrollo de software a medida', href: '/servicios/desarrollo-de-software-a-medida/', desc: 'Sistemas, APIs y plataformas diseñadas para escalar.', icon: 'code', key: 'mmSvc1', descKey: 'mmSvc1d' },
+  { label: 'Desarrollo de software a medida', href: '/servicios/desarrollo-de-software-a-medida/', desc: 'Sistemas y plataformas hechos a la medida de tu negocio.', icon: 'code', key: 'mmSvc1', descKey: 'mmSvc1d' },
   { label: 'Plataformas web y SaaS', href: '/servicios/plataformas-web-y-saas/', desc: 'Productos digitales completos, de la idea a producción.', icon: 'stack', key: 'mmSvc2', descKey: 'mmSvc2d' },
   { label: 'Integración de inteligencia artificial', href: '/servicios/integracion-de-inteligencia-artificial/', desc: 'Automatización y agentes de IA aplicados a tu operación.', icon: 'sparkle', key: 'mmSvc3', descKey: 'mmSvc3d' },
 ];
